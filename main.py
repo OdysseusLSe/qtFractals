@@ -930,7 +930,7 @@ class MainWindow(QMainWindow):
                 y_dim = int(self.y_dim_edit.text().strip())
                 ratio = f"[{(x_dim/y_dim):.2f}:1]"
 
-                if x_dim <= 0 or y_dim <= 0:
+                if min(x_dim, y_dim) <= 500 or max(x_dim, y_dim) > 10000:
                     self.start_btn.setEnabled(False)
                     self.status_lbl.setText("Invalid area dimensions!")
                     self.log.warning("Invalid area dimensions!")
