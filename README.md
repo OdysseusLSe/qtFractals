@@ -181,3 +181,30 @@ macOS:\
 
 Windows 11:\
 `pyinstaller --noconsole --onefile --icon=ui/Mandelbrot.ico main.py`
+
+## Download & Installation
+
+### macOS
+
+* **[Direct download (.dmg)](https://github.com)** *(Newest version)*
+* You may find older versions at the [release site](https://github.com).
+
+#### Installation
+
+1. Download the DMG file and open it via double click.
+2. Move the app to your **Applications** folder (`Applications`).
+> [IMPORTANT]
+> **Initial Launch Notice:** Because this application is not signed via the
+  Mac App Store, macOS Gatekeeper may block its initial execution. On newer
+  versions of macOS (Sequoia and later), right-clicking to bypass this
+  warning is no longer supported.
+>
+> Should the application be blocked:
+> 1. Dismiss the warning prompt.
+> 2. Navigate to **System Settings > Privacy & Security**.
+> 3. Scroll down to the **Security** section and select **Open Anyway**.
+>
+> Following this initial authorization, the application will launch normally
+  via double-click.
+
+

@@ -282,12 +282,15 @@ compile_commands.json
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,python,visualstudiocode,qt
 
+dist/*
+dmg_content/*
 log.txt
 qtFractals.video-*/*
 qtFractals.history/*
 qtFractals_image.png
+release/*
+requirements_backup.txt
 temp/*
 temp*.py
 test.jpg
 test.txt
-requirements_backup.txt
