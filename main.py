@@ -896,10 +896,10 @@ class MainWindow(QMainWindow):
             self.log.entry(f"update_complex_ratio(text={text})")
 
             try:
-                width  = float(self.width_edit.text().strip())
-                height = float(self.height_edit.text().strip())
+                w = float(self.width_edit.text().strip())
+                h = float(self.height_edit.text().strip())
 
-                if width <= 0 or height <= 0:
+                if min(w, h) <= 0 or max(w, h) > self.frac_area['realWidth']:
                     self.start_btn.setEnabled(False)
                     self.status_lbl.setText("Invalid area dimensions!")
                     self.log.warning("Invalid area dimensions!")
@@ -907,7 +907,7 @@ class MainWindow(QMainWindow):
                     return
 
                 self.start_btn.setEnabled(True)
-                ratio = f"{(width/height):.2f}:1"
+                ratio = f"{(w/h):.2f}:1"
                 new_text  = f"Ratio (Width,Height) of complex area is {ratio}"
                 self.complex_ratio.setText(new_text)
                 self.status_lbl.setText("Ratio of complex area is valid")
