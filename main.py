@@ -1104,27 +1104,31 @@ class MainWindow(QMainWindow):
         # Indicator if Mandelbrot set or Julia set is active
         # (default: Mandelbrot set).
 
-        self.mandel_btn = QPushButton(
-            QIcon(":/ui/LED_small_green.png"),
-            "Mandelbrot"
+        self.mandel_lbl = QLabel("Mandelbrot")
+        self.mandel_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.mandel_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.mandel_lbl.setStyleSheet(
+            "font-weight: bold;"
+            "border: 0px;"
+            "padding: 5px;"
+            "background-color: green;"
+            "color: white"
         )
-        self.mandel_btn.setIconSize(QSize(16, 16))
-        self.mandel_btn.setAttribute(Qt.WA_TransparentForMouseEvents)
         grid_layout.addWidget(
-            self.mandel_btn, row, 0, 1, 2,
-            Qt.AlignmentFlag.AlignHCenter
-        )
+            self.mandel_lbl, row, 0, 1, 2)
 
-        self.julia_btn = QPushButton(
-            QIcon(":/ui/LED_small_red.png"),
-            "Julia"
+        self.julia_lbl = QLabel("Julia")
+        self.julia_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.julia_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.julia_lbl.setStyleSheet(
+            "font-weight: bold;"
+            "border: 0px;"
+            "padding: 5px;"
+            "background-color: red;"
+            "color: white"
         )
-        self.julia_btn.setIconSize(QSize(16, 16))
-        self.julia_btn.setAttribute(Qt.WA_TransparentForMouseEvents)
         grid_layout.addWidget(
-            self.julia_btn, row, 2, 1, 2,
-            Qt.AlignmentFlag.AlignHCenter
-        )
+            self.julia_lbl, row, 2, 1, 2)
 
         row = row + 1
 
@@ -1652,14 +1656,38 @@ class MainWindow(QMainWindow):
             self.iter_lim_edit.setText(str(self.iter_lim))
 
             if self.current_frac_set == "Mandelbrot":
-                self.mandel_btn.setIcon(QIcon(":/ui/LED_small_green.png"))
-                self.julia_btn.setIcon(QIcon(":/ui/LED_small_red.png"))
+                self.mandel_lbl.setStyleSheet(
+                    "font-weight: bold;"
+                    "border: 0px;"
+                    "padding: 5px;"
+                    "background-color: green;"
+                    "color: white"
+                )
+                self.julia_lbl.setStyleSheet(
+                    "font-weight: bold;"
+                    "border: 0px;"
+                    "padding: 5px;"
+                    "background-color: red;"
+                    "color: white"
+                )
             else:
-                self.mandel_btn.setIcon(QIcon(":/ui/LED_small_red.png"))
-                self.julia_btn.setIcon(QIcon(":/ui/LED_small_green.png"))
+                self.mandel_lbl.setStyleSheet(
+                    "font-weight: bold;"
+                    "border: 0px;"
+                    "padding: 5px;"
+                    "background-color: red;"
+                    "color: white"
+                )
+                self.julia_lbl.setStyleSheet(
+                    "font-weight: bold;"
+                    "border: 0px;"
+                    "padding: 5px;"
+                    "background-color: green;"
+                    "color: white"
+                )
 
-            self.mandel_btn.update()
-            self.julia_btn.update()
+            self.mandel_lbl.update()
+            self.julia_lbl.update()
 
         self.log.write(f"value={value}/{self.draw_dim['height']}")
 
