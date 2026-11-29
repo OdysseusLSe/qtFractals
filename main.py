@@ -41,7 +41,6 @@ from PySide6.QtCore import (
     QIODevice,
     QJsonDocument,
     QLocale,
-    QSize,
     Qt,
     QTextStream,
     QThreadPool,
@@ -75,6 +74,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSizePolicy,
+    QSpinBox,
     QStatusBar,
     QVBoxLayout,
     QWidget
@@ -563,23 +563,23 @@ class MainWindow(QMainWindow):
             return
 
         if text == self.sel_draw_dim['HD']:
-            self.x_dim_edit.setText("1280")
-            self.y_dim_edit.setText("720")
+            self.x_dim_spin.setValue(1280)
+            self.y_dim_spin.setValue(720)
         elif text == self.sel_draw_dim['Full HD']:
-            self.x_dim_edit.setText("1920")
-            self.y_dim_edit.setText("1080")
+            self.x_dim_spin.setValue(1920)
+            self.y_dim_spin.setValue(1080)
         elif text == self.sel_draw_dim['Full QHD']:
-            self.x_dim_edit.setText("2560")
-            self.y_dim_edit.setText("1440")
+            self.x_dim_spin.setValue(2560)
+            self.y_dim_spin.setValue(1440)
         elif text == self.sel_draw_dim['Ultra-Wide WQHD']:
-            self.x_dim_edit.setText("3440")
-            self.y_dim_edit.setText("1440")
+            self.x_dim_spin.setValue(3440)
+            self.y_dim_spin.setValue(1440)
         elif text == self.sel_draw_dim['4K Ultra HD']:
-            self.x_dim_edit.setText("3840")
-            self.y_dim_edit.setText("2160")
+            self.x_dim_spin.setValue(3840)
+            self.y_dim_spin.setValue(2160)
         elif text == self.sel_draw_dim['8K Ultra HD']:
-            self.x_dim_edit.setText("7680")
-            self.y_dim_edit.setText("4320")
+            self.x_dim_spin.setValue(7680)
+            self.y_dim_spin.setValue(4320)
 
         self.start()
 
@@ -921,13 +921,13 @@ class MainWindow(QMainWindow):
 
             self.log.exit("update_complex_ratio")
 
-        def update_draw_ratio(text):
-            self.log.entry(f"update_draw_ratio(text={text})")
+        def update_draw_ratio(value):
+            self.log.entry(f"update_draw_ratio(value={value})")
             count = self.dd_combo.count()
 
             try:
-                x_dim = int(self.x_dim_edit.text().strip())
-                y_dim = int(self.y_dim_edit.text().strip())
+                x_dim = self.x_dim_spin.value()
+                y_dim = self.y_dim_spin.value()
                 ratio = f"[{(x_dim/y_dim):.2f}:1]"
 
                 if min(x_dim, y_dim) <= 500 or max(x_dim, y_dim) > 10000:
@@ -1017,7 +1017,7 @@ class MainWindow(QMainWindow):
 
         row = row + 1
 
-        text = "Ratio (Width,Height) of complex area is 1:1.78"
+        text = "Ratio (Width,Height) of complex area is 1.78:1"
         self.complex_ratio = QLabel(text, self)
         grid_layout.addWidget(self.complex_ratio, row, 0, 1, 4, Qt.AlignHCenter)
 
@@ -1038,22 +1038,20 @@ class MainWindow(QMainWindow):
         label = QLabel("<b>x-Dim</b>:", self)
         grid_layout.addWidget(label, row, 0)
 
-        self.x_dim_edit = QLineEdit(self)
-        self.x_dim_edit.setText(str(self.const_draw_dim['width']))
-        self.x_dim_edit.setValidator(QIntValidator(500, 10000))
-        self.x_dim_edit.setFixedWidth(75)
-        self.x_dim_edit.textChanged.connect(update_draw_ratio)
-        grid_layout.addWidget(self.x_dim_edit, row, 1, Qt.AlignmentFlag.AlignHCenter)
+        self.x_dim_spin = QSpinBox()
+        self.x_dim_spin.setRange(500, 10000)
+        self.x_dim_spin.setSingleStep(1)
+        self.x_dim_spin.valueChanged.connect(update_draw_ratio)
+        grid_layout.addWidget(self.x_dim_spin, row, 1, Qt.AlignmentFlag.AlignHCenter)
 
         label = QLabel("<b>y-Dim</b>:", self)
         grid_layout.addWidget(label, row, 2, Qt.AlignmentFlag.AlignRight)
 
-        self.y_dim_edit = QLineEdit(self)
-        self.y_dim_edit.setText(str(self.const_draw_dim['height']))
-        self.y_dim_edit.setValidator(QIntValidator(500, 10000))
-        self.y_dim_edit.setFixedWidth(75)
-        self.y_dim_edit.textChanged.connect(update_draw_ratio)
-        grid_layout.addWidget(self.y_dim_edit, row, 3, Qt.AlignmentFlag.AlignHCenter)
+        self.y_dim_spin = QSpinBox()
+        self.y_dim_spin.setRange(500, 10000)
+        self.y_dim_spin.setSingleStep(1)
+        self.y_dim_spin.valueChanged.connect(update_draw_ratio)
+        grid_layout.addWidget(self.y_dim_spin, row, 3, Qt.AlignmentFlag.AlignHCenter)
 
         row = row + 1
 
@@ -1246,8 +1244,8 @@ class MainWindow(QMainWindow):
         self.width_edit.setText(str(self.const_frac_area['realWidth']))
         self.height_edit.setText(str(self.const_frac_area['imagHeight']))
 
-        self.x_dim_edit.setText(str(self.const_draw_dim['width']))
-        self.y_dim_edit.setText(str(self.const_draw_dim['height']))
+        self.x_dim_spin.setValue(self.const_draw_dim['width'])
+        self.y_dim_spin.setValue(self.const_draw_dim['height'])
         self.dd_combo.setCurrentIndex(0)
 
         self.iter_lim_edit.setText(str(self.const_iter_lim))
@@ -1436,8 +1434,8 @@ class MainWindow(QMainWindow):
             rw = float(self.width_edit.text().strip())
             ih = float(self.height_edit.text().strip())
 
-            xd = int(self.x_dim_edit.text().strip())
-            yd = int(self.y_dim_edit.text().strip())
+            xd = self.x_dim_spin.value()
+            yd = self.y_dim_spin.value()
 
             if rw <= 0 or ih <= 0 or xd <= 0 or yd <= 0:
                 self.status_lbl.setText("Negative or zero dimensions!")
@@ -1647,8 +1645,8 @@ class MainWindow(QMainWindow):
             self.width_edit.setText(str(self.frac_area['realWidth']))
             self.height_edit.setText(str(self.frac_area['imagHeight']))
 
-            self.x_dim_edit.setText(str(self.draw_dim['width']))
-            self.y_dim_edit.setText(str(self.draw_dim['height']))
+            self.x_dim_spin.setValue(self.draw_dim['width'])
+            self.y_dim_spin.setValue(self.draw_dim['height'])
 
             # Adapt range of progress bar to current y-dimension of drawing
             self.progress_bar.setRange(0, self.draw_dim['height'])
