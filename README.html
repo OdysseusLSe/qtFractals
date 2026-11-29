@@ -25,19 +25,19 @@ published.</p>
 <p>The left window with the application name as title is the "Main" window:</p>
 <ol>
 <li><strong>Origin coordinates of the complex area</strong> separated by the real part
-    and complex part and <strong>Width and height of the complex area</strong>.</li>
+    and complex part and <strong>Width and height of the complex area</strong>. The last line
+    shows the ratio (Width:Height) of the complex area.</li>
 <li><strong>Width and height of the drawing area (resolution)</strong>. Additionally to the
     manual input you may select one of the predefined resolutions. Relevant for
     the next calculation are the values in the input/edit fields. Take care that
-    the ratio of the complex area and the drawing area have the same value! As
-    soon as you change the resolution, the fractal set will be recalculated.
-    (Tip: defining areas to zoom in with the cursor takes into account the
-    ratio by default.)</li>
+    the ratio of the complex area and the drawing area have the same value! To
+    ease this conflict the ratio of the resolution is also shown. (Tip: defining
+    areas to zoom in with the cursor takes into account the ratio by default.)</li>
 <li><strong>Itration limit</strong> for the fractal formula. Good values are from 100 to<ol>
-<li>The bigger the value, the time consuming the calculation (more
+<li>The bigger the value, the time consuming the calculation will be (more
 detailled results). Additionally a <strong>Color palettes</strong> provides a few
 predefined color palettes. As soon as you change the current color palette
-the current fractal set will be recalculated with the new selected colours.</li>
+the current fractal set will be recalculated with the new selected colors.</li>
 </ol>
 </li>
 <li><strong>Fractal indicator</strong> that shows what kind of set (Mandelbrot or Julia)
@@ -46,15 +46,17 @@ the current fractal set will be recalculated with the new selected colours.</li>
     phase of the app. The "Stop" button stops any caclculation of the app,
     either of one set or the whole video creation prcess. The "Start" button
     starts a new calculation with the values in (1), (2), and (3).</li>
-<li><strong>The progress bar</strong> indicates how much of the fractal has been calculated
-    or how much of the video creation has been done. The <strong>Status bar</strong> below,
-    shows progress in percentage, consumed process time to calculate the fractal
-    set and other information.</li>
+<li><strong>Window buttons and the progress bar</strong>: The left button toggles the
+    visibility of the fractal window (the window in the background). With the
+    <strong>Quit</strong> you may end the whole application. The progress bar indicates how
+    much of the fractal has been calculated or how much of the video creation
+    has been done. The <strong>Status bar</strong> below, shows progress in percentage,
+    consumed process time to calculate the fractal set and other information.</li>
 </ol>
 <p>The right window shows the "<strong>New color palette</strong>" window. With this window you
 may define a new color palette. At the top of the window you can provide a name
 for the new color palette. Pressing "Save" saves the new defined color palette
-and adding it to the history list. Pressing "Close" closes the window.</p>
+and adds it to the history list. Pressing "Close" closes the window.</p>
 <p>For the theoretical background of this specific color palette calculation and
 the meaning of these parameters you may follow these two links (the mastermind
 of this is <a href="https://iquilezles.org/">Inigo Quilez</a>):</p>
@@ -70,11 +72,11 @@ the specific history item the user defined color palette will be lost!</p>
 <h2>"History" window</h2>
 <!-- ![History window](docs/app_screenshot_history.png) -->
 <p><img src="docs/app_screenshot_history.png" alt="History window" style="width:100%; height:auto;"></p>
-<p>The "History" window (the right window in the picture above) shows all past
-calculations since starting the app the first time. The entries are sorted by
-time. You can delete single entries (at the moment one by one only) or delete
-the whole history. On the other side you may repeat a specific calculation. The
-repeated one generates a new history entry!</p>
+<p>The "History" window shows all past calculations since starting the app the
+first time on your computer. The entries are sorted by time. You can delete
+single entries (at the moment one by one only) or delete the whole history. On
+the other side you may repeat a specific calculation. The repeated one generates
+a new history entry!</p>
 <p><strong>Attention</strong>:</p>
 <p>Deleting a history item deletes a possibly associated user defined color paette
 defintion too! As long as this user defined color palette is associated with
