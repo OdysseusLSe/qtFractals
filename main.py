@@ -1109,7 +1109,6 @@ class MainWindow(QMainWindow):
             "Mandelbrot"
         )
         self.mandel_btn.setIconSize(QSize(16, 16))
-        #self.mandel_btn.setObjectName("mandelJuliaButton")
         self.mandel_btn.setAttribute(Qt.WA_TransparentForMouseEvents)
         grid_layout.addWidget(
             self.mandel_btn, row, 0, 1, 2,
@@ -1121,7 +1120,6 @@ class MainWindow(QMainWindow):
             "Julia"
         )
         self.julia_btn.setIconSize(QSize(16, 16))
-        #self.julia_btn.setObjectName("mandelJuliaButton")
         self.julia_btn.setAttribute(Qt.WA_TransparentForMouseEvents)
         grid_layout.addWidget(
             self.julia_btn, row, 2, 1, 2,

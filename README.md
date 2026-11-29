@@ -207,4 +207,14 @@ Windows 11:\
 > Following this initial authorization, the application will launch normally
   via double-click.
 
+## Notes of thanks
 
+- `ui/reset.png`:
+  [reset icons](https://www.flaticon.com/free-icons/reset),
+  Reset icons created by Dixit Lakhani_02 - Flaticon
+- `ui/start.png`:
+  [music player icons](https://www.flaticon.com/free-icons/music-player),
+  Music player icons created by judanna - Flaticon
+- `ui/stop.png`:
+  [delete icons](https://www.flaticon.com/free-icons/delete),
+  Delete icons created by Pixel perfect - Flaticon
