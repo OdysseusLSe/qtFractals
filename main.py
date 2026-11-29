@@ -1073,7 +1073,6 @@ class MainWindow(QMainWindow):
         self.iter_lim_spin = QSpinBox()
         self.iter_lim_spin.setRange(100, 10000)
         self.iter_lim_spin.setValue(self.const_iter_lim)
-        #self.iter_lim_spin.setFixedWidth(50)
         grid_layout.addWidget(self.iter_lim_spin, row, 2, 1, 2)
 
         row = row + 1
@@ -1110,8 +1109,7 @@ class MainWindow(QMainWindow):
             "background-color: green;"
             "color: white"
         )
-        grid_layout.addWidget(
-            self.mandel_lbl, row, 0, 1, 2)
+        grid_layout.addWidget(self.mandel_lbl, row, 0, 1, 2)
 
         self.julia_lbl = QLabel("Julia")
         self.julia_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1123,8 +1121,7 @@ class MainWindow(QMainWindow):
             "background-color: red;"
             "color: white"
         )
-        grid_layout.addWidget(
-            self.julia_lbl, row, 2, 1, 2)
+        grid_layout.addWidget(self.julia_lbl, row, 2, 1, 2)
 
         row = row + 1
 
