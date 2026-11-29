@@ -730,6 +730,7 @@ class FractalWindow(QMainWindow):
         window_title = "qtFractals"
         area = f"Origin: {ro},{io} || Size: {rw}x{ih}"
         area += f" || Resolution: {w}x{h}"
+        area += f" || iteration limit: {self.iter_lim}"
         area += f" || Scaling: {int(scaling_in_percent)}%"
         area += f" || Progress: {self.progress_in_percent}%"
         self.setWindowTitle(f"{window_title} [{area}]")

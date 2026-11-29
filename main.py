@@ -581,8 +581,6 @@ class MainWindow(QMainWindow):
             self.x_dim_spin.setValue(7680)
             self.y_dim_spin.setValue(4320)
 
-        self.start()
-
         self.log.exit("dd_text_changed")
 
     #
@@ -1072,11 +1070,11 @@ class MainWindow(QMainWindow):
         label = QLabel("<b>Iteration limit</b>:", self)
         grid_layout.addWidget(label, row, 0, 1, 2)
 
-        self.iter_lim_edit = QLineEdit(self)
-        self.iter_lim_edit.setText(str(self.const_iter_lim))
-        self.iter_lim_edit.setValidator(QIntValidator(100, 10000))
-        self.iter_lim_edit.setFixedWidth(50)
-        grid_layout.addWidget(self.iter_lim_edit, row, 2, 1, 2)
+        self.iter_lim_spin = QSpinBox()
+        self.iter_lim_spin.setRange(100, 10000)
+        self.iter_lim_spin.setValue(self.const_iter_lim)
+        #self.iter_lim_spin.setFixedWidth(50)
+        grid_layout.addWidget(self.iter_lim_spin, row, 2, 1, 2)
 
         row = row + 1
 
@@ -1248,7 +1246,7 @@ class MainWindow(QMainWindow):
         self.y_dim_spin.setValue(self.const_draw_dim['height'])
         self.dd_combo.setCurrentIndex(0)
 
-        self.iter_lim_edit.setText(str(self.const_iter_lim))
+        self.iter_lim_spin.setValue(self.const_iter_lim)
 
         self.current_frac_set = self.default_frac_set
         self.julia_c = complex(10.0, 10.0)
@@ -1564,28 +1562,9 @@ class MainWindow(QMainWindow):
 
         self.fractal_calculation = True
         self.enable_widgets(False)
-        """
-        layout_rect = self.main_layout.geometry()
-        lw          = layout_rect.width()
-        lh          = layout_rect.height()
-        self.log.write(f"lw,lh={lw},{lh}")
-
         self.progress_bar.setValue(0)
-        self.frac_area = {
-            'realOrigin': float(self.rp_edit.text()),
-            'imagOrigin': float(self.ip_edit.text()),
-            'realWidth' : float(self.width_edit.text()),
-            'imagHeight': float(self.height_edit.text())
-        }
-        self.log.write("self.frac_area=" + str(self.frac_area))
 
-        self.draw_dim = {
-            'width' : int(self.x_dim_edit.text()),
-            'height': int(self.y_dim_edit.text())
-        }
-        self.log.write("self.draw_dim=" + str(self.draw_dim))
-        """
-        self.iter_lim = int(self.iter_lim_edit.text())
+        self.iter_lim = self.iter_lim_spin.value()
         self.log.write("self.iter_lim=" + str(self.iter_lim))
 
         self.fw.set_parameters(
@@ -1651,7 +1630,7 @@ class MainWindow(QMainWindow):
             # Adapt range of progress bar to current y-dimension of drawing
             self.progress_bar.setRange(0, self.draw_dim['height'])
 
-            self.iter_lim_edit.setText(str(self.iter_lim))
+            self.iter_lim_spin.setValue(self.iter_lim)
 
             if self.current_frac_set == "Mandelbrot":
                 self.mandel_lbl.setStyleSheet(
