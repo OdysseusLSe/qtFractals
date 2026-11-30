@@ -530,7 +530,7 @@ class FractalWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def realtime_update(self, image):
+    def realtime_update(self, image, title=""):
         self.log.entry("realtime_update(image)")
 
         if image.isNull():
@@ -556,7 +556,7 @@ class FractalWindow(QMainWindow):
         self.scaling_factor = self.image_2_save.width() / self.image.width()
         self.log.write(f"self.scaling_factor={self.scaling_factor}")
 
-        self.update_window_title()
+        self.update_window_title(title)
         self.update()
 
         self.log.exit("realtime_update")
@@ -714,25 +714,27 @@ class FractalWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def update_window_title(self):
-        self.log.entry("update_window_title()")
+    def update_window_title(self, title=""):
+        self.log.entry(f"update_window_title(title='{title}')")
 
-        ro = self.frac_area['realOrigin']
-        io = self.frac_area['imagOrigin']
-        rw = self.frac_area['realWidth']
-        ih = self.frac_area['imagHeight']
+        if title == "":
 
-        w = self.draw_dim['width']
-        h = self.draw_dim['height']
+            ro = self.frac_area['realOrigin']
+            io = self.frac_area['imagOrigin']
+            rw = self.frac_area['realWidth']
+            ih = self.frac_area['imagHeight']
 
-        scaling_in_percent = (1.0 / self.scaling_factor) * 100.0
+            w = self.draw_dim['width']
+            h = self.draw_dim['height']
 
-        window_title = "qtFractals"
-        area = f"Origin: {ro},{io} || Size: {rw}x{ih}"
-        area += f" || Resolution: {w}x{h}"
-        area += f" || Iteration limit: {self.iter_lim}"
-        area += f" || Scaling: {int(scaling_in_percent)}%"
-        area += f" || Progress: {self.progress_in_percent}%"
-        self.setWindowTitle(f"{window_title} [{area}]")
+            scaling_in_percent = (1.0 / self.scaling_factor) * 100.0
+
+            window_title = "qtFractals"
+            area = f"Origin: {ro},{io} || Size: {rw}x{ih}"
+            area += f" || Resolution: {w}x{h}"
+            area += f" || Iteration limit: {self.iter_lim}"
+            area += f" || Scaling: {int(scaling_in_percent)}%"
+            area += f" || Progress: {self.progress_in_percent}%"
+            self.setWindowTitle(f"{window_title} [{area}]")
 
         self.log.exit("update_window_title")

@@ -377,6 +377,13 @@ class MainWindow(QMainWindow):
         ci_start = imag_part[0] + height[0] / 2
         ci_end   = imag_part[1] + height[1] / 2
 
+        title_start = f"Current center: ({cr_start},{ci_start}) "
+        title_arrow = "----------> "
+        title_rotor = "(-)"
+        title_end   = f"({cr_end},{ci_end})"
+        title = title_start + title_arrow + title_end
+        self.fw.setWindowTitle(title)
+
         # Calculate steps between pics
         zoom_in = width[0] > width[1]
         num_of_frames = fps * sec
@@ -416,6 +423,16 @@ class MainWindow(QMainWindow):
         # Start calculation of frames and rendering of video
         #
 
+        old_value = 0
+        lifesign = [
+            '>         <',
+            ' >       <',
+            '  >     <',
+            '   >   <',
+            '    > <',
+            '     *'
+        ]
+
         start_time = time.time()
         for step in range(0, num_of_frames, 1):
 
@@ -443,7 +460,7 @@ class MainWindow(QMainWindow):
             loop = QEventLoop()
             computed_image = None
 
-        # ----------------------------------------------------------------------
+            # ------------------------------------------------------------------
 
             def on_frame_calculated(img):
                 # When thread has finished get result (calculated image) back.
@@ -451,7 +468,7 @@ class MainWindow(QMainWindow):
                 computed_image = img
                 loop.quit()
 
-        # ----------------------------------------------------------------------
+            # ------------------------------------------------------------------
 
             runnable = FractalRunnable(
                 self.ff, frac_area, current_il, dd_width, dd_height, cp, self
@@ -488,11 +505,23 @@ class MainWindow(QMainWindow):
                     Qt.KeepAspectRatio,
                     Qt.TransformationMode.FastTransformation
                 )
-                self.fw.realtime_update(fitted_image)
+                self.fw.realtime_update(fitted_image, title)
             else:
-                self.fw.realtime_update(image)
+                self.fw.realtime_update(image, title)
 
             QCoreApplication.processEvents()
+
+            new_value = int((step + 1) / num_of_frames * 10)
+            if new_value > old_value:
+                ta_lst = list(title_arrow)
+                ta_lst[old_value] = "+"
+                old_value = new_value
+                title_arrow = "".join(ta_lst)
+            title_lifesign = f"  {lifesign[step % len(lifesign)]}"
+            title = title_start + title_arrow + title_end + title_lifesign
+            self.fw.setWindowTitle(title)
+
+        title = title_start + title_arrow + title_end
 
         calc_time = time.time() - start_time
 
