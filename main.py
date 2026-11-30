@@ -30,7 +30,6 @@ import logging as pylog
 import numpy as np
 import pprint as pp
 
-from decimal import Decimal
 from pathlib import Path
 from platformdirs import user_cache_path, user_log_path
 
@@ -90,7 +89,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "1.4"
+APP_VERSION = "1.4.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -897,21 +896,11 @@ class MainWindow(QMainWindow):
                 w = float(self.width_edit.text().strip())
                 h = float(self.height_edit.text().strip())
 
-                if min(w, h) <= 0 or max(w, h) > self.frac_area['realWidth']:
-                    self.start_btn.setEnabled(False)
-                    self.status_lbl.setText("Invalid area dimensions!")
-                    self.log.warning("Invalid area dimensions!")
-                    self.log.exit("update_complex_ratio")
-                    return
-
-                self.start_btn.setEnabled(True)
                 ratio = f"{(w/h):.2f}:1"
                 new_text  = f"Ratio (Width,Height) of complex area is {ratio}"
                 self.complex_ratio.setText(new_text)
-                self.status_lbl.setText("Ratio of complex area is valid")
 
             except ValueError:
-                self.start_btn.setEnabled(False)
                 self.status_lbl.setText("Invalid area dimensions!")
                 self.log.warning("Invalid area dimensions!")
                 self.log.exit("update_complex_ratio")
@@ -923,31 +912,14 @@ class MainWindow(QMainWindow):
             self.log.entry(f"update_draw_ratio(value={value})")
             count = self.dd_combo.count()
 
-            try:
-                x_dim = self.x_dim_spin.value()
-                y_dim = self.y_dim_spin.value()
-                ratio = f"[{(x_dim/y_dim):.2f}:1]"
+            x_dim = self.x_dim_spin.value()
+            y_dim = self.y_dim_spin.value()
+            ratio = f"[{(x_dim/y_dim):.2f}:1]"
 
-                if min(x_dim, y_dim) <= 500 or max(x_dim, y_dim) > 10000:
-                    self.start_btn.setEnabled(False)
-                    self.status_lbl.setText("Invalid area dimensions!")
-                    self.log.warning("Invalid area dimensions!")
-                    self.log.exit("update_draw_ratio")
-                    return
-
-                self.start_btn.setEnabled(True)
-                self.sel_draw_dim['User'] = f"{x_dim} x {y_dim}"
-                self.sel_draw_dim['User'] += f" {ratio} (User specific)"
-                self.dd_combo.setItemText(count-1, self.sel_draw_dim['User'])
-                self.dd_combo.setCurrentIndex(count-1)
-                self.status_lbl.setText("Ratio of draw dimensions is valid")
-
-            except ValueError:
-                self.start_btn.setEnabled(False)
-                self.status_lbl.setText("Invalid area dimensions!")
-                self.log.warning("Invalid area dimensions!")
-                self.log.exit("update_draw_ratio")
-                return
+            self.sel_draw_dim['User'] = f"{x_dim} x {y_dim}"
+            self.sel_draw_dim['User'] += f" {ratio} (User specific)"
+            self.dd_combo.setItemText(count-1, self.sel_draw_dim['User'])
+            self.dd_combo.setCurrentIndex(count-1)
 
             self.log.exit("update_draw_ratio")
 
@@ -1058,6 +1030,7 @@ class MainWindow(QMainWindow):
         for value in self.sel_draw_dim.values():
             self.dd_combo.addItem(value)
         self.dd_combo.currentTextChanged.connect(self.dd_text_changed)
+        self.dd_combo.setCurrentIndex(0)
         grid_layout.addWidget(self.dd_combo, row, 0, 1, 4)
         self.dd_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
@@ -1432,10 +1405,10 @@ class MainWindow(QMainWindow):
             xd = self.x_dim_spin.value()
             yd = self.y_dim_spin.value()
 
-            if rw <= 0 or ih <= 0 or xd <= 0 or yd <= 0:
+            if rw <= 0 or ih <= 0:
                 self.status_lbl.setText("Negative or zero dimensions!")
                 self.log.warning("Negative or zero dimensions!")
-                self.log.exit("szart")
+                self.log.exit("start")
                 return
 
         except ValueError:
