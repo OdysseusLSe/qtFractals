@@ -1532,6 +1532,7 @@ class MainWindow(QMainWindow):
         }
         self.log.write(f"self.draw_dim={self.draw_dim}")
 
+        """
         area_ratio = self.frac_area['realWidth'] / self.frac_area['imagHeight']
         draw_ratio = self.draw_dim['width'] / self.draw_dim['height']
         self.log.write(f"area_ratio,draw_ratio={area_ratio},{draw_ratio}")
@@ -1563,6 +1564,7 @@ class MainWindow(QMainWindow):
             if button == QMessageBox.No:
                 self.log.exit("start")
                 return
+        """
 
         self.trigger_calculation()
         self.log.exit("start")
