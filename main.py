@@ -429,7 +429,7 @@ class MainWindow(QMainWindow):
             '  >     <',
             '   >   <',
             '    > <',
-            '     *'
+            '     x'
         ]
 
         start_time = time.time()
