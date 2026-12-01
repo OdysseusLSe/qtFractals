@@ -967,6 +967,32 @@ class MainWindow(QMainWindow):
 
             self.log.exit("forward")
 
+        def show_index_color():
+            self.log.entry("show_index_color()")
+
+            ratio_diff = abs(self.c_ratio - self.d_ratio)
+            self.log.write(f"ratio_diff={ratio_diff}")
+
+            if ratio_diff > 0.5:
+                index_color = QColor("red")
+                self.log.write("Ratio differences are red!")
+            elif ratio_diff > 0.25:
+                index_color = QColor("orange")
+                self.log.write("Ratio differences are orange!")
+            elif ratio_diff > 0.1:
+                index_color = QColor("yellow")
+                self.log.write("Ratio differences are yellow!")
+            else:
+                index_color = QColor("green")
+                self.log.write("Ratio differences are green!")
+
+            self.index_lbl.setStyleSheet(
+                f"background-color: {index_color.name()};"
+                "border: 0px;"
+            )
+
+            self.log.exit("show_index_color")
+
         def update_complex_ratio(text):
             self.log.entry(f"update_complex_ratio(text={text})")
 
@@ -974,25 +1000,36 @@ class MainWindow(QMainWindow):
                 w = float(self.width_edit.text().strip())
                 h = float(self.height_edit.text().strip())
 
-                ratio = f"{(w/h):.2f}:1"
-                new_text  = f"Ratio (Width,Height) of complex area is {ratio}"
-                self.complex_ratio.setText(new_text)
-
             except ValueError:
                 self.status_lbl.setText("Invalid area dimensions!")
                 self.log.warning("Invalid area dimensions!")
                 self.log.exit("update_complex_ratio")
                 return
 
+            self.c_ratio = w / h
+            ratio = f"{self.c_ratio:.2f}:1"
+            self.log.write(f"self.c_ratio,ratio={self.c_ratio},{ratio}")
+
+            show_index_color()
+
+            new_text  = f"Ratio (Width,Height) of complex area is {ratio}"
+            self.complex_ratio.setText(new_text)
+
             self.log.exit("update_complex_ratio")
 
         def update_draw_ratio(value):
             self.log.entry(f"update_draw_ratio(value={value})")
+
             count = self.dd_combo.count()
 
             x_dim = self.x_dim_spin.value()
             y_dim = self.y_dim_spin.value()
-            ratio = f"[{(x_dim/y_dim):.2f}:1]"
+
+            self.d_ratio = x_dim / y_dim
+            ratio = f"[{self.d_ratio:.2f}:1]"
+            self.log.write(f"self.d_ratio,ratio={self.d_ratio},{ratio}")
+
+            show_index_color()
 
             self.sel_draw_dim['User'] = f"{x_dim} x {y_dim}"
             self.sel_draw_dim['User'] += f" {ratio} (User specific)"
@@ -1131,6 +1168,25 @@ class MainWindow(QMainWindow):
         self.dd_combo.setCurrentIndex(0)
         grid_layout.addWidget(self.dd_combo, row, 0, 1, 4)
         self.dd_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        row = row + 1
+
+        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+
+        row = row + 1
+
+        # Build ratio index
+
+        label = QLabel("<b>Ratio index</b>:", self)
+        grid_layout.addWidget(label, row, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
+
+        self.index_lbl = QLabel("")
+        self.index_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
+        grid_layout.addWidget(self.index_lbl, row, 2, 1, 2)
+
+        update_complex_ratio("")
+        update_draw_ratio(0)
+        show_index_color()
 
         row = row + 1
 
@@ -1390,6 +1446,9 @@ class MainWindow(QMainWindow):
         self.draw_dim = {'width': 1280, 'height': 720}
         self.const_draw_dim = copy.copy(self.draw_dim)
 
+        self.c_ratio = 0.0
+        self.d_ratio = 0.0
+
         # Default iteration limit
         self.iter_lim = 100
         self.const_iter_lim = self.iter_lim
@@ -1495,8 +1554,6 @@ class MainWindow(QMainWindow):
     def start(self):
         self.log.entry("start()")
 
-        differ = False
-
         try:
             ro = float(self.rp_edit.text().strip())
             io = float(self.ip_edit.text().strip())
@@ -1531,40 +1588,6 @@ class MainWindow(QMainWindow):
             'height': yd
         }
         self.log.write(f"self.draw_dim={self.draw_dim}")
-
-        """
-        area_ratio = self.frac_area['realWidth'] / self.frac_area['imagHeight']
-        draw_ratio = self.draw_dim['width'] / self.draw_dim['height']
-        self.log.write(f"area_ratio,draw_ratio={area_ratio},{draw_ratio}")
-
-        if round(area_ratio, 1) != round(draw_ratio, 1):
-            differ = True
-            differ_text = "<br>differs significantly from<br>"
-            self.log.write("Ratios differ signifiicantly!")
-        elif round(area_ratio, 2) != round(draw_ratio, 2):
-            differ = True
-            differ_text = "<br>differs from<br>"
-            self.log.write("Ratios differ!")
-
-        if differ:
-
-            ratio_text = f"Ratio of complex area ({round(area_ratio, 2)}:1)"
-            ratio_text += differ_text
-            ratio_text += f"ratio of draw area ({round(draw_ratio, 2)}:1)!"
-            ratio_text += "<br><br>Do you want to continue?"
-
-            ratio_dlg = QMessageBox(self)
-            ratio_dlg.setWindowTitle("Ratios are different!")
-            ratio_dlg.setText(ratio_text)
-
-            ratio_dlg.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-            ratio_dlg.setIcon(QMessageBox.Question)
-            button = ratio_dlg.exec()
-
-            if button == QMessageBox.No:
-                self.log.exit("start")
-                return
-        """
 
         self.trigger_calculation()
         self.log.exit("start")
