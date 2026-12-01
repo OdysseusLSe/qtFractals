@@ -1261,19 +1261,20 @@ class MainWindow(QMainWindow):
         # "Reset" button
         self.reset_btn = QPushButton(QIcon(":/ui/reset.png"), "Reset")
         self.reset_btn.clicked.connect(self.reset)
+        self.reset_btn.setToolTip("Reset to default values and start calculation")
         btn_layout.addWidget(self.reset_btn, alignment=Qt.AlignLeft)
 
         # "Stop" button
         self.stop_btn = QPushButton(QIcon(":/ui/stop.png"), "Stop")
         self.stop_btn.clicked.connect(self.stop_calculation)
-        btn_layout.addWidget(
-            self.stop_btn, alignment=Qt.AlignCenter
-        )
+        self.stop_btn.setToolTip("Stop the current calculation")
+        btn_layout.addWidget(self.stop_btn, alignment=Qt.AlignCenter)
 
         # "Start" button
         self.start_btn = QPushButton(QIcon(":/ui/start.png"), "Start")
         self.start_btn.setEnabled(False)
         self.start_btn.clicked.connect(self.start)
+        self.start_btn.setToolTip("Start the calculation")
         btn_layout.addWidget(self.start_btn, alignment=Qt.AlignRight)
 
         # All three buttons have the same width
