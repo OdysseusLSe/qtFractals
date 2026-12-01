@@ -75,6 +75,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QStatusBar,
+    QStyle,
     QVBoxLayout,
     QWidget
 )
@@ -152,6 +153,10 @@ class MainWindow(QMainWindow):
         self.history_list = []
         self.fh = FractalHistory(APP_NAME, "history.json")
         self.history_list = self.fh.load_history()
+        if len(self.history_list) == 0:
+            self.history_index = None
+        else:
+            self.history_index = len(self.history_list) - 1
         self.log.write(f"self.history_list=\n{pp.pformat(self.history_list)}")
 
         user_cp_list = []
@@ -266,10 +271,21 @@ class MainWindow(QMainWindow):
         log_string = pp.pformat(new_history_element)
         self.log.write(f"new_history_element=\n{log_string}")
 
-        self.history_list.append(new_history_element)
-        log_string = pp.pformat(self.history_list)
-        self.log.write(f"self.history_list=\n{log_string}")
-        self.fh.save_history(self.history_list, thumbnail, thumbnail_name)
+        if not self.repetition:
+
+            self.history_list.append(new_history_element)
+            log_string = pp.pformat(self.history_list)
+            self.log.write(f"self.history_list=\n{log_string}")
+            self.history_index = len(self.history_list) - 1
+            self.fh.save_history(self.history_list, thumbnail, thumbnail_name)
+
+            if len(self.history_list) == 0:
+                self.history_index = None
+            else:
+                self.history_index = len(self.history_list) - 1
+
+        else:
+            self.repetition = False
 
         self.fractal_calculation = False
         self.enable_widgets()
@@ -315,7 +331,6 @@ class MainWindow(QMainWindow):
                 self.current_frac_set,
                 self.julia_c
             )
-            self.trigger_calculation()
 
         self.log.exit("cp_text_changed")
 
@@ -903,6 +918,27 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------------------
 
+        def back():
+            self.log.entry("back()")
+
+            if len(self.history_list) == 0:
+                self.history_index = None
+                self.log.exit("back")
+                return
+            elif self.history_index == 0:
+                self.log.exit("back")
+                return
+            elif self.history_index >= len(self.history_list):
+                self.history_index = len(self.history_list) - 1
+                self.log.exit("back")
+                return
+            elif self.history_index > 0:
+                self.history_index -= 1
+                self.repetition = True
+                self.repeat_item(self.history_index)
+
+            self.log.exit("back")
+
         def create_line():
             line = QFrame()
             line.setFrameShape(QFrame.Shape.HLine)
@@ -916,6 +952,20 @@ class MainWindow(QMainWindow):
             # Prevent 4,0E+00
             validator.setNotation(QDoubleValidator.Notation.StandardNotation)
             return validator
+
+        def forward():
+            self.log.entry("forward()")
+
+            if len(self.history_list) == 0:
+                self.history_index = None
+                self.log.exit("forward")
+                return
+            elif self.history_index < len(self.history_list) - 1:
+                self.history_index += 1
+                self.repetition = True
+                self.repeat_item(self.history_index)
+
+            self.log.exit("forward")
 
         def update_complex_ratio(text):
             self.log.entry(f"update_complex_ratio(text={text})")
@@ -953,10 +1003,30 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------------------
 
+        pxmp_back = QStyle.SP_ArrowBack
+        icon_back = self.style().standardIcon(pxmp_back)
+        btn_back  = QPushButton()
+        btn_back.setIcon(icon_back)
+        btn_back.pressed.connect(back)
+        grid_layout.addWidget(
+            btn_back, row, 0, 1, 1,
+            Qt.AlignmentFlag.AlignLeft
+        )
+
         label = QLabel("<b>Complex parameters</b>:", self)
         grid_layout.addWidget(
-            label, row, 0, 1, 4,
+            label, row, 1, 1, 2,
             Qt.AlignmentFlag.AlignHCenter
+        )
+
+        pxmp_forward = QStyle.SP_ArrowForward
+        icon_forward = self.style().standardIcon(pxmp_forward)
+        btn_forward  = QPushButton()
+        btn_forward.setIcon(icon_forward)
+        btn_forward.pressed.connect(forward)
+        grid_layout.addWidget(
+            btn_forward, row, 3, 1, 1,
+            Qt.AlignmentFlag.AlignRight
         )
 
         row = row + 1
@@ -1223,7 +1293,7 @@ class MainWindow(QMainWindow):
         )
 
         self.fw.set_parameters(fa, dd, il, cp, fs, jc)
-
+        self.repetition = True
         self.fw.start_calculation()
 
         self.log.exit("repeat_item")
@@ -1348,6 +1418,9 @@ class MainWindow(QMainWindow):
         # Default color palette
         self.cp = copy.copy(self.load_color_palettes())
         self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
+
+        # Flag initial calculation as a repetition
+        self.repetition = True
 
         self.log.exit("set_default_values")
 
