@@ -377,9 +377,8 @@ class MainWindow(QMainWindow):
         ci_start = imag_part[0] + height[0] / 2
         ci_end   = imag_part[1] + height[1] / 2
 
-        title_start = f"Current center: ({cr_start},{ci_start}) "
+        title_start = f"Frame center: ({cr_start},{ci_start}) "
         title_arrow = "----------> "
-        title_rotor = "(-)"
         title_end   = f"({cr_end},{ci_end})"
         title = title_start + title_arrow + title_end
         self.fw.setWindowTitle(title)
