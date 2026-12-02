@@ -1040,15 +1040,13 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------------------
 
-        pxmp_back = QStyle.SP_ArrowBack
-        icon_back = self.style().standardIcon(pxmp_back)
-        btn_back  = QPushButton()
-        btn_back.setIcon(icon_back)
+        btn_back  = QPushButton("<")
         btn_back.pressed.connect(back)
         grid_layout.addWidget(
             btn_back, row, 0, 1, 1,
             Qt.AlignmentFlag.AlignLeft
         )
+        btn_back.setStyleSheet("padding: 2px 5px;")
 
         label = QLabel("<b>Complex parameters</b>:", self)
         grid_layout.addWidget(
@@ -1056,15 +1054,13 @@ class MainWindow(QMainWindow):
             Qt.AlignmentFlag.AlignHCenter
         )
 
-        pxmp_forward = QStyle.SP_ArrowForward
-        icon_forward = self.style().standardIcon(pxmp_forward)
-        btn_forward  = QPushButton()
-        btn_forward.setIcon(icon_forward)
+        btn_forward  = QPushButton(">")
         btn_forward.pressed.connect(forward)
         grid_layout.addWidget(
             btn_forward, row, 3, 1, 1,
             Qt.AlignmentFlag.AlignRight
         )
+        btn_forward.setStyleSheet("padding: 2px 5px;")
 
         row = row + 1
 
