@@ -75,7 +75,6 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QStatusBar,
-    QStyle,
     QVBoxLayout,
     QWidget
 )
@@ -1624,7 +1623,6 @@ class MainWindow(QMainWindow):
                 self.fw.show()
             else:
                 self.fw.raise_()
-            #self.fw.activateWindow()
         else:
             self.fw.hide()
 

@@ -1,14 +1,16 @@
 # qtFractals
+
 App to calculate fractals with Python &amp; Qt (PySide6)
 
 ## Introduction
-This app calculates fractal sets. It provides a few features like
+
+This app calculates fractal sets. It provides features like
 
 - "zoom-in" in a fractal via cursor,
 - "zoom-in" / "zoom-out" via specific input coordinates,
 - define the area of the calculated set,
 - define the value of iteration for the fractal formula,
-- create zoom-in video
+- create zoom-in / zoom-out video
 - history: every fractal calculation will be stored
 - providing pre-defined drawing dimensions,
 - switching from Mandelbrot set to Julia set,
@@ -77,7 +79,7 @@ the specific history item the user defined color palette will be lost!
 ## "History" window
 
 <!-- ![History window](docs/app_screenshot_history.png) -->
-<img src="docs/app_screenshot_history.png" alt="History window" style="width:100%; height:auto;">
+<img src="docs/app_screenshot_history.png" alt="History window" style="width:75%; height:auto;">
 
 The "History" window shows all past calculations since starting the app the
 first time on your computer. The entries are sorted by time. You can delete
