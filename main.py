@@ -31,6 +31,7 @@ import numpy as np
 import pprint as pp
 
 from multiprocessing import Pool
+from pathlib import Path
 from platformdirs import user_cache_path, user_log_path
 
 from PySide6.QtCore import (
@@ -447,7 +448,7 @@ class MainWindow(QMainWindow):
             ))
 
         completed = 0
-        with Pool() as pool:
+        with Pool(5) as pool:
 
             for _ in pool.imap_unordered(fc.mandelbrot_frame, parameters):
                 completed += 1
@@ -586,10 +587,35 @@ class MainWindow(QMainWindow):
             frame_name = frame_list[step]
             frame = cv2.imread(str(frame_name))
             video.write(frame)
+            frame_name.unlink(missing_ok=True)
             self.log.write(f"Frame '{frame_name}' added to video.")
 
         video.release()
         self.log.write(f"Video '{video_name}' created in '{dir_path}'.")
+
+        # Select directory where to save the newly created video to
+        folder_path = QFileDialog.getExistingDirectory(
+            self,
+            caption="Select folder to save video",
+            dir=str(Path.home()),
+            options=QFileDialog.ShowDirsOnly
+        )
+        if folder_path:
+
+            self.log.write(f"video_name={video_name}")
+            self.log.write(f"video_full_path={video_full_path}")
+            self.log.write(f"folder_path={folder_path}")
+
+            video_full_path.move_into(folder_path)
+            dir_path.rmdir()
+
+            msg = f"Video\n {video_name}\n successful saved in\n {folder_path}"
+            QMessageBox.information(self, "Video saved", msg)
+
+        else:
+
+            msg = f"Video\n {video_name}\n still in cache\n {str(dir_path)}"
+            QMessageBox.warning(self, "Video in cache", msg)
 
         self.log.exit("frames_to_video")
 
