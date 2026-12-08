@@ -108,12 +108,12 @@ def mandelbrot_frame(args):
         QImage.Format.Format_RGBA8888
     )
 
-    frame_name = f"frame_{step}.jpg"
+    frame_name = f"frame_{step:05d}.jpg"
     frame_full_path = dir_path.joinpath(frame_name)
     result = image.save(str(frame_full_path), None, 100)
     if result:
-        print(f"Image ('{frame_name}') successful saved.")
+        print(f"Image '{frame_name}' successful saved.")
     else:
-        print(f"Image ('{frame_name}') not saved!")
+        print(f"Image '{frame_name}' not saved!")
 
     return step

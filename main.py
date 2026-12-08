@@ -91,7 +91,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.5"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -452,6 +452,9 @@ class MainWindow(QMainWindow):
             for _ in pool.imap_unordered(fc.mandelbrot_frame, parameters):
                 completed += 1
 
+        video_name = f"{APP_NAME}-{dir_time}.mp4"
+        self.frames_to_video(dir_path, video_name, fps, dd_width, dd_height)
+
         self.enable_widgets(True)
         self.video_creation = False
 
@@ -562,6 +565,33 @@ class MainWindow(QMainWindow):
         self.is_fw_visible = True
 
         self.log.exit("fractal_window")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def frames_to_video(self, dir_path, video_name, fps, dd_width, dd_height):
+        log_str = f"'{dir_path}','{video_name}',{fps},{dd_width},{dd_height})"
+        self.log.entry(f"frames_to_video{log_str}")
+
+        video_full_path = dir_path.joinpath(video_name)
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        video = cv2.VideoWriter(
+            str(video_full_path), fourcc, fps, (dd_width, dd_height)
+        )
+
+        frame_list = list(dir_path.glob("*.jpg"))
+        frame_list.sort()
+        for step in range(len(frame_list)):
+            frame_name = frame_list[step]
+            frame = cv2.imread(str(frame_name))
+            video.write(frame)
+            self.log.write(f"Frame '{frame_name}' added to video.")
+
+        video.release()
+        self.log.write(f"Video '{video_name}' created in '{dir_path}'.")
+
+        self.log.exit("frames_to_video")
 
     #
     # -----------------------------------------------
