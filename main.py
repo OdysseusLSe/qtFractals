@@ -600,6 +600,7 @@ class MainWindow(QMainWindow):
             dir=str(Path.home()),
             options=QFileDialog.ShowDirsOnly
         )
+
         if folder_path:
 
             self.log.write(f"video_name={video_name}")
