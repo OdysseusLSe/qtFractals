@@ -30,7 +30,7 @@ import logging as pylog
 import numpy as np
 import pprint as pp
 
-from pathlib import Path
+from multiprocessing import Pool
 from platformdirs import user_cache_path, user_log_path
 
 from PySide6.QtCore import (
@@ -79,6 +79,8 @@ from PySide6.QtWidgets import (
     QWidget
 )
 from PySide6.QtWebEngineWidgets import QWebEngineView
+
+import FrameCreator as fc
 
 from FractalFrame import FractalFrame
 from FractalHistory import FractalHistory
@@ -414,40 +416,15 @@ class MainWindow(QMainWindow):
         except BaseException as error:
             self.log.error(f"Directory for video frames ({error})!")
 
-        # Define compression and file name for rendering
-        video_name = f"{APP_NAME}-{dir_time}.mp4"
-        video_full_path = dir_path.joinpath(video_name)
-        fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-        video = cv2.VideoWriter(
-            str(video_full_path),
-            fourcc,
-            fps,
-            (dd_width, dd_height)
-        )
-
         # Preparations for the forthcoming for-loop
-        self.ff   = FractalFrame()
-        image     = QImage()
-        pool      = QThreadPool.globalInstance()
-        calc_time = 0.0
         self.progress_bar.setRange(0, num_of_frames)
 
         #
         # Start calculation of frames and rendering of video
         #
 
-        old_value = 0
-        lifesign = [
-            '>         <',
-            ' >       <',
-            '  >     <',
-            '   >   <',
-            '    > <',
-            '     x'
-        ]
-
-        start_time = time.time()
-        for step in range(0, num_of_frames, 1):
+        parameters = []
+        for step in range(num_of_frames):
 
             factor = ease_data[step]
 
@@ -465,127 +442,15 @@ class MainWindow(QMainWindow):
                 'realWidth' : current_width,
                 'imagHeight': current_height
             }
+            parameters.append((
+                step, frac_area, current_il, dd_width, dd_height, cp, dir_path
+            ))
 
-            status = f"Creating frame: {step+1}/{num_of_frames}"
-            status = status + f"  |  Iteration limit: {current_il}"
-            self.status_lbl.setText(status)
+        completed = 0
+        with Pool() as pool:
 
-            loop = QEventLoop()
-            computed_image = None
-
-            # ------------------------------------------------------------------
-
-            def on_frame_calculated(img):
-                # When thread has finished get result (calculated image) back.
-                nonlocal computed_image
-                computed_image = img
-                loop.quit()
-
-            # ------------------------------------------------------------------
-
-            runnable = FractalRunnable(
-                self.ff, frac_area, current_il, dd_width, dd_height, cp, self
-            )
-            runnable.signals.finished.connect(on_frame_calculated)
-
-            pool.start(runnable)
-            loop.exec()
-
-            if self.stop_video_creation or computed_image is None:
-                self.status_lbl.setText("Video creation aborted!")
-                self.stop_video_creation = True
-                break
-
-            image = computed_image
-
-            self.progress_bar.setValue(step+1)
-
-            image = image.convertToFormat(QImage.Format.Format_RGB32)
-            w     = image.width()
-            h     = image.height()
-            ptr   = image.bits()
-            arr   = np.frombuffer(ptr, dtype=np.uint8).reshape((h, w, 4))
-            video.write(cv2.cvtColor(arr, cv2.COLOR_BGRA2BGR))
-
-            ww = self.fw.width()
-            wh = self.fw.height()
-            self.log.write(f"w,h,ww,wh={w},{h},{ww},{wh}")
-
-            if w > ww or h > wh:
-                fitted_image = image.scaled(
-                    ww,
-                    wh,
-                    Qt.KeepAspectRatio,
-                    Qt.TransformationMode.FastTransformation
-                )
-                self.fw.realtime_update(fitted_image, title)
-            else:
-                self.fw.realtime_update(image, title)
-
-            QCoreApplication.processEvents()
-
-            new_value = int((step + 1) / num_of_frames * 10)
-            if new_value > old_value:
-                ta_lst = list(title_arrow)
-                ta_lst[old_value] = "+"
-                old_value = new_value
-                title_arrow = "".join(ta_lst)
-            title_lifesign = f"  {lifesign[step % len(lifesign)]}"
-            title = title_start + title_arrow + title_end + title_lifesign
-            self.fw.setWindowTitle(title)
-
-        title = title_start + title_arrow + title_end
-
-        calc_time = time.time() - start_time
-
-        if self.stop_video_creation:
-            # User stopped calculation
-            video.release()
-            cv2.destroyAllWindows()
-
-            msg = f"Aborted Video\n {video_name}\n in cache\n {dir_path}"
-            QMessageBox.warning(self, "Video in cache", msg)
-
-            self.enable_widgets(True)
-            self.video_creation = False
-
-            status = f"Video creation time: {calc_time:.2f} seconds"
-            self.status_lbl.setText(status)
-
-            self.log.exit("create_video")
-            return
-
-        video.release()
-        cv2.destroyAllWindows()
-
-        calc_time = time.time() - start_time
-
-        status = f"Video creation time: {calc_time:.2f} seconds"
-        self.status_lbl.setText(status)
-
-        # Select directory where to save the newly created video to
-        folder_path = QFileDialog.getExistingDirectory(
-            self,
-            caption="Select folder to save video",
-            dir=str(Path.home()),
-            options=QFileDialog.ShowDirsOnly
-        )
-        if folder_path:
-
-            self.log.write(f"video_name={video_name}")
-            self.log.write(f"video_full_path={video_full_path}")
-            self.log.write(f"folder_path={folder_path}")
-
-            video_full_path.move_into(folder_path)
-            dir_path.rmdir()
-
-            msg = f"Video\n {video_name}\n successful saved in\n {folder_path}"
-            QMessageBox.information(self, "Video saved", msg)
-
-        else:
-
-            msg = f"Video\n {video_name}\n still in cache\n {str(dir_path)}"
-            QMessageBox.warning(self, "Video in cache", msg)
+            for _ in pool.imap_unordered(fc.mandelbrot_frame, parameters):
+                completed += 1
 
         self.enable_widgets(True)
         self.video_creation = False
@@ -2043,4 +1908,4 @@ if __name__ == "__main__":
     win.show()
     win.setFocus()
 
-sys.exit(app.exec())
+    sys.exit(app.exec())
