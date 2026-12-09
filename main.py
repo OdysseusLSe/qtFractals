@@ -34,8 +34,6 @@ from pathlib import Path
 from platformdirs import user_cache_path, user_log_path
 
 from PySide6.QtCore import (
-    QCoreApplication,
-    QEventLoop,
     QFile,
     QIODevice,
     QJsonDocument,
@@ -71,7 +69,6 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
-    QProgressDialog,
     QPushButton,
     QSizePolicy,
     QSpinBox,
@@ -91,7 +88,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "1.5"
+APP_VERSION = "1.513"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"

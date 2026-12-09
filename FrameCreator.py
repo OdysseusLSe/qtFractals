@@ -35,6 +35,7 @@ from Logging import Logging
 # -----------------------------------------------
 #
 
+@Slot()
 def mandelbrot_frame(parameters):
 
     log = Logging("")
@@ -100,9 +101,9 @@ def mandelbrot_frame(parameters):
 
             for channel, pixel_channel in zip(('R', 'G', 'B'), range(3)):
                 brightness = cp[f'brightness{channel}']
-                contrast = cp[f'contrast{channel}']
-                frequency = cp[f'frequency{channel}']
-                phase = cp[f'phase{channel}']
+                contrast   = cp[f'contrast{channel}']
+                frequency  = cp[f'frequency{channel}']
+                phase      = cp[f'phase{channel}']
                 raw_values = 255 * (
                     brightness
                     + contrast * np.cos(
