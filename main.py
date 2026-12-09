@@ -259,7 +259,7 @@ class MainWindow(QMainWindow):
     #
 
     def calculation_closing(self, thumbnail, calc_time):
-        self.log.entry(f"calculation_closing(thumbnail,calc_time={calc_time})")
+        self.log.entry(f"calculation_closing(thumbnail,{calc_time})")
 
         status = f"Process time: {calc_time} seconds"
         self.status_lbl.setText(status)
@@ -337,26 +337,26 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def create_video(
-            self,
-            rp_edit,
-            ip_edit,
-            width_edit,
-            height_edit,
-            max_iter_edit,
-            dd_width,
-            dd_height,
-            color_palette,
-            cpus,
-            fps=10,
-            sec=1
-        ):
+    def create_video(self):
         self.log.entry("create_video")
 
         self.video_creation = True
         self.enable_widgets(False)
 
         self.stop_video_creation = False
+
+        rp_edit       = self.video_parameters['rpe']
+        ip_edit       = self.video_parameters['ipe']
+        width_edit    = self.video_parameters['we']
+        height_edit   = self.video_parameters['he']
+        max_iter_edit = self.video_parameters['mie']
+        dd_width      = self.video_parameters['ddw']
+        dd_height     = self.video_parameters['ddh']
+        color_palette = self.video_parameters['cp']
+        fps           = self.video_parameters['sec']
+        sec           = self.video_parameters['fps']
+        cpu           = self.video_parameters['cpu']
+
         cp = copy.copy(color_palette)
 
         # From string to float/int
@@ -442,11 +442,11 @@ class MainWindow(QMainWindow):
             ))
 
         video_name = f"{APP_NAME}-{dir_time}.mp4"
-        self.rendering_parameters = [dir_path, video_name, fps, dd_width, dd_height]
+        self.video_name_parts = [dir_path, video_name]
 
         # Create thread and worker
         self.thread = QThread()
-        self.worker = FrameCreator(parameters, cpus)
+        self.worker = FrameCreator(parameters, cpu)
 
         self.progress_in_percent = 0
 
@@ -464,6 +464,7 @@ class MainWindow(QMainWindow):
         self.worker.finished.connect(self.thread.quit)
         self.worker.finished.connect(self.worker.deleteLater)
 
+        self.video_parameters['time'] = time.time()
         self.thread.start()
 
         log_string = f"self.thread.isRunning()={self.thread.isRunning()}"
@@ -586,11 +587,11 @@ class MainWindow(QMainWindow):
     def frames_to_video(self):
         self.log.entry("frames_to_video()")
 
-        dir_path   = self.rendering_parameters[0]
-        video_name = self.rendering_parameters[1]
-        fps        = self.rendering_parameters[2]
-        dd_width   = self.rendering_parameters[3]
-        dd_height  = self.rendering_parameters[4]
+        dd_width   = self.video_parameters['ddw']
+        dd_height  = self.video_parameters['ddh']
+        fps        = self.video_parameters['fps']
+        dir_path   = self.video_name_parts[0]
+        video_name = self.video_name_parts[1]
 
         video_full_path = dir_path.joinpath(video_name)
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -610,7 +611,14 @@ class MainWindow(QMainWindow):
             self.log.write(f"Frame '{frame_name}' added to video.")
 
         video.release()
+        video_time = time.time() - self.video_parameters['time']
+        self.video_parameters['time'] = video_time
         self.log.write(f"Video '{video_name}' created in '{dir_path}'.")
+
+        fps = self.video_parameters['fps']
+        sec = self.video_parameters['sec']
+        lbl_text = f"Video ({fps * sec} frames) rendered in {video_time} seconds."
+        self.status_lbl.setText(lbl_text)
 
         # Select directory where to save the newly created video to
         folder_path = QFileDialog.getExistingDirectory(
@@ -1901,20 +1909,18 @@ class MainWindow(QMainWindow):
         row = QHBoxLayout()
 
         label  = QLabel("<b>FPS</b>:", self)
-        fps_edit = QLineEdit(self)
-        fps_edit.setText("10")
-        fps_edit.setValidator(QIntValidator(10, 150))
-        fps_edit.setFixedWidth(50)
+        fps_spin = QSpinBox()
+        fps_spin.setRange(5, 120)
+        fps_spin.setValue(10)
         row.addWidget(label)
-        row.addWidget(fps_edit)
+        row.addWidget(fps_spin)
 
         label  = QLabel("<b>Seconds</b>:", self)
-        sec_edit = QLineEdit(self)
-        sec_edit.setText("1")
-        sec_edit.setValidator(QIntValidator(1, 99999))
-        sec_edit.setFixedWidth(50)
+        sec_spin = QSpinBox()
+        sec_spin.setRange(1, 9999)
+        sec_spin.setValue(1)
         row.addWidget(label)
-        row.addWidget(sec_edit)
+        row.addWidget(sec_spin)
 
         label  = QLabel("<b>CPUs</b>:", self)
         cpu_spin = QSpinBox()
@@ -1933,19 +1939,21 @@ class MainWindow(QMainWindow):
 
         def ok_clicked():
             self.log.write("ok_clicked")
-            self.create_video(
-                rp_edit,
-                ip_edit,
-                width_edit,
-                height_edit,
-                max_iter_edit,
-                int(dd_width.text()),
-                int(dd_height.text()),
-                self.cp,
-                cpu_spin.value(),
-                int(fps_edit.text()),
-                int(sec_edit.text())
-            )
+            self.video_parameters = {
+                'rpe' : rp_edit,
+                'ipe' : ip_edit,
+                'we'  : width_edit,
+                'he'  : height_edit,
+                'mie' : max_iter_edit,
+                'ddw' : int(dd_width.text()),
+                'ddh' : int(dd_height.text()),
+                'cp'  : self.cp,
+                'fps' : fps_spin.value(),
+                'sec' : sec_spin.value(),
+                'cpu' : cpu_spin.value(),
+                'time': 0.0
+            }
+            self.create_video()
             self.cp = copy.copy(temp_cp)
 
         def cancel_clicked():
