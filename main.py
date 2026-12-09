@@ -27,6 +27,7 @@ import sys
 import time
 
 import logging as pylog
+import multiprocessing as mp
 import numpy as np
 import pprint as pp
 
@@ -346,6 +347,7 @@ class MainWindow(QMainWindow):
             dd_width,
             dd_height,
             color_palette,
+            cpus,
             fps=10,
             sec=1
         ):
@@ -444,7 +446,7 @@ class MainWindow(QMainWindow):
 
         # Create thread and worker
         self.thread = QThread()
-        self.worker = FrameCreator(parameters)
+        self.worker = FrameCreator(parameters, cpus)
 
         self.progress_in_percent = 0
 
@@ -1387,6 +1389,8 @@ class MainWindow(QMainWindow):
             '<       RENDERING       >'
         ]
 
+        self.max_cpus = mp.cpu_count() - 1
+
         # Default coordinates of the fractal (HD ratio)
         self.frac_area = {
             'realOrigin' : -2.6,
@@ -1904,13 +1908,20 @@ class MainWindow(QMainWindow):
         row.addWidget(label)
         row.addWidget(fps_edit)
 
-        label  = QLabel("<b>Duration (seconds)</b>:", self)
+        label  = QLabel("<b>Seconds</b>:", self)
         sec_edit = QLineEdit(self)
         sec_edit.setText("1")
         sec_edit.setValidator(QIntValidator(1, 99999))
         sec_edit.setFixedWidth(50)
         row.addWidget(label)
         row.addWidget(sec_edit)
+
+        label  = QLabel("<b>CPUs</b>:", self)
+        cpu_spin = QSpinBox()
+        cpu_spin.setRange(1, self.max_cpus)
+        cpu_spin.setValue(1)
+        row.addWidget(label)
+        row.addWidget(cpu_spin)
 
         main_layout.addLayout(row)
 
@@ -1931,6 +1942,7 @@ class MainWindow(QMainWindow):
                 int(dd_width.text()),
                 int(dd_height.text()),
                 self.cp,
+                cpu_spin.value(),
                 int(fps_edit.text()),
                 int(sec_edit.text())
             )

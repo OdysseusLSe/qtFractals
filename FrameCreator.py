@@ -141,12 +141,13 @@ class FrameCreator(QObject):
     # Signal to show finished calculation result
     finished = Signal(int)
 
-    def __init__(self, parameters):
+    def __init__(self, parameters, cpus):
         super().__init__()
         self.log = Logging("FrameCreator")
-        self.log.entry("__init__(parameters)")
+        self.log.entry(f"__init__(parameters.{cpus})")
 
         self.parameters = parameters
+        self.cpus       = cpus
 
         self.stop_frame_creation = False
 
@@ -162,7 +163,7 @@ class FrameCreator(QObject):
         completed = 0
 
         if not self.stop_frame_creation:
-            pool = Pool(5)
+            pool = Pool(self.cpus)
             try:
                 for _ in pool.imap_unordered(mandelbrot_frame, self.parameters):
                     completed += 1
