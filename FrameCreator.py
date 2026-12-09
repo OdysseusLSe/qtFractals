@@ -21,7 +21,6 @@ import math
 
 import numpy as np
 
-
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -133,6 +132,10 @@ def mandelbrot_frame(parameters):
     log.exit("mandelbrot_frame")
 
 
+#
+# -----------------------------------------------
+#
+
 class FrameCreator(QObject):
 
     # Signal for progress of frac calculation
@@ -141,13 +144,13 @@ class FrameCreator(QObject):
     # Signal to show finished calculation result
     finished = Signal(int)
 
-    def __init__(self, parameters, cpus):
+    def __init__(self, parameters, cpu_s):
         super().__init__()
         self.log = Logging("FrameCreator")
-        self.log.entry(f"__init__(parameters.{cpus})")
+        self.log.entry(f"__init__(parameters.{cpu_s})")
 
         self.parameters = parameters
-        self.cpus       = cpus
+        self.cpu_s      = cpu_s
 
         self.stop_frame_creation = False
 
@@ -163,7 +166,7 @@ class FrameCreator(QObject):
         completed = 0
 
         if not self.stop_frame_creation:
-            pool = Pool(self.cpus)
+            pool = Pool(self.cpu_s)
             try:
                 for _ in pool.imap_unordered(mandelbrot_frame, self.parameters):
                     completed += 1
