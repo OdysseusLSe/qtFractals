@@ -30,7 +30,6 @@ import logging as pylog
 import numpy as np
 import pprint as pp
 
-from multiprocessing import Pool
 from pathlib import Path
 from platformdirs import user_cache_path, user_log_path
 
@@ -42,8 +41,8 @@ from PySide6.QtCore import (
     QJsonDocument,
     QLocale,
     Qt,
+    QThread,
     QTextStream,
-    QThreadPool,
     QUrl
 )
 from PySide6.QtGui import (
@@ -72,6 +71,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QProgressDialog,
     QPushButton,
     QSizePolicy,
     QSpinBox,
@@ -79,14 +79,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget
 )
-from PySide6.QtWebEngineWidgets import QWebEngineView
 
-import FrameCreator as fc
+from PySide6.QtWebEngineWidgets import QWebEngineView
 
 from FractalFrame import FractalFrame
 from FractalHistory import FractalHistory
-from FractalRunnable import FractalRunnable
 from FractalWindow import FractalWindow
+from FrameCreator import FrameCreator
 from Logging import Logging
 
 import resources_rc
@@ -447,14 +446,33 @@ class MainWindow(QMainWindow):
                 step, frac_area, current_il, dd_width, dd_height, cp, dir_path
             ))
 
-        completed = 0
-        with Pool(5) as pool:
-
-            for _ in pool.imap_unordered(fc.mandelbrot_frame, parameters):
-                completed += 1
-
         video_name = f"{APP_NAME}-{dir_time}.mp4"
-        self.frames_to_video(dir_path, video_name, fps, dd_width, dd_height)
+        self.rendering_parameters = [dir_path, video_name, fps, dd_width, dd_height]
+
+        # Create thread and worker
+        self.thread = QThread()
+        self.worker = FrameCreator(parameters)
+
+        self.progress_in_percent = 0
+
+        self.worker.moveToThread(self.thread)
+
+        #
+        # Connect signals and slots
+        #
+
+        self.thread.started.connect(self.worker.create_frames)
+
+        # self.worker.progress.connect(update_progress)
+        self.worker.finished.connect(self.frames_to_video)
+        # self.thread.finished.connect(self.thread.deleteLater)
+        self.worker.finished.connect(self.thread.quit)
+        self.worker.finished.connect(self.worker.deleteLater)
+
+        self.thread.start()
+
+        log_string = f"self.thread.isRunning()={self.thread.isRunning()}"
+        self.log.write(log_string)
 
         self.enable_widgets(True)
         self.video_creation = False
@@ -571,9 +589,14 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def frames_to_video(self, dir_path, video_name, fps, dd_width, dd_height):
-        log_str = f"'{dir_path}','{video_name}',{fps},{dd_width},{dd_height})"
-        self.log.entry(f"frames_to_video{log_str}")
+    def frames_to_video(self):
+        self.log.entry("frames_to_video()")
+
+        dir_path   = self.rendering_parameters[0]
+        video_name = self.rendering_parameters[1]
+        fps        = self.rendering_parameters[2]
+        dd_width   = self.rendering_parameters[3]
+        dd_height  = self.rendering_parameters[4]
 
         video_full_path = dir_path.joinpath(video_name)
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -583,6 +606,8 @@ class MainWindow(QMainWindow):
 
         frame_list = list(dir_path.glob("*.jpg"))
         frame_list.sort()
+        self.log.write(f"frame_list=\n{pp.pformat(frame_list)}")
+
         for step in range(len(frame_list)):
             frame_name = frame_list[step]
             frame = cv2.imread(str(frame_name))
