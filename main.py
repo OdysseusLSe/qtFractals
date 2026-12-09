@@ -471,7 +471,6 @@ class MainWindow(QMainWindow):
         self.log.write(log_string)
 
         self.enable_widgets(True)
-        self.video_creation = False
 
         self.log.exit("create_video")
 
@@ -639,6 +638,7 @@ class MainWindow(QMainWindow):
             msg = f"Video\n {video_name}\n still in cache\n {str(dir_path)}"
             QMessageBox.warning(self, "Video in cache", msg)
 
+        self.video_creation = False
         self.log.exit("frames_to_video")
 
     #
@@ -1576,6 +1576,7 @@ class MainWindow(QMainWindow):
 
         if self.video_creation:
             self.stop_video_creation = True
+            self.worker.stop()
 
         self.log.exit("stop_calculation")
 
