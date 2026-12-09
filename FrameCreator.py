@@ -138,6 +138,9 @@ def mandelbrot_frame(parameters):
 
 class FrameCreator(QObject):
 
+    # Signal for logging
+    threadlog = Signal(str)
+
     # Signal for progress of frac calculation
     progress = Signal(int)
 

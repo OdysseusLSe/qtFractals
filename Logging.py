@@ -35,20 +35,30 @@ class Logging():
 
     def entry(self, info):
         self.build_output()
-        pylog.debug(self.output_string.ljust(self.n) + "->-" + info)
+        log_string = self.output_string.ljust(self.n) + "->-" + info
+        pylog.debug(log_string)
+        return log_string
 
     def error(self, info):
         self.build_output()
-        pylog.debug(self.output_string.ljust(self.n) + "-E-" + info)
+        log_string = self.output_string.ljust(self.n) + "-E-" + info
+        pylog.debug(log_string)
+        return log_string
 
     def exit(self, info):
         self.build_output()
-        pylog.debug(f"{self.output_string.ljust(self.n)}-<-{info}()")
+        log_string = self.output_string.ljust(self.n) + "-<-" + info + "()"
+        pylog.debug(log_string)
+        return log_string
 
     def warning(self, info):
         self.build_output()
-        pylog.debug(self.output_string.ljust(self.n) + "-W-" + info)
+        log_string = self.output_string.ljust(self.n) + "-W-" + info
+        pylog.debug(log_string)
+        return log_string
 
     def write(self, info):
         self.build_output()
-        pylog.debug(self.output_string.ljust(self.n) + "---" + info)
+        log_string = self.output_string.ljust(self.n) + "---" + info
+        pylog.debug(log_string)
+        return log_string
