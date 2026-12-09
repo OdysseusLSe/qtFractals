@@ -393,12 +393,6 @@ class MainWindow(QMainWindow):
         ci_start = imag_part[0] + height[0] / 2
         ci_end   = imag_part[1] + height[1] / 2
 
-        title_start = f"Frame center: ({cr_start},{ci_start}) "
-        title_arrow = "----------> "
-        title_end   = f"({cr_end},{ci_end})"
-        title = title_start + title_arrow + title_end
-        self.fw.setWindowTitle(title)
-
         # Calculate steps between pics
         zoom_in = width[0] > width[1]
         num_of_frames = fps * sec
@@ -418,6 +412,8 @@ class MainWindow(QMainWindow):
 
         # Preparations for the forthcoming for-loop
         self.progress_bar.setRange(0, num_of_frames)
+        self.progress_bar.setValue(0)
+        self.status_lbl.setText(self.lifesign[0])
 
         #
         # Start calculation of frames and rendering of video
@@ -463,7 +459,7 @@ class MainWindow(QMainWindow):
 
         self.thread.started.connect(self.worker.create_frames)
 
-        # self.worker.progress.connect(update_progress)
+        self.worker.progress.connect(self.show_rendering_progress)
         self.worker.finished.connect(self.frames_to_video)
         # self.thread.finished.connect(self.thread.deleteLater)
         self.worker.finished.connect(self.thread.quit)
@@ -1373,6 +1369,27 @@ class MainWindow(QMainWindow):
         self.fractal_calculation = False
         self.video_creation      = False
 
+        # ASCII lifesign for rendering
+        self.lifesign = [
+            '>       RENDERING       <',
+            ' >      RENDERING      < ',
+            '  >     RENDERING     <  ',
+            '   >    RENDERING    <   ',
+            '    >   RENDERING   <.   ',
+            '     >  RENDERING  <     ',
+            '      > RENDERING <      ',
+            '       >RENDERING<       ',
+            '        RENDERING        ',
+            '       <RENDERING>       ',
+            '      < RENDERING >      ',
+            '     <  RENDERING  >     ',
+            '    <   RENDERING   >    ',
+            '   <    RENDERING    >   ',
+            '  <     RENDERING     >  ',
+            ' <      RENDERING      > ',
+            '<       RENDERING       >'
+        ]
+
         # Default coordinates of the fractal (HD ratio)
         self.frac_area = {
             'realOrigin' : -2.6,
@@ -1489,6 +1506,18 @@ class MainWindow(QMainWindow):
         self.read_dialog.exec()
 
         self.log.exit("show_readme")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def show_rendering_progress(self, completed):
+        self.log.entry(f"show_rendering_progress({completed})")
+
+        self.progress_bar.setValue(completed)
+        self.status_lbl.setText(f"{self.lifesign[completed % len(self.lifesign)]}")
+
+        self.log.exit("show_rendering_progress")
 
     #
     # -----------------------------------------------
