@@ -89,7 +89,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261209.2"
+APP_VERSION = "2.261210.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -458,6 +458,7 @@ class MainWindow(QMainWindow):
 
         self.thread.started.connect(self.worker.create_frames)
 
+        self.worker.threadlog.connect(self.threadlog)
         self.worker.progress.connect(self.show_rendering_progress)
         self.worker.finished.connect(self.frames_to_video)
         # self.thread.finished.connect(self.thread.deleteLater)
@@ -1588,6 +1589,17 @@ class MainWindow(QMainWindow):
             self.worker.stop()
 
         self.log.exit("stop_calculation")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def threadlog(self, mp_pid, log_string):
+        self.log.entry(f"threadlog({mp_pid},'{log_string}')")
+
+        pylog.debug(f"{log_string} <-- Log from mp {mp_pid}")
+
+        self.log.exit("threadlog")
 
     #
     # -----------------------------------------------
