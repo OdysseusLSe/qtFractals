@@ -215,7 +215,7 @@ class FrameCreator(QObject):
                             try:
                                 pid, msg, frame_name = log_queue.get_nowait()
                                 self.threadlog.emit(pid, msg)
-                                if frame_name != ""
+                                if frame_name != "":
                                     self.newframe.emit(frame_name)
                             except queue.Empty:
                                 break
@@ -248,7 +248,7 @@ class FrameCreator(QObject):
                     while not log_queue.empty():
                         pid, msg, frame_name = log_queue.get_nowait()
                         self.threadlog.emit(pid, msg)
-                        if frame_name != ""
+                        if frame_name != "":
                             self.newframe.emit(frame_name)
 
         self.finished.emit(completed)
