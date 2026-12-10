@@ -39,10 +39,16 @@ from Logging import Logging
 def fc_mandelbrot_frame(args):
     parameters, log_queue = args
 
+    no_frame_name = ""
+
     mp_pid = multiprocessing.current_process().pid
 
     log = Logging("FrameCreator[]")
-    log_queue.put((mp_pid, log.entry("fc_mandelbrot_frame(parameters)")))
+    log_queue.put((
+        mp_pid,
+        log.entry("fc_mandelbrot_frame(parameters)"),
+        no_frame_name
+    ))
 
     step, frac_area, iter_lim, dd_width, dd_height, cp, dir_path = parameters
 
@@ -129,11 +135,19 @@ def fc_mandelbrot_frame(args):
     frame_full_path = dir_path.joinpath(frame_name)
     result = image.save(str(frame_full_path), None, 100)
     if result:
-        log_queue.put((mp_pid, log.write(f"'{frame_name}' successful saved.")))
+        log_queue.put((
+            mp_pid,
+            log.write(f"'{frame_name}' successful saved."),
+            frame_name
+        ))
     else:
-        log_queue.put((mp_pid, log.warning(f"'{frame_name}' not saved!")))
+        log_queue.put((
+            mp_pid,
+            log.warning(f"'{frame_name}' not saved!"),
+            no_frame_name
+        ))
 
-    log_queue.put((mp_pid, log.exit("fc_mandelbrot_frame")))
+    log_queue.put((mp_pid, log.exit("fc_mandelbrot_frame"), no_frame_name))
 
 
 #
@@ -147,6 +161,7 @@ class FrameCreator(QObject):
 
     # Signal for progress of frac calculation
     progress = Signal(int)
+    newframe = Signal(str)
 
     # Signal to show finished calculation result
     finished = Signal(int)
@@ -198,14 +213,17 @@ class FrameCreator(QObject):
                         # Resend all signals/logs to parent.
                         while not log_queue.empty():
                             try:
-                                pid, msg = log_queue.get_nowait()
+                                pid, msg, frame_name = log_queue.get_nowait()
                                 self.threadlog.emit(pid, msg)
+                                if frame_name != ""
+                                    self.newframe.emit(frame_name)
                             except queue.Empty:
                                 break
 
-                        # Check if a new frame has been finished, if not
-                        # continue the while loop: for potential stop and
-                        # new/pendig signals/logs.
+                        # Check if a new frame has been finished or wait for 50
+                        # milliseconds for next new frame. If not continue the
+                        # while loop: for potential stop and new/pendig
+                        # signals/logs.
                         try:
                             new_frame.next(timeout=0.05)
                             completed += 1
@@ -219,6 +237,7 @@ class FrameCreator(QObject):
                             break
 
                     else:
+                        # No while-break
                         pool.close()
 
                 finally:
@@ -227,8 +246,10 @@ class FrameCreator(QObject):
 
                     # Empty pending signals/logs
                     while not log_queue.empty():
-                        pid, msg = log_queue.get_nowait()
+                        pid, msg, frame_name = log_queue.get_nowait()
                         self.threadlog.emit(pid, msg)
+                        if frame_name != ""
+                            self.newframe.emit(frame_name)
 
         self.finished.emit(completed)
         self.threadlog.emit(self.mp_pid, self.log.exit("create_frames"))
