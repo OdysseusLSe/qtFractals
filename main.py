@@ -16,7 +16,7 @@
 # If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
 #
 
-from pickle import TRUE
+# from pickle import TRUE
 
 import argparse
 import cv2
@@ -28,7 +28,7 @@ import time
 
 import logging as pylog
 import multiprocessing as mp
-import numpy as np
+# import numpy as np
 import pprint as pp
 
 from pathlib import Path

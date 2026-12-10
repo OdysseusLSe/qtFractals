@@ -24,7 +24,7 @@ import queue
 import numpy as np
 
 from multiprocessing import Pool, Manager
-from pathlib import Path
+# from pathlib import Path
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QImage
@@ -191,7 +191,7 @@ class FrameCreator(QObject):
                 pool = Pool(self.cpu_s)
                 try:
 
-                    result_iter = pool.imap_unordered(fc_mandelbrot_frame, tasks)
+                    new_frame = pool.imap_unordered(fc_mandelbrot_frame, tasks)
 
                     while completed < len(tasks):
 
@@ -203,10 +203,11 @@ class FrameCreator(QObject):
                             except queue.Empty:
                                 break
 
-                        # Check if new frame finished, if not continue the while
-                        # loop: for potential stop and new/pendig signals/logs.
+                        # Check if a new frame has been finished, if not
+                        # continue the while loop: for potential stop and
+                        # new/pendig signals/logs.
                         try:
-                            result_iter.next(timeout=0.05)
+                            new_frame.next(timeout=0.05)
                             completed += 1
                             self.progress.emit(completed)
                         except multiprocessing.TimeoutError:
