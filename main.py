@@ -89,7 +89,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261210.2"
+APP_VERSION = "2.261211.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -570,11 +570,11 @@ class MainWindow(QMainWindow):
         self.fw.closing.connect(self.calculation_closing)
 
         # Connect the progress signal from the FractalWindow to the
-        # 'update_progress()' method.
+        # 'update_progress' method.
         self.fw.progress.connect(self.update_progress)
 
         # Connect the hidden signal from the FractalWindow to the
-        # 'set_hidden()' method.
+        # 'set_hidden' method.
         self.fw.hidden.connect(self.set_hidden)
 
         self.fw.show()
@@ -588,20 +588,23 @@ class MainWindow(QMainWindow):
 
     def frame_preview(self, frame_name, raw_bytes, bytes_per_line, format):
         self.log.entry(f"frame_preview({frame_name})")
-
-        #dir_path        = self.video_name_parts[0]
-        #frame_full_path = dir_path.joinpath(frame_name)
-
-        #image = QImage()
-        #success = image.load(str(frame_full_path))
-
-        #if success:
-        width   = self.video_parameters['ddw']
-        height  = self.video_parameters['ddh']
-        image = QImage(raw_bytes, width, height, bytes_per_line, format)
+        """
+        width  = self.video_parameters['ddw']
+        height = self.video_parameters['ddh']
+        image  = QImage(raw_bytes, width, height, bytes_per_line, format).copy()
         self.fw.realtime_update(image, frame_name)
-        #else:
-        #    self.log.error(f"Unable to load '{frame_name}' for preview!")
+        """
+
+        dir_path        = self.video_name_parts[0]
+        frame_full_path = dir_path.joinpath(frame_name)
+
+        image = QImage()
+        success = image.load(str(frame_full_path))
+
+        if success:
+            self.fw.realtime_update(image, frame_name)
+        else:
+            self.log.error(f"Unable to load '{frame_name}' for preview!")
 
         self.log.exit("frame_preview")
 

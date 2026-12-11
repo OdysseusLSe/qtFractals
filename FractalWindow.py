@@ -64,7 +64,7 @@ class FractalWindow(QMainWindow):
 
         # Disable/hide the close button
         self.setWindowFlag(Qt.WindowCloseButtonHint, False)
-        self.hidden.connect(self.hidden.emit)
+        # self.hidden.connect(self.hidden.emit)
 
         self.calc_area = copy.copy(frac_area)
         self.frac_area = copy.copy(frac_area)
@@ -81,7 +81,8 @@ class FractalWindow(QMainWindow):
         self.offset_x = 0
         self.offset_y = 0
 
-        # Scaling factor in case calculated image is bigger than the window.
+        # Scaling factor in case calculated image is bigger/smaller than the
+        # window.
         self.scaling_factor = 1.00
 
         self.progress_in_percent = 0
@@ -382,6 +383,16 @@ class FractalWindow(QMainWindow):
             self.sel_end = event.position().toPoint()
             self.update()
 
+        ro = self.calc_area['realOrigin']
+        io = self.calc_area['imagOrigin']
+        rw = self.calc_area['realWidth']
+        ih = self.calc_area['imagHeight']
+        self.log.write(f"ro,io,rw,ih={ro},{io},{rw},{ih}")
+
+        window_title = "Selected coordinates: "
+        window_title += f"Origin: {ro} , {io} || Size: {rw} x {ih}"
+        self.setWindowTitle(window_title)
+
         super().mouseMoveEvent(event)
 
         self.log.exit("mouseMoveEvent")
@@ -514,17 +525,11 @@ class FractalWindow(QMainWindow):
             painter.setBrush(QBrush(fill_color))
             painter.drawRect(rect)
 
-            ro = self.calc_area['realOrigin']
-            io = self.calc_area['imagOrigin']
-            rw = self.calc_area['realWidth']
-            ih = self.calc_area['imagHeight']
-            self.log.write(f"ro,io,rw,ih={ro},{io},{rw},{ih}")
-
-            window_title = "Selected coordinates: "
-            window_title += f"Origin: {ro} , {io} || Size: {rw} x {ih}"
-            self.setWindowTitle(window_title)
-
+        # In Python/PySide6, relying on garbage collection to destroy QPainter
+        # can occasionally trigger "QPaintDevice: Cannot destroy paint device
+        # that is being painted" warnings.
         self.log.exit("paintEvent")
+        painter.end()
 
     #
     # -----------------------------------------------
@@ -545,6 +550,12 @@ class FractalWindow(QMainWindow):
         sw = self.width()
         sh = self.height()
         self.log.write(f"iw,ih,ww,wh={iw},{ih},{sw},{sh}")
+
+        if sw <= 0 or sh <= 0:
+            # Window not showned or minimized?
+            self.log.warning("Window not showned or minimized?")
+            self.log.exit("realtime_update")
+            return
 
         self.image = image.scaled(
             sw,
@@ -582,6 +593,13 @@ class FractalWindow(QMainWindow):
         sw = self.width()
         sh = self.height()
         self.log.write(f"iw,ih,sw,sh={iw},{ih},{sw},{sh}")
+
+        if sw <= 0 or sh <= 0:
+            # Window not showned or minimized?
+            self.log.warning("Window not showned or minimized?")
+            self.log.exit("resizeEvent")
+            self.update()
+            return
 
         self.image = image.scaled(
             sw,
