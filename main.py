@@ -586,14 +586,8 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def frame_preview(self, frame_name, raw_bytes, bytes_per_line, format):
+    def frame_preview(self, frame_name):
         self.log.entry(f"frame_preview({frame_name})")
-        """
-        width  = self.video_parameters['ddw']
-        height = self.video_parameters['ddh']
-        image  = QImage(raw_bytes, width, height, bytes_per_line, format).copy()
-        self.fw.realtime_update(image, frame_name)
-        """
 
         dir_path        = self.video_name_parts[0]
         frame_full_path = dir_path.joinpath(frame_name)

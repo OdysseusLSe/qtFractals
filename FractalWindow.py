@@ -754,4 +754,7 @@ class FractalWindow(QMainWindow):
             title += f"Progress: {self.progress_in_percent}%"
             self.setWindowTitle(f"[{title}]")
 
+        else:
+            self.setWindowTitle(title)
+
         self.log.exit("update_window_title")
