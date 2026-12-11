@@ -21,6 +21,7 @@
 import argparse
 import cv2
 import copy
+import json
 import math
 import platform
 import sys
@@ -89,7 +90,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261211.1"
+APP_VERSION = "2.261211.3"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -340,16 +341,11 @@ class MainWindow(QMainWindow):
     def create_video(self):
         self.log.entry("create_video")
 
-        self.video_creation = True
-        self.enable_widgets(False)
-
-        self.stop_video_creation = False
-
-        rp_edit       = self.video_parameters['rpe']
-        ip_edit       = self.video_parameters['ipe']
-        width_edit    = self.video_parameters['we']
-        height_edit   = self.video_parameters['he']
-        max_iter_edit = self.video_parameters['mie']
+        real_part     = self.video_parameters['rp']
+        imag_part     = self.video_parameters['ip']
+        width         = self.video_parameters['w']
+        height        = self.video_parameters['h']
+        iter_lim      = self.video_parameters['il']
         dd_width      = self.video_parameters['ddw']
         dd_height     = self.video_parameters['ddh']
         color_palette = self.video_parameters['cp']
@@ -358,28 +354,6 @@ class MainWindow(QMainWindow):
         cpu           = self.video_parameters['cpu']
 
         cp = copy.copy(color_palette)
-
-        # From string to float/int
-
-        real_part = []
-        real_part.append(float(rp_edit[0].text()))
-        real_part.append(float(rp_edit[1].text()))
-
-        imag_part = []
-        imag_part.append(float(ip_edit[0].text()))
-        imag_part.append(float(ip_edit[1].text()))
-
-        width = []
-        width.append(float(width_edit[0].text()))
-        width.append(float(width_edit[1].text()))
-
-        height = []
-        height.append(float(height_edit[0].text()))
-        height.append(float(height_edit[1].text()))
-
-        iter_lim = []
-        iter_lim.append(int(max_iter_edit[0].text()))
-        iter_lim.append(int(max_iter_edit[1].text()))
 
         # Close zoom dialog of method "zoom_video"
         self.log.write("ok_clicked")
@@ -408,6 +382,17 @@ class MainWindow(QMainWindow):
             dir_path.mkdir(exist_ok=True, parents=True)
         except BaseException as error:
             self.log.error(f"Directory for video frames ({error})!")
+            self.log.exit("create_video")
+            return
+
+        # Base for video rendering is built
+
+        self.video_id['name']  = Path(f"{APP_NAME}-{dir_time}.mp4")
+        self.video_id['cache'] = dir_path
+
+        self.enable_widgets(False)
+        self.video_creation      = True
+        self.stop_video_creation = False
 
         # Preparations for the forthcoming for-loop
         self.progress_bar.setRange(0, num_of_frames)
@@ -440,9 +425,6 @@ class MainWindow(QMainWindow):
             parameters.append((
                 step, frac_area, current_il, dd_width, dd_height, cp, dir_path
             ))
-
-        video_name = f"{APP_NAME}-{dir_time}.mp4"
-        self.video_name_parts = [dir_path, video_name]
 
         # Create thread and worker
         self.thread = QThread()
@@ -589,7 +571,7 @@ class MainWindow(QMainWindow):
     def frame_preview(self, frame_name):
         self.log.entry(f"frame_preview({frame_name})")
 
-        dir_path        = self.video_name_parts[0]
+        dir_path        = self.video_id['cache']
         frame_full_path = dir_path.joinpath(frame_name)
 
         image = QImage()
@@ -612,8 +594,8 @@ class MainWindow(QMainWindow):
         dd_width   = self.video_parameters['ddw']
         dd_height  = self.video_parameters['ddh']
         fps        = self.video_parameters['fps']
-        dir_path   = self.video_name_parts[0]
-        video_name = self.video_name_parts[1]
+        dir_path   = self.video_id['cache']
+        video_name = self.video_id['name']
 
         video_full_path = dir_path.joinpath(video_name)
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -643,14 +625,26 @@ class MainWindow(QMainWindow):
         self.status_lbl.setText(lbl_text)
 
         # Select directory where to save the newly created video to
-        folder_path = QFileDialog.getExistingDirectory(
-            self,
-            caption="Select folder to save video",
-            dir=str(Path.home()),
-            options=QFileDialog.ShowDirsOnly
-        )
 
+        if str(self.video_id['path']) == ".":
+            folder_path = QFileDialog.getExistingDirectory(
+                self,
+                caption="Select folder to save video",
+                dir=str(Path.home()),
+                options=QFileDialog.ShowDirsOnly
+            )
+        else:
+            folder_path = QFileDialog.getExistingDirectory(
+                self,
+                caption="Select folder to save video",
+                dir=str(self.video_id['path']),
+                options=QFileDialog.ShowDirsOnly
+            )
+
+        video_data = str(self.video_id['name'].with_suffix('')) + ".json"
         if folder_path:
+
+            self.video_id['path'] = Path(folder_path)
 
             self.log.write(f"video_name={video_name}")
             self.log.write(f"video_full_path={video_full_path}")
@@ -662,10 +656,20 @@ class MainWindow(QMainWindow):
             msg = f"Video\n {video_name}\n successful saved in\n {folder_path}"
             QMessageBox.information(self, "Video saved", msg)
 
+            video_data = str(self.video_id['path'] / video_data)
+
         else:
 
             msg = f"Video\n {video_name}\n still in cache\n {str(dir_path)}"
             QMessageBox.warning(self, "Video in cache", msg)
+
+            video_data = str(self.video_id['cache'] / video_data)
+
+        try:
+            with open(video_data, 'w', encoding="utf-8") as f:
+                json.dump(self.video_parameters, f, ensure_ascii=False, indent=4)
+        except BaseException as error:
+            self.log.error(f"Error ({error}) with saving video data!")
 
         self.video_creation = False
         self.log.exit("frames_to_video")
@@ -1469,6 +1473,13 @@ class MainWindow(QMainWindow):
         self.cp = copy.copy(self.load_color_palettes())
         self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
 
+        # Video defaults
+        self.video_id = {
+            'name'  : Path("."),
+            'cache' : Path("."),
+            'path'  : Path(".")
+        }
+
         # Flag initial calculation as a repetition
         self.repetition = True
 
@@ -1972,12 +1983,35 @@ class MainWindow(QMainWindow):
 
         def ok_clicked():
             self.log.write("ok_clicked")
+
+            # From string to float/int
+
+            real_part = []
+            real_part.append(float(rp_edit[0].text()))
+            real_part.append(float(rp_edit[1].text()))
+
+            imag_part = []
+            imag_part.append(float(ip_edit[0].text()))
+            imag_part.append(float(ip_edit[1].text()))
+
+            width = []
+            width.append(float(width_edit[0].text()))
+            width.append(float(width_edit[1].text()))
+
+            height = []
+            height.append(float(height_edit[0].text()))
+            height.append(float(height_edit[1].text()))
+
+            iter_lim = []
+            iter_lim.append(int(max_iter_edit[0].text()))
+            iter_lim.append(int(max_iter_edit[1].text()))
+
             self.video_parameters = {
-                'rpe' : rp_edit,
-                'ipe' : ip_edit,
-                'we'  : width_edit,
-                'he'  : height_edit,
-                'mie' : max_iter_edit,
+                'rp'  : real_part,
+                'ip'  : imag_part,
+                'w'   : width,
+                'h'   : height,
+                'il'  : iter_lim,
                 'ddw' : int(dd_width.text()),
                 'ddh' : int(dd_height.text()),
                 'cp'  : self.cp,
