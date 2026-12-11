@@ -461,6 +461,7 @@ class MainWindow(QMainWindow):
         self.worker.threadlog.connect(self.threadlog)
         self.worker.progress.connect(self.show_rendering_progress)
         self.worker.finished.connect(self.frames_to_video)
+        self.worker.newframe.connect(self.frame_preview)
         # self.thread.finished.connect(self.thread.deleteLater)
         self.worker.finished.connect(self.thread.quit)
         self.worker.finished.connect(self.worker.deleteLater)
@@ -580,6 +581,29 @@ class MainWindow(QMainWindow):
         self.is_fw_visible = True
 
         self.log.exit("fractal_window")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def frame_preview(self, frame_name, raw_bytes, bytes_per_line, format):
+        self.log.entry(f"frame_preview({frame_name})")
+
+        #dir_path        = self.video_name_parts[0]
+        #frame_full_path = dir_path.joinpath(frame_name)
+
+        #image = QImage()
+        #success = image.load(str(frame_full_path))
+
+        #if success:
+        width   = self.video_parameters['ddw']
+        height  = self.video_parameters['ddh']
+        image = QImage(raw_bytes, width, height, bytes_per_line, format)
+        self.fw.realtime_update(image, frame_name)
+        #else:
+        #    self.log.error(f"Unable to load '{frame_name}' for preview!")
+
+        self.log.exit("frame_preview")
 
     #
     # -----------------------------------------------

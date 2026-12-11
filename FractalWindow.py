@@ -531,7 +531,7 @@ class FractalWindow(QMainWindow):
     #
 
     def realtime_update(self, image, title=""):
-        self.log.entry("realtime_update(image)")
+        self.log.entry(f"realtime_update(image,'{title}')")
 
         if image.isNull():
             self.log.error("Missing image!")
@@ -550,7 +550,7 @@ class FractalWindow(QMainWindow):
             sw,
             sh,
             Qt.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation
+            Qt.TransformationMode.FastTransformation
         )
 
         self.scaling_factor = self.image_2_save.width() / self.image.width()
