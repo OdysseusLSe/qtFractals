@@ -639,8 +639,9 @@ class MainWindow(QMainWindow):
 
         fps = self.video_parameters['fps']
         sec = self.video_parameters['sec']
-        lbl_text = f"({fps * sec} frames) rendered in {video_time} seconds."
+        lbl_text = f"{fps * sec} frames rendered in {video_time} seconds."
         self.status_lbl.setText(lbl_text)
+        self.log.write(lbl_text)
 
         if log_name != "DEBUG":
             for step in range(len(frame_list)):
