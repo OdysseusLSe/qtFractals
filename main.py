@@ -90,7 +90,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261212.4"
+APP_VERSION = "2.261212.5"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -888,6 +888,10 @@ class MainWindow(QMainWindow):
         # Exec dialog
 
         self.ncop_dialog.setFixedSize(self.ncop_dialog.sizeHint())
+        parent_rect = self.frameGeometry()
+        x = parent_rect.right() + 5
+        y = parent_rect.top()
+        self.ncop_dialog.move(x, y)
         self.ncop_dialog.exec()
 
         self.log.exit("new_color_palette")
@@ -1537,7 +1541,10 @@ class MainWindow(QMainWindow):
     def show_history(self):
         self.log.entry("show_history")
 
-        self.fh.show_history_list(self.history_list)
+        parent_rect = self.frameGeometry()
+        x = parent_rect.right() + 5
+        y = parent_rect.top()
+        self.fh.show_history_list(self.history_list, x, y)
 
         if self.fh.repeat():
             item = self.fh.item_of_history()
@@ -2066,6 +2073,10 @@ class MainWindow(QMainWindow):
 
         # Show dialog
 
+        parent_rect = self.frameGeometry()
+        x = parent_rect.right() + 5
+        y = parent_rect.top()
+        self.zoom_dialog.move(x, y)
         self.zoom_dialog.setMaximumSize(self.zoom_dialog.sizeHint())
         self.zoom_dialog.show()
 

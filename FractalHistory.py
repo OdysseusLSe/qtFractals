@@ -205,7 +205,7 @@ class FractalHistory():
     # -----------------------------------------------
     #
 
-    def show_history_list(self, history_data):
+    def show_history_list(self, history_data, x, y):
         self.log.entry("show_history_list(history_data)")
 
         self.log.write(f"history_data=\n{pp.pformat(history_data)}")
@@ -262,7 +262,7 @@ class FractalHistory():
                 self.log.write("No item selected!")
 
         def on_delete_clicked():
-            self.log.entry(f"on_delete_clicked()")
+            self.log.entry("on_delete_clicked()")
             current_row = list_widget.currentRow()
             if current_row >= 0:
 
@@ -343,6 +343,7 @@ class FractalHistory():
             QSizePolicy.Policy.Fixed,
             QSizePolicy.Policy.Expanding
         )
+        self.history_dialog.move(x, y)
         self.history_dialog.exec()
 
         self.log.exit("show_history_list")
