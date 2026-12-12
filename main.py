@@ -90,7 +90,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261211.3"
+APP_VERSION = "2.261212.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -611,20 +611,30 @@ class MainWindow(QMainWindow):
             frame_name = frame_list[step]
             frame = cv2.imread(str(frame_name))
             video.write(frame)
-            frame_name.unlink(missing_ok=True)
-            self.log.write(f"Frame '{frame_name}' added to video.")
+            self.log.write(f"'{frame_name}' added to video.")
 
         video.release()
         video_time = time.time() - self.video_parameters['time']
         self.video_parameters['time'] = video_time
         self.log.write(f"Video '{video_name}' created in '{dir_path}'.")
 
+        logger    = pylog.getLogger(__name__)
+        log_value = logger.getEffectiveLevel()
+        log_name  = pylog.getLevelName(log_value)
+        self.log.write(f"log_value,log_name={log_value},'{log_name}'")
+
         fps = self.video_parameters['fps']
         sec = self.video_parameters['sec']
-        lbl_text = f"Video ({fps * sec} frames) rendered in {video_time} seconds."
+        lbl_text = f"({fps * sec} frames) rendered in {video_time} seconds."
         self.status_lbl.setText(lbl_text)
 
-        # Select directory where to save the newly created video to
+        if log_name != "DEBUG":
+            for step in range(len(frame_list)):
+                frame_name = frame_list[step]
+                frame_name.unlink(missing_ok=True)
+                self.log.write(f"'{frame_name}' deleted.")
+
+        # Select directory where to save the newly rendered video to
 
         if str(self.video_id['path']) == ".":
             folder_path = QFileDialog.getExistingDirectory(
@@ -651,7 +661,9 @@ class MainWindow(QMainWindow):
             self.log.write(f"folder_path={folder_path}")
 
             video_full_path.move_into(folder_path)
-            dir_path.rmdir()
+
+            if log_name != "DEBUG":
+                dir_path.rmdir()
 
             msg = f"Video\n {video_name}\n successful saved in\n {folder_path}"
             QMessageBox.information(self, "Video saved", msg)
