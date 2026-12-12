@@ -63,8 +63,12 @@ class FractalWindow(QMainWindow):
         self.log.entry("__init__")
 
         # Disable/hide the close button
-        self.setWindowFlag(Qt.WindowCloseButtonHint, False)
-        # self.hidden.connect(self.hidden.emit)
+        #self.setWindowFlag(Qt.WindowCloseButtonHint, False)
+
+        self.setWindowFlags(
+           (self.windowFlags() | Qt.WindowType.CustomizeWindowHint)
+            & ~Qt.WindowType.WindowCloseButtonHint
+        )
 
         self.calc_area = copy.copy(frac_area)
         self.frac_area = copy.copy(frac_area)

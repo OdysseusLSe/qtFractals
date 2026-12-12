@@ -1652,21 +1652,19 @@ class MainWindow(QMainWindow):
     def toggle_fractal_window(self):
         self.log.entry("toggle_fractal_window()")
 
-        self.is_fw_visible = not self.is_fw_visible
-
         if not hasattr(self, 'fw'):
+            self.is_fw_visible = False
             self.status_lbl.setText("Error: Fractal window not available!")
             self.log.error("Error: Fractal window not available!")
             self.log.exit("toggle_fractal_window")
             return
 
-        if self.fw is not None and self.is_fw_visible:
-            if not self.fw.isVisible():
-                self.fw.show()
-            else:
-                self.fw.raise_()
-        else:
+        if self.is_fw_visible:
             self.fw.hide()
+        else:
+            self.fw.show()
+
+        self.is_fw_visible = not self.is_fw_visible
 
         self.log.exit("toggle_fractal_window")
 
