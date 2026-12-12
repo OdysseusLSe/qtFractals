@@ -90,7 +90,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261212.2"
+APP_VERSION = "2.261212.3"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -1352,8 +1352,31 @@ class MainWindow(QMainWindow):
 
         self.iter_lim_spin.setValue(self.const_iter_lim)
 
+        self.cp = copy.copy(self.default_cp)
+        self.cp_combo.setCurrentText(self.cp['name'])
+
         self.current_frac_set = self.default_frac_set
         self.julia_c = complex(10.0, 10.0)
+
+        self.frac_area = copy.copy(self.const_frac_area)
+        self.draw_dim = copy.copy(self.const_draw_dim)
+        self.iter_lim = self.const_iter_lim
+        self.repetition = True
+
+        self.mandel_lbl.setStyleSheet(
+            "font-weight: bold;"
+            "border: 0px;"
+            "padding: 5px;"
+            "background-color: green;"
+            "color: white"
+        )
+        self.julia_lbl.setStyleSheet(
+            "font-weight: bold;"
+            "border: 0px;"
+            "padding: 5px;"
+            "background-color: red;"
+            "color: white"
+        )
 
         self.start()
 
@@ -1479,6 +1502,7 @@ class MainWindow(QMainWindow):
 
         # Default color palette
         self.cp = copy.copy(self.load_color_palettes())
+        self.default_cp = copy.copy(self.cp)
         self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
 
         # Video defaults
