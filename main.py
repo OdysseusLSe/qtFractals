@@ -90,7 +90,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261212.3"
+APP_VERSION = "2.261212.4"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -429,9 +429,6 @@ class MainWindow(QMainWindow):
         # Create thread and worker
         self.thread = QThread()
         self.worker = FrameCreator(parameters, cpu)
-
-        self.progress_in_percent = 0
-
         self.worker.moveToThread(self.thread)
 
         #
@@ -453,8 +450,6 @@ class MainWindow(QMainWindow):
 
         log_string = f"self.thread.isRunning()={self.thread.isRunning()}"
         self.log.write(log_string)
-
-        self.enable_widgets(True)
 
         self.log.exit("create_video")
 
@@ -497,10 +492,27 @@ class MainWindow(QMainWindow):
     def enable_widgets(self, flag=True):
         self.log.entry(f"enable_widgets(flag={flag})")
 
+        self.btn_back.setEnabled(flag)
+        self.btn_forward.setEnabled(flag)
+
+        self.rp_edit.setEnabled(flag)
+        self.ip_edit.setEnabled(flag)
+        self.width_edit.setEnabled(flag)
+        self.height_edit.setEnabled(flag)
+
+        self.x_dim_spin.setEnabled(flag)
+        self.y_dim_spin.setEnabled(flag)
+
+        self.dd_combo.setEnabled(flag)
+
+        self.iter_lim_spin.setEnabled(flag)
+
+        self.cp_combo.setEnabled(flag)
+
         self.reset_btn.setEnabled(flag)
         self.start_btn.setEnabled(flag)
-        self.dd_combo.setEnabled(flag)
-        self.cp_combo.setEnabled(flag)
+
+        self.toggle_btn.setEnabled(flag)
 
         self.log.exit("enable_widgets")
 
@@ -680,6 +692,7 @@ class MainWindow(QMainWindow):
             self.log.error(f"Error ({error}) with saving video data!")
 
         self.video_creation = False
+        self.enable_widgets(True)
         self.log.exit("frames_to_video")
 
     #
@@ -1023,13 +1036,13 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------------------
 
-        btn_back  = QPushButton("<")
-        btn_back.pressed.connect(back)
+        self.btn_back  = QPushButton("<")
+        self.btn_back.pressed.connect(back)
         grid_layout.addWidget(
-            btn_back, row, 0, 1, 1,
+            self.btn_back, row, 0, 1, 1,
             Qt.AlignmentFlag.AlignLeft
         )
-        btn_back.setStyleSheet("padding: 2px 5px;")
+        self.btn_back.setStyleSheet("padding: 2px 5px;")
 
         label = QLabel("<b>Complex parameters</b>:", self)
         grid_layout.addWidget(
@@ -1037,13 +1050,13 @@ class MainWindow(QMainWindow):
             Qt.AlignmentFlag.AlignHCenter
         )
 
-        btn_forward  = QPushButton(">")
-        btn_forward.pressed.connect(forward)
+        self.btn_forward  = QPushButton(">")
+        self.btn_forward.pressed.connect(forward)
         grid_layout.addWidget(
-            btn_forward, row, 3, 1, 1,
+            self.btn_forward, row, 3, 1, 1,
             Qt.AlignmentFlag.AlignRight
         )
-        btn_forward.setStyleSheet("padding: 2px 5px;")
+        self.btn_forward.setStyleSheet("padding: 2px 5px;")
 
         row = row + 1
 
