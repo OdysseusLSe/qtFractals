@@ -355,6 +355,8 @@ class MainWindow(QMainWindow):
 
         cp = copy.copy(color_palette)
 
+        self.video_frame = []
+
         # Close zoom dialog of method "zoom_video"
         self.log.write("ok_clicked")
         self.log.write("zoom_video")
@@ -576,8 +578,10 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def frame_preview(self, frame_name):
-        self.log.entry(f"frame_preview({frame_name})")
+    def frame_preview(self, frame_name, calc_time):
+        self.log.entry(f"frame_preview('{frame_name}',{calc_time})")
+
+        self.video_frame.append((frame_name, calc_time))
 
         dir_path        = self.video_id['cache']
         frame_full_path = dir_path.joinpath(frame_name)
@@ -598,6 +602,8 @@ class MainWindow(QMainWindow):
 
     def frames_to_video(self):
         self.log.entry("frames_to_video()")
+
+        self.video_frame.sort()
 
         dd_width   = self.video_parameters['ddw']
         dd_height  = self.video_parameters['ddh']
