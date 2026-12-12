@@ -50,9 +50,6 @@ class FractalWindow(QMainWindow):
     # Signal finished calculation
     closing = Signal(QImage, float)
 
-    # Signal this window is hidden
-    hidden = Signal()
-
     #
     # -----------------------------------------------
     #
@@ -221,18 +218,6 @@ class FractalWindow(QMainWindow):
         self.closing.emit(self.thumbnail, calc_time)
 
         self.log.exit("calculation_finished")
-
-    #
-    # -----------------------------------------------
-    #
-
-    def closeEvent(self, event):
-        self.log.entry("closeEvent(event)")
-
-        # Inform parent window about closed/hidden window.
-        self.hidden.emit()
-
-        self.log.exit("closeEvent")
 
     #
     # -----------------------------------------------

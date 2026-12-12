@@ -555,10 +555,6 @@ class MainWindow(QMainWindow):
         # 'update_progress' method.
         self.fw.progress.connect(self.update_progress)
 
-        # Connect the hidden signal from the FractalWindow to the
-        # 'set_hidden' method.
-        self.fw.hidden.connect(self.set_hidden)
-
         self.fw.show()
         self.is_fw_visible = True
 
@@ -1496,17 +1492,6 @@ class MainWindow(QMainWindow):
         self.repetition = True
 
         self.log.exit("set_default_values")
-
-    #
-    # -----------------------------------------------
-    #
-
-    def set_hidden(self):
-        self.log.exit("set_hidden()")
-
-        self.is_fw_visible = False
-
-        self.log.exit("set_hidden")
 
     #
     # -----------------------------------------------
