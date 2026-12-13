@@ -581,12 +581,15 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def frame_preview(self, frame_name, calc_time):
-        self.log.entry(f"frame_preview('{frame_name}',{calc_time})")
+    def frame_preview(self, frame_name, mp_pid, iter_limit, calc_time):
+        log_str = f"'{frame_name}',{mp_pid},{iter_limit},{calc_time}"
+        self.log.entry(f"frame_preview({log_str})")
 
         video_frame_item = {
             'frame_name' : frame_name,
             'frame'      : QImage(),
+            'mp_pid'     : mp_pid,
+            'iter_limit' : iter_limit,
             'calc_time'  : calc_time
         }
 

@@ -47,15 +47,16 @@ def fc_mandelbrot_frame(args):
 
     mp_pid = multiprocessing.current_process().pid
 
+    step, frac_area, iter_limit, dd_width, dd_height, cp, dir_path = parameters
+
     log = Logging("FrameCreator[]")
     log_queue.put((
         mp_pid,
         log.entry("fc_mandelbrot_frame(parameters)"),
         no_name,
+        iter_limit,
         calc_time
     ))
-
-    step, frac_area, iter_lim, dd_width, dd_height, cp, dir_path = parameters
 
     frac_area = copy.copy(frac_area)
 
@@ -87,7 +88,7 @@ def fc_mandelbrot_frame(args):
         escape_iterations = np.zeros(shape, dtype=np.int32)
         escape_values = np.zeros(shape, dtype=np.float64)
 
-        for iteration in range(iter_lim):
+        for iteration in range(iter_limit):
             real_squared = z_real * z_real
             imag_squared = z_imag * z_imag
             next_real = real_squared - imag_squared + real_parts
@@ -145,6 +146,7 @@ def fc_mandelbrot_frame(args):
         mp_pid,
         log.write(f"'{name}' in {calc_time} seconds calculated."),
         no_name,
+        iter_limit,
         calc_time
     ))
 
@@ -153,6 +155,7 @@ def fc_mandelbrot_frame(args):
             mp_pid,
             log.write(f"'{name}' successful saved."),
             name,
+            iter_limit,
             calc_time
         ))
     else:
@@ -160,10 +163,17 @@ def fc_mandelbrot_frame(args):
             mp_pid,
             log.warning(f"'{name}' not saved!"),
             no_name,
+            iter_limit,
             calc_time
         ))
 
-    log_queue.put((mp_pid, log.exit("fc_mandelbrot_frame"), no_name, calc_time))
+    log_queue.put((
+        mp_pid,
+        log.exit("fc_mandelbrot_frame"),
+        no_name,
+        iter_limit,
+        calc_time
+    ))
 
 
 #
@@ -177,7 +187,7 @@ class FrameCreator(QObject):
 
     # Signal for progress of frac calculation
     progress = Signal(int)
-    newframe = Signal(str, float)
+    newframe = Signal(str, int,  int, float)
 
     # Signal to show finished calculation result
     finished = Signal(int)
@@ -229,10 +239,15 @@ class FrameCreator(QObject):
                         # Resend all signals/logs to parent.
                         while not log_queue.empty():
                             try:
-                                pid, msg, name, time = log_queue.get_nowait()
-                                self.threadlog.emit(pid, msg)
+                                mp_pid, msg, name, iter_limit, time = log_queue.get_nowait()
+                                self.threadlog.emit(mp_pid, msg)
                                 if name != "":
-                                    self.newframe.emit(name, time)
+                                    self.newframe.emit(
+                                        name,
+                                        mp_pid,
+                                        iter_limit,
+                                        time
+                                    )
                             except queue.Empty:
                                 break
 
@@ -262,10 +277,15 @@ class FrameCreator(QObject):
 
                     # Empty pending signals/logs
                     while not log_queue.empty():
-                        pid, msg, name, time = log_queue.get_nowait()
-                        self.threadlog.emit(pid, msg)
+                        mp_pid, msg, name, iter_limit, time = log_queue.get_nowait()
+                        self.threadlog.emit(mp_pid, msg)
                         if name != "":
-                            self.newframe.emit(name, time)
+                            self.newframe.emit(
+                                name,
+                                mp_pid,
+                                iter_limit,
+                                time
+                            )
 
         self.finished.emit(completed)
         self.threadlog.emit(self.mp_pid, self.log.exit("create_frames"))
