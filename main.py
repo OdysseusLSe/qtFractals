@@ -34,6 +34,8 @@ import multiprocessing as mp
 # import numpy as np
 import pprint as pp
 
+
+from matplotlib.patches import Rectangle
 from pathlib import Path
 from platformdirs import user_cache_path, user_log_path
 
@@ -1646,9 +1648,12 @@ class MainWindow(QMainWindow):
         self.log.entry("show_video_statistics()")
 
         colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
-        plot   = plt.gca()
 
+        fig, plot = plt.subplots()
         ax2 = plot.twinx()
+
+        plot.set_zorder(ax2.get_zorder() + 1)
+        plot.patch.set_visible(False)
 
         pid_list = []
         for item in self.video_frame_list:
@@ -1659,7 +1664,6 @@ class MainWindow(QMainWindow):
         loop = 0
         for pid in pid_list:
 
-            loop += 1
             x0_values = []
             y1_values = []
             y2_values = []
@@ -1676,8 +1680,9 @@ class MainWindow(QMainWindow):
                 x0_values,
                 y1_values,
                 width=0.3,
-                label=f"process {loop} (calculation time)",
-                color=colors[loop % len(colors)]
+                label=f"process {loop+1} (calculation time)",
+                color=colors[loop % len(colors)],
+                picker=True
             )
 
             ax2.plot(
@@ -1685,9 +1690,21 @@ class MainWindow(QMainWindow):
                 y2_values,
                 marker='o',
                 linestyle='None',
-                label=f"process {loop} (iteration limit)",
+                label=f"process {loop+1} (iteration limit)",
                 color=colors[loop % len(colors)]
             )
+
+            loop += 1
+
+        def on_pick(event):
+            print("on_pick(event)")
+            artist = event.artist
+            if isinstance(artist, Rectangle):
+                # X-Position der Mitte des Balkens berechnen (= Frame-Nummer)
+                frame_nr = round(artist.get_x() + artist.get_width() / 2)
+                print(f"Frame: {frame_nr}")
+
+        fig.canvas.mpl_connect("pick_event", on_pick)
 
         ax2.set_yscale('log')
 
