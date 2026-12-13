@@ -57,6 +57,7 @@ from PySide6.QtGui import (
 )
 from PySide6 import QtWidgets
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QColorDialog,
     QDialog,
@@ -90,7 +91,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261212.5"
+APP_VERSION = "2.261213.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -355,7 +356,7 @@ class MainWindow(QMainWindow):
 
         cp = copy.copy(color_palette)
 
-        self.video_frame = []
+        self.video_frame_list = []
 
         # Close zoom dialog of method "zoom_video"
         self.log.write("ok_clicked")
@@ -581,7 +582,13 @@ class MainWindow(QMainWindow):
     def frame_preview(self, frame_name, calc_time):
         self.log.entry(f"frame_preview('{frame_name}',{calc_time})")
 
-        self.video_frame.append((frame_name, calc_time))
+        video_frame_item = {
+            'frame_name' : frame_name,
+            'frame'      : QImage(),
+            'calc_time'  : calc_time
+        }
+
+        self.video_frame_list.append(video_frame_item)
 
         dir_path        = self.video_id['cache']
         frame_full_path = dir_path.joinpath(frame_name)
@@ -602,8 +609,6 @@ class MainWindow(QMainWindow):
 
     def frames_to_video(self):
         self.log.entry("frames_to_video()")
-
-        self.video_frame.sort()
 
         dd_width   = self.video_parameters['ddw']
         dd_height  = self.video_parameters['ddh']
@@ -642,6 +647,21 @@ class MainWindow(QMainWindow):
         lbl_text = f"{fps * sec} frames rendered in {video_time} seconds."
         self.status_lbl.setText(lbl_text)
         self.log.write(lbl_text)
+
+        if self.video_statistics:
+            for step in range(len(frame_list)):
+                frame_name = frame_list[step]
+                image = QImage(str(frame_name))
+                for i in range(len(self.video_frame_list)):
+                    item = self.video_frame_list[i]
+                    if item['frame_name'] == frame_name.name:
+                        item['frame'] = image.scaledToWidth(
+                            300,
+                            Qt.TransformationMode.SmoothTransformation
+                        )
+                        break
+            log_str = f"self.video_frame_list=\n{pp.pformat(self.video_frame_list)}"
+            self.log.write(log_str)
 
         if log_name != "DEBUG":
             for step in range(len(frame_list)):
@@ -1456,6 +1476,7 @@ class MainWindow(QMainWindow):
         self.is_new_cp           = False
         self.fractal_calculation = False
         self.video_creation      = False
+        self.video_statistics    = False
 
         # ASCII lifesign for rendering
         self.lifesign = [
@@ -2021,6 +2042,15 @@ class MainWindow(QMainWindow):
 
         main_layout.addLayout(row)
 
+        main_layout.addWidget(create_line())
+
+        vf_stats_cb = QCheckBox("Show statistics of video frames")
+        vf_stats_cb.setChecked(False)
+        self.video_statistics = False
+        main_layout.addWidget(vf_stats_cb)
+
+        main_layout.addWidget(create_line())
+
         QBtn = (QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         button_box = QDialogButtonBox(QBtn)
         main_layout.addWidget(button_box)
@@ -2068,6 +2098,13 @@ class MainWindow(QMainWindow):
             }
             self.create_video()
             self.cp = copy.copy(temp_cp)
+
+            if vf_stats_cb.isChecked():
+                self.video_statistics = True
+                self.log.write("self.video_statistics=True")
+            else:
+                self.video_statistics = False
+                self.log.write("self.video_statistics=False")
 
         def cancel_clicked():
             self.log.write("zoom_video")
