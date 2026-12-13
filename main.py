@@ -24,10 +24,12 @@ import copy
 import json
 import math
 import platform
+import re
 import sys
 import time
 
 import logging as pylog
+import matplotlib.pyplot as plt
 import multiprocessing as mp
 # import numpy as np
 import pprint as pp
@@ -717,6 +719,9 @@ class MainWindow(QMainWindow):
                 json.dump(self.video_parameters, f, ensure_ascii=False, indent=4)
         except BaseException as error:
             self.log.error(f"Error ({error}) with saving video data!")
+
+        if self.video_statistics:
+            self.show_video_statistics()
 
         self.video_creation = False
         self.enable_widgets(True)
@@ -1629,6 +1634,38 @@ class MainWindow(QMainWindow):
         self.status_lbl.setText(f"{self.lifesign[completed % len(self.lifesign)]}")
 
         self.log.exit("show_rendering_progress")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def show_video_statistics(self):
+        self.log.entry("show_video_statistics()")
+
+        frame_name_list = []
+        calc_time_list  = []
+        for i in range(len(self.video_frame_list)):
+            item = self.video_frame_list[i]
+            stripped_name = int((re.search(r"\d+", item['frame_name'])).group())
+            frame_name_list.append(stripped_name)
+            calc_time_list.append(item['calc_time'])
+
+        #plt.plot(frame_name_list, calc_time_list)
+        plt.bar(
+            frame_name_list,
+            calc_time_list,
+            width=0.3,
+            color="steelblue",
+            edgecolor="steelblue"
+        )
+        plt.xlabel('Frame')
+        plt.ylabel('Seconds')
+        plt.title("Calculation time of frame 'x'")
+
+        plt.tight_layout()
+        plt.show()
+
+        self.log.exit("show_video_statistics")
 
     #
     # -----------------------------------------------
