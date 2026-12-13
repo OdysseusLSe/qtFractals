@@ -93,7 +93,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261213.1"
+APP_VERSION = "2.261213.5"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -1684,17 +1684,21 @@ class MainWindow(QMainWindow):
                 x0_values,
                 y2_values,
                 marker='o',
-                linestyle='--',
+                linestyle='None',
                 label=f"process {loop} (iteration limit)",
                 color=colors[loop % len(colors)]
             )
 
-            plot.legend(loc='best')
+        ax2.set_yscale('log')
 
-        plt.xlabel('Frame')
-        plt.ylabel('Seconds')
-        ax2.set_ylabel('Iteration Limit')
+        plot.set_xlabel('Frame')
+        plot.set_ylabel('Seconds')
+        ax2.set_ylabel('Iteration limit')
         plt.title("Calculation time and iteration limit of frame 'x'")
+
+        handles1, labels1 = plot.get_legend_handles_labels()
+        handles2, labels2 = ax2.get_legend_handles_labels()
+        plot.legend(handles1 + handles2, labels1 + labels2, loc='best')
 
         plt.tight_layout()
         plt.show()
