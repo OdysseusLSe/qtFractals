@@ -1648,6 +1648,8 @@ class MainWindow(QMainWindow):
         colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
         plot   = plt.gca()
 
+        ax2 = plot.twinx()
+
         pid_list = []
         for item in self.video_frame_list:
             pid = item["mp_pid"]
@@ -1658,21 +1660,32 @@ class MainWindow(QMainWindow):
         for pid in pid_list:
 
             loop += 1
-            x_values = []
-            y_values = []
+            x0_values = []
+            y1_values = []
+            y2_values = []
 
             for i in range(len(self.video_frame_list)):
                 item = self.video_frame_list[i]
                 if item['mp_pid'] == pid:
                     stripped_name = int((re.search(r"\d+", item['frame_name'])).group())
-                    x_values.append(stripped_name)
-                    y_values.append(item['calc_time'])
+                    x0_values.append(stripped_name)
+                    y1_values.append(item['calc_time'])
+                    y2_values.append(item['iter_limit'])
 
             plot.bar(
-                x_values,
-                y_values,
+                x0_values,
+                y1_values,
                 width=0.3,
-                label=f"process {loop}",
+                label=f"process {loop} (calculation time)",
+                color=colors[loop % len(colors)]
+            )
+
+            ax2.plot(
+                x0_values,
+                y2_values,
+                marker='o',
+                linestyle='--',
+                label=f"process {loop} (iteration limit)",
                 color=colors[loop % len(colors)]
             )
 
@@ -1680,7 +1693,8 @@ class MainWindow(QMainWindow):
 
         plt.xlabel('Frame')
         plt.ylabel('Seconds')
-        plt.title("Calculation time of frame 'x'")
+        ax2.set_ylabel('Iteration Limit')
+        plt.title("Calculation time and iteration limit of frame 'x'")
 
         plt.tight_layout()
         plt.show()
