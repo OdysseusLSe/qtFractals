@@ -1672,7 +1672,7 @@ class MainWindow(QMainWindow):
                 item = self.video_frame_list[i]
                 if item['mp_pid'] == pid:
                     stripped_name = int((re.search(r"\d+", item['frame_name'])).group())
-                    x0_values.append(stripped_name)
+                    x0_values.append(stripped_name+1)
                     y1_values.append(item['calc_time'])
                     y2_values.append(item['iter_limit'])
 
