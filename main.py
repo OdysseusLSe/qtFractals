@@ -1681,7 +1681,8 @@ class MainWindow(QMainWindow):
 
         colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
 
-        fig, plot = plt.subplots()
+        # Two rows, one column, and synchronized x
+        fig, (plot, ax2) = plt.subplots(2, 1, sharex=True)
 
         toolbar = fig.canvas.manager.toolbar
         if toolbar is not None:
@@ -1692,10 +1693,10 @@ class MainWindow(QMainWindow):
                 if action.text() in ['Back', 'Forward', 'Subplots', 'Customize']:
                     toolbar.removeAction(action)
 
-        ax2 = plot.twinx()
+        #ax2 = plot.twinx()
 
-        plot.set_zorder(ax2.get_zorder() + 1)
-        plot.patch.set_visible(False)
+        #plot.set_zorder(ax2.get_zorder() + 1)
+        #plot.patch.set_visible(False)
 
         pid_list = []
         for item in self.video_frame_list:
@@ -1754,14 +1755,17 @@ class MainWindow(QMainWindow):
 
         ax2.set_yscale('log')
 
-        plot.set_xlabel('Frame')
+        ax2.set_xlabel("Frame")
         plot.set_ylabel('Seconds')
         ax2.set_ylabel('Iteration limit')
-        plt.title("Calculation time and iteration limit of frame 'x'")
 
-        handles1, labels1 = plot.get_legend_handles_labels()
-        handles2, labels2 = ax2.get_legend_handles_labels()
-        plot.legend(handles1 + handles2, labels1 + labels2, loc='best')
+        plot.set_title("Calculation time and iteration limit of frame 'x'")
+
+        plot.legend(loc="best")
+        ax2.legend(loc="best")
+
+        plot.grid(True, linestyle="--", alpha=0.6)
+        ax2.grid(True, which="both", linestyle="--", alpha=0.6)
 
         plt.tight_layout()
         plt.show()
