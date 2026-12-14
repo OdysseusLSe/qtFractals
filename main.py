@@ -1726,6 +1726,7 @@ class MainWindow(QMainWindow):
                 color=colors[loop % len(colors)],
                 picker=True
             )
+            # Disable coordinates view
             plot.format_coord = lambda x, y: ""
 
             ax2.plot(
@@ -1736,6 +1737,7 @@ class MainWindow(QMainWindow):
                 label=f"process {loop+1} (iteration limit)",
                 color=colors[loop % len(colors)]
             )
+            # Disable coordinates view
             ax2.format_coord = lambda x, y: ""
 
             loop += 1
