@@ -1689,7 +1689,7 @@ class MainWindow(QMainWindow):
 
         pid_list = []
         for item in self.video_frame_list:
-            pid = item["mp_pid"]
+            pid = item['mp_pid']
             if pid not in pid_list:
                 pid_list.append(pid)
 
