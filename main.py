@@ -95,7 +95,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261214.3"
+APP_VERSION = "v2.261214.3"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -153,8 +153,11 @@ class MainWindow(QMainWindow):
 
         # Build the main window with all the tabs and widgets
         self.build_main_window()
+
+        # Build fractal window which shows calculated sets
         self.fractal_window()
 
+        # Load existing history or start new history
         self.history_list = []
         self.fh = FractalHistory(APP_NAME, "history.json")
         self.history_list = self.fh.load_history()
@@ -164,6 +167,7 @@ class MainWindow(QMainWindow):
             self.history_index = len(self.history_list) - 1
         self.log.write(f"self.history_list=\n{pp.pformat(self.history_list)}")
 
+        # Extract user defined color palettes from history list.
         user_cp_list = []
         for item in self.history_list:
             cp_name = item['col_pal']['name']
