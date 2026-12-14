@@ -1682,6 +1682,16 @@ class MainWindow(QMainWindow):
         colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
 
         fig, plot = plt.subplots()
+
+        toolbar = fig.canvas.manager.toolbar
+        if toolbar is not None:
+            # Possible names: 'Home', 'Back', 'Forward', 'Pan', 'Zoom',
+            # 'Subplots', 'Save'
+            for action in toolbar.actions():
+                #print(f"action.text={action.text()}")
+                if action.text() in ['Back', 'Forward', 'Subplots', 'Customize']:
+                    toolbar.removeAction(action)
+
         ax2 = plot.twinx()
 
         plot.set_zorder(ax2.get_zorder() + 1)
@@ -1716,6 +1726,7 @@ class MainWindow(QMainWindow):
                 color=colors[loop % len(colors)],
                 picker=True
             )
+            plot.format_coord = lambda x, y: ""
 
             ax2.plot(
                 x0_values,
@@ -1725,6 +1736,7 @@ class MainWindow(QMainWindow):
                 label=f"process {loop+1} (iteration limit)",
                 color=colors[loop % len(colors)]
             )
+            ax2.format_coord = lambda x, y: ""
 
             loop += 1
 
