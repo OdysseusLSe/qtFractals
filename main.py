@@ -31,7 +31,6 @@ import time
 import logging as pylog
 import matplotlib.pyplot as plt
 import multiprocessing as mp
-# import numpy as np
 import pprint as pp
 
 
@@ -95,7 +94,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261214.1"
+APP_VERSION = "2.261214.2"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
