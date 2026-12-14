@@ -1644,6 +1644,38 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
+    def show_frame(self, frame_number):
+        self.log.entry(f"show_frame({frame_number})")
+
+        frame_number -= 1
+        frame_string = f"frame_{frame_number:05d}.jpg"
+        self.log.write(f"frame_string={frame_string}")
+
+        item = {}
+
+        for i in range(len(self.video_frame_list)):
+            item = self.video_frame_list[i]
+            if item['frame_name'] == frame_string:
+                self.log.write(f"item['frame_name']='{item['frame_name']}'")
+                break
+
+        self.frame_window = QLabel()
+        self.frame_window.setPixmap(QPixmap.fromImage(item['frame']))
+        self.frame_window.setWindowFlags(
+            Qt.WindowType.Window |
+            Qt.WindowType.CustomizeWindowHint |
+            Qt.WindowType.WindowCloseButtonHint
+        )
+        self.frame_window.adjustSize()
+        self.frame_window.setWindowTitle(frame_string)
+        self.frame_window.show()
+
+        self.log.exit("show_frame")
+
+    #
+    # -----------------------------------------------
+    #
+
     def show_video_statistics(self):
         self.log.entry("show_video_statistics()")
 
@@ -1697,12 +1729,12 @@ class MainWindow(QMainWindow):
             loop += 1
 
         def on_pick(event):
-            print("on_pick(event)")
+            self.log.entry("on_pick(event)")
             artist = event.artist
             if isinstance(artist, Rectangle):
-                # X-Position der Mitte des Balkens berechnen (= Frame-Nummer)
-                frame_nr = round(artist.get_x() + artist.get_width() / 2)
-                print(f"Frame: {frame_nr}")
+                frame_number = round(artist.get_x() + artist.get_width() / 2)
+                self.show_frame(frame_number)
+            self.log.exit("on_pick")
 
         fig.canvas.mpl_connect("pick_event", on_pick)
 
