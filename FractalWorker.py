@@ -73,6 +73,10 @@ class FractalWorker(QObject):
 
         self.log.exit("__init__")
 
+    #
+    # -----------------------------------------------
+    #
+
     def _colorize_escaped(self, pixels, escaped, esc_iter, esc_val):
         self.log.entry("_colorize_escaped(pixels, escaped, esc_iter, esc_val)")
 

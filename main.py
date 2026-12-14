@@ -79,6 +79,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QStatusBar,
+    QTabWidget,
     QVBoxLayout,
     QWidget
 )
@@ -94,7 +95,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "2.261214.2"
+APP_VERSION = "2.261214.3"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -150,8 +151,8 @@ class MainWindow(QMainWindow):
         # limit, and color palette
         self.set_default_values()
 
-        # Build the main window with all the widgets
-        self.parameter_window()
+        # Build the main window with all the tabs and widgets
+        self.build_main_window()
         self.fractal_window()
 
         self.history_list = []
@@ -181,8 +182,57 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
+    def build_main_window(self):
+        self.log.entry("build_main_window()")
+
+        main_container = QWidget()
+        main_layout    = QVBoxLayout()
+
+        tabs = QTabWidget()
+        tabs.setTabPosition(QTabWidget.TabPosition.West)
+        tabs.setMovable(True)
+
+        # Title of the main window
+        self.setWindowTitle(APP_NAME + " " + APP_VERSION)
+
+        parameter_layout = QGridLayout()
+        self.parameter_tab(parameter_layout)
+        parameter_container = QWidget()
+        parameter_container.setLayout(parameter_layout)
+        tabs.addTab(parameter_container, "Parameters")
+
+        video_layout = QVBoxLayout()
+        self.video_tab(video_layout)
+        video_container = QWidget()
+        video_container.setLayout(video_layout)
+        tabs.addTab(video_container, "Video")
+
+        new_cp_layout = QVBoxLayout()
+        self.new_cp_tab(new_cp_layout)
+        new_cp_container = QWidget()
+        new_cp_container.setLayout(new_cp_layout)
+        tabs.addTab(new_cp_container, "New Color palette")
+
+        main_layout.addWidget(tabs)
+
+        # Progress bar
+        self.progress_bar = QtWidgets.QProgressBar(self)
+        self.progress_bar.setRange(0, self.const_draw_dim['height'])
+        self.progress_bar.setValue(0)
+        main_layout.addWidget(self.progress_bar)
+
+        main_container.setLayout(main_layout)
+
+        self.setCentralWidget(main_container)
+
+        self.log.exit("build_main_window")
+
+    #
+    # -----------------------------------------------
+    #
+
     def build_menu_bar(self):
-        self.log.entry("build_menu_bar")
+        self.log.entry("build_menu_bar()")
 
         self.status_lbl.setText("Ready")
 
@@ -218,6 +268,7 @@ class MainWindow(QMainWindow):
         self.shis_action.triggered.connect(self.show_history)
         misc_menu.addAction(self.shis_action)
 
+        """
         # Create the "New color palette" action
         self.ncop_action = QAction("&New color palette", self)
         self.ncop_action.setShortcut(QKeySequence("Ctrl+Shift+N"))
@@ -233,6 +284,7 @@ class MainWindow(QMainWindow):
         misc_menu.addAction(self.zoom_action)
 
         misc_menu.addSeparator()
+        """
 
         # Create the "Toggle theme" action
         self.tt_action = QAction("Toggle &theme", self)
@@ -257,7 +309,7 @@ class MainWindow(QMainWindow):
         misc_menu.hovered.connect(self.update_mac_status_bar)
         help_menu.hovered.connect(self.update_mac_status_bar)
 
-        self.log.write("build_menu_bar")
+        self.log.exit("build_menu_bar")
 
     #
     # -----------------------------------------------
@@ -360,11 +412,6 @@ class MainWindow(QMainWindow):
         cp = copy.copy(color_palette)
 
         self.video_frame_list = []
-
-        # Close zoom dialog of method "zoom_video"
-        self.log.write("ok_clicked")
-        self.log.write("zoom_video")
-        self.zoom_dialog.close()
 
         # Center of the start area and end area
         cr_start = real_part[0] + width[0]  / 2
@@ -515,8 +562,11 @@ class MainWindow(QMainWindow):
 
         self.cp_combo.setEnabled(flag)
 
-        self.reset_btn.setEnabled(flag)
-        self.start_btn.setEnabled(flag)
+        self.reset_pbtn.setEnabled(flag)
+        self.start_pbtn.setEnabled(flag)
+
+        self.reset_vbtn.setEnabled(flag)
+        self.start_vbtn.setEnabled(flag)
 
         self.toggle_btn.setEnabled(flag)
 
@@ -768,11 +818,8 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def new_color_palette(self):
-        self.log.entry("new_color_palette()")
-
-        self.ncop_dialog = QDialog(self)
-        self.ncop_dialog.setWindowTitle("New color palette")
+    def new_cp_tab(self, tab_layout):
+        self.log.entry("new_cp_tab(tab_layout)")
 
         spin   = [[None for _ in range(3)] for _ in range(4)]
         vector = [[0.00 for _ in range(3)] for _ in range(4)]
@@ -784,50 +831,53 @@ class MainWindow(QMainWindow):
         # Build the user interface
         #
 
-        main_layout = QVBoxLayout(self.ncop_dialog)
-
-        name_lbl   = QLabel("<b>Name of new color palette: </b>")
+        name_lbl   = QLabel("<b>Name of color palette: </b>")
         name_edit  = QLineEdit(self)
         name_edit.setText("New Color Palette")
         layout = QHBoxLayout()
         layout.addWidget(name_lbl)
         layout.addWidget(name_edit)
-        main_layout.addLayout(layout)
+        tab_layout.addLayout(layout)
 
         # Input for the 4 vectors
+
+        lbl_str ="<b>Cosine Palette-Method</b><br>"
+        lbl_str += "based on Inigo Quilez (https://iquilezles.org/)<br><br>"
+        lbl_str += "<b>Parameter input: [R,G,B]</b>"
+        vector_title = QLabel(lbl_str)
+        tab_layout.addWidget(vector_title)
 
         vectors = ["Brightness", "Contrast", "Frequency", "Phase"]
 
         row = 0
         for item in vectors:
             layout = QHBoxLayout()
-            desc = QLabel(f"<b>{item} (RGB):</b>", self)
+            desc = QLabel(f"<b>{item}:</b>", self)
             layout.addWidget(desc, 1)
             column = 0
             for color in ["R: ", "G: ", "B: "]:
                 spin[row][column] = QDoubleSpinBox()
                 spin[row][column].setRange(0.0, 1.0)
                 spin[row][column].setSingleStep(0.01)
-                spin[row][column].setPrefix(color)
                 layout.addWidget(spin[row][column], 0)
                 column = column + 1
-            main_layout.addLayout(layout)
+            tab_layout.addLayout(layout)
             row = row + 1
             self.log.write(f"spin={spin}")
 
         col_btn = QPushButton("Select background color", self)
-        main_layout.addWidget(col_btn)
+        tab_layout.addWidget(col_btn)
 
         preview_label = QLabel()
         preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        preview_label.setMinimumSize(360, 360)
+        preview_label.setMinimumSize(300, 300)
         preview_label.setStyleSheet("border: 1px dashed #999;")
         preview_label.setText("Preview window")
-        main_layout.addWidget(preview_label)
+        tab_layout.addWidget(preview_label)
 
-        QBtn = (QDialogButtonBox.Save | QDialogButtonBox.Close)
-        button_box = QDialogButtonBox(QBtn)
-        main_layout.addWidget(button_box)
+        save_btn = QDialogButtonBox.Save
+        button_box = QDialogButtonBox(save_btn)
+        tab_layout.addWidget(button_box)
 
         # ----------------------------------------------------------------------
 
@@ -869,7 +919,7 @@ class MainWindow(QMainWindow):
 
             orig_image = ff.mandelbrot_frame(frac_area, 100, 250, 250, self.cp)
             image = orig_image.scaledToWidth(
-                360,
+                300,
                 Qt.TransformationMode.FastTransformation
             )
             pixmap = QPixmap.fromImage(image)
@@ -877,7 +927,7 @@ class MainWindow(QMainWindow):
 
         def select_color():
             new_bg_color = QColorDialog.getColor(
-                parent=self.ncop_dialog,
+                parent=self,
                 title="Select color"
             )
             if new_bg_color.isValid():
@@ -898,16 +948,6 @@ class MainWindow(QMainWindow):
             self.is_new_cp = True
             self.cp_combo.setCurrentText(self.cp['name'])
 
-        def button_clicked(button):
-            role = button_box.buttonRole(button)
-            if role == QDialogButtonBox.ButtonRole.AcceptRole:
-                # "Save" maps to the save method
-                save_cp()
-            if role == QDialogButtonBox.ButtonRole.RejectRole:
-                # "Close" maps to the reject role
-                self.cp = copy.copy(temp_cp)
-                self.ncop_dialog.reject()
-
         # ----------------------------------------------------------------------
 
         vectors = ["Brightness", "Contrast", "Frequency", "Phase"]
@@ -919,36 +959,23 @@ class MainWindow(QMainWindow):
                 column = column + 1
             row = row + 1
         col_btn.clicked.connect(select_color)
-        button_box.clicked.connect(button_clicked)
+        button_box.clicked.connect(save_cp)
 
-        # Exec dialog
-
-        self.ncop_dialog.setFixedSize(self.ncop_dialog.sizeHint())
-        parent_rect = self.frameGeometry()
-        x = parent_rect.right() + 5
-        y = parent_rect.top()
-        self.ncop_dialog.move(x, y)
-        self.ncop_dialog.exec()
-
-        self.log.exit("new_color_palette")
+        self.log.exit("new_cp_tab")
 
     #
     # -----------------------------------------------
     #
 
-    def parameter_window(self):
-        self.log.entry("parameter_window()")
+    def parameter_tab(self, tab_layout):
+        self.log.entry("parameter_tab(tab_layout)")
 
-        # Title of the main window
-        self.setWindowTitle(APP_NAME + " " + APP_VERSION)
-
-        grid_layout = QGridLayout()
-        grid_layout.setVerticalSpacing(5)
+        tab_layout.setVerticalSpacing(5)
 
         # Space within the grid layout
 
-        grid_layout.setHorizontalSpacing(10)
-        grid_layout.setVerticalSpacing(10)
+        tab_layout.setHorizontalSpacing(10)
+        tab_layout.setVerticalSpacing(10)
 
         row = 0
 
@@ -1078,21 +1105,21 @@ class MainWindow(QMainWindow):
 
         self.btn_back  = QPushButton("<")
         self.btn_back.pressed.connect(back)
-        grid_layout.addWidget(
+        tab_layout.addWidget(
             self.btn_back, row, 0, 1, 1,
             Qt.AlignmentFlag.AlignLeft
         )
         self.btn_back.setStyleSheet("padding: 2px 5px;")
 
         label = QLabel("<b>Complex parameters</b>:", self)
-        grid_layout.addWidget(
+        tab_layout.addWidget(
             label, row, 1, 1, 2,
             Qt.AlignmentFlag.AlignHCenter
         )
 
         self.btn_forward  = QPushButton(">")
         self.btn_forward.pressed.connect(forward)
-        grid_layout.addWidget(
+        tab_layout.addWidget(
             self.btn_forward, row, 3, 1, 1,
             Qt.AlignmentFlag.AlignRight
         )
@@ -1101,7 +1128,7 @@ class MainWindow(QMainWindow):
         row = row + 1
 
         label = QLabel("<b>Origin of real part</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2)
+        tab_layout.addWidget(label, row, 0, 1, 2)
 
         bottom = self.frac_area['realOrigin']
         top    = self.frac_area['realOrigin'] + self.frac_area['realWidth']
@@ -1109,12 +1136,12 @@ class MainWindow(QMainWindow):
         self.rp_edit.setText(str(self.const_frac_area['realOrigin']))
         self.rp_edit.setValidator(double_validator(bottom, top, 15))
         self.rp_edit.setFixedWidth(160)
-        grid_layout.addWidget(self.rp_edit, row, 2, 1, 2)
+        tab_layout.addWidget(self.rp_edit, row, 2, 1, 2)
 
         row = row + 1
 
         label = QLabel("<b>Origin of imag. part</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2)
+        tab_layout.addWidget(label, row, 0, 1, 2)
 
         bottom = self.frac_area['imagOrigin']
         top    = self.frac_area['imagOrigin'] + self.frac_area['imagHeight']
@@ -1122,12 +1149,12 @@ class MainWindow(QMainWindow):
         self.ip_edit.setText(str(self.const_frac_area['imagOrigin']))
         self.ip_edit.setValidator(double_validator(bottom, top, 15))
         self.ip_edit.setFixedWidth(160)
-        grid_layout.addWidget(self.ip_edit, row, 2, 1, 2)
+        tab_layout.addWidget(self.ip_edit, row, 2, 1, 2)
 
         row = row + 1
 
         label = QLabel("<b>Width</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2)
+        tab_layout.addWidget(label, row, 0, 1, 2)
 
         bottom = 0.00000000001
         top    = self.frac_area['realWidth']
@@ -1136,12 +1163,12 @@ class MainWindow(QMainWindow):
         self.width_edit.setValidator(double_validator(bottom, top, 15))
         self.width_edit.setFixedWidth(160)
         self.width_edit.textChanged.connect(update_complex_ratio)
-        grid_layout.addWidget(self.width_edit, row, 2, 1, 2)
+        tab_layout.addWidget(self.width_edit, row, 2, 1, 2)
 
         row = row + 1
 
         label = QLabel("<b>Height</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2)
+        tab_layout.addWidget(label, row, 0, 1, 2)
 
         bottom = 0.00000000001
         top    = self.frac_area['imagHeight']
@@ -1150,22 +1177,22 @@ class MainWindow(QMainWindow):
         self.height_edit.setValidator(double_validator(bottom, top, 15))
         self.height_edit.setFixedWidth(160)
         self.height_edit.textChanged.connect(update_complex_ratio)
-        grid_layout.addWidget(self.height_edit, row, 2, 1, 2)
+        tab_layout.addWidget(self.height_edit, row, 2, 1, 2)
 
         row = row + 1
 
         text = "Ratio (Width,Height) of complex area is 1.78:1"
         self.complex_ratio = QLabel(text, self)
-        grid_layout.addWidget(self.complex_ratio, row, 0, 1, 4, Qt.AlignHCenter)
+        tab_layout.addWidget(self.complex_ratio, row, 0, 1, 4, Qt.AlignHCenter)
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         row = row + 1
 
         label = QLabel("<b>Resolution</b>:", self)
-        grid_layout.addWidget(
+        tab_layout.addWidget(
             label, row, 0, 1, 4,
             Qt.AlignmentFlag.AlignHCenter
         )
@@ -1173,22 +1200,22 @@ class MainWindow(QMainWindow):
         row = row + 1
 
         label = QLabel("<b>x-Dim</b>:", self)
-        grid_layout.addWidget(label, row, 0)
+        tab_layout.addWidget(label, row, 0)
 
         self.x_dim_spin = QSpinBox()
         self.x_dim_spin.setRange(500, 10000)
         self.x_dim_spin.setSingleStep(1)
         self.x_dim_spin.valueChanged.connect(update_draw_ratio)
-        grid_layout.addWidget(self.x_dim_spin, row, 1, Qt.AlignmentFlag.AlignHCenter)
+        tab_layout.addWidget(self.x_dim_spin, row, 1, Qt.AlignmentFlag.AlignHCenter)
 
         label = QLabel("<b>y-Dim</b>:", self)
-        grid_layout.addWidget(label, row, 2, Qt.AlignmentFlag.AlignRight)
+        tab_layout.addWidget(label, row, 2, Qt.AlignmentFlag.AlignRight)
 
         self.y_dim_spin = QSpinBox()
         self.y_dim_spin.setRange(500, 10000)
         self.y_dim_spin.setSingleStep(1)
         self.y_dim_spin.valueChanged.connect(update_draw_ratio)
-        grid_layout.addWidget(self.y_dim_spin, row, 3, Qt.AlignmentFlag.AlignHCenter)
+        tab_layout.addWidget(self.y_dim_spin, row, 3, Qt.AlignmentFlag.AlignHCenter)
 
         row = row + 1
 
@@ -1198,23 +1225,23 @@ class MainWindow(QMainWindow):
             self.dd_combo.addItem(value)
         self.dd_combo.currentTextChanged.connect(self.dd_text_changed)
         self.dd_combo.setCurrentIndex(0)
-        grid_layout.addWidget(self.dd_combo, row, 0, 1, 4)
+        tab_layout.addWidget(self.dd_combo, row, 0, 1, 4)
         self.dd_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         row = row + 1
 
         # Build ratio index
 
         label = QLabel("<b>Ratio index</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
+        tab_layout.addWidget(label, row, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
 
         self.index_lbl = QLabel("")
         self.index_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
-        grid_layout.addWidget(self.index_lbl, row, 2, 1, 2)
+        tab_layout.addWidget(self.index_lbl, row, 2, 1, 2)
 
         update_complex_ratio("")
         update_draw_ratio(0)
@@ -1222,22 +1249,22 @@ class MainWindow(QMainWindow):
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         row = row + 1
 
         label = QLabel("<b>Iteration limit</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2)
+        tab_layout.addWidget(label, row, 0, 1, 2)
 
         self.iter_lim_spin = QSpinBox()
         self.iter_lim_spin.setRange(100, 10000)
         self.iter_lim_spin.setValue(self.const_iter_lim)
-        grid_layout.addWidget(self.iter_lim_spin, row, 2, 1, 2)
+        tab_layout.addWidget(self.iter_lim_spin, row, 2, 1, 2)
 
         row = row + 1
 
         label = QLabel("<b>Color palette</b>:", self)
-        grid_layout.addWidget(label, row, 0, 1, 2)
+        tab_layout.addWidget(label, row, 0, 1, 2)
 
         # Build combo box for color palettes
         self.cp_combo = QComboBox()
@@ -1246,12 +1273,12 @@ class MainWindow(QMainWindow):
             if element['name'] == self.cp['name']:
                 self.cp_combo.setCurrentText(element['name'])
         self.cp_combo.currentTextChanged.connect(self.cp_text_changed)
-        grid_layout.addWidget(
+        tab_layout.addWidget(
             self.cp_combo, row, 2, 1, 2)
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         row = row + 1
 
@@ -1268,7 +1295,7 @@ class MainWindow(QMainWindow):
             "background-color: green;"
             "color: white"
         )
-        grid_layout.addWidget(self.mandel_lbl, row, 0, 1, 2)
+        tab_layout.addWidget(self.mandel_lbl, row, 0, 1, 2)
 
         self.julia_lbl = QLabel("Julia")
         self.julia_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1280,46 +1307,45 @@ class MainWindow(QMainWindow):
             "background-color: red;"
             "color: white"
         )
-        grid_layout.addWidget(self.julia_lbl, row, 2, 1, 2)
+        tab_layout.addWidget(self.julia_lbl, row, 2, 1, 2)
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         row = row + 1
 
         btn_layout = QHBoxLayout()
 
         # "Reset" button
-        self.reset_btn = QPushButton(QIcon(":/ui/reset.png"), "Reset")
-        self.reset_btn.clicked.connect(self.reset)
-        self.reset_btn.setToolTip("Reset to default values and start calculation")
-        btn_layout.addWidget(self.reset_btn, alignment=Qt.AlignLeft)
+        self.reset_pbtn = QPushButton(QIcon(":/ui/reset.png"), "Reset")
+        self.reset_pbtn.clicked.connect(self.reset)
+        self.reset_pbtn.setToolTip("Reset to default values and start calculation")
+        btn_layout.addWidget(self.reset_pbtn, alignment=Qt.AlignLeft)
 
         # "Stop" button
-        self.stop_btn = QPushButton(QIcon(":/ui/stop.png"), "Stop")
-        self.stop_btn.clicked.connect(self.stop_calculation)
-        self.stop_btn.setToolTip("Stop the current calculation")
-        btn_layout.addWidget(self.stop_btn, alignment=Qt.AlignCenter)
+        self.stop_pbtn = QPushButton(QIcon(":/ui/stop.png"), "Stop")
+        self.stop_pbtn.clicked.connect(self.stop_calculation)
+        self.stop_pbtn.setToolTip("Stop the current calculation")
+        btn_layout.addWidget(self.stop_pbtn, alignment=Qt.AlignCenter)
 
         # "Start" button
-        self.start_btn = QPushButton(QIcon(":/ui/start.png"), "Start")
-        self.start_btn.setEnabled(False)
-        self.start_btn.clicked.connect(self.start)
-        self.start_btn.setToolTip("Start the calculation")
-        btn_layout.addWidget(self.start_btn, alignment=Qt.AlignRight)
+        self.start_pbtn = QPushButton(QIcon(":/ui/start.png"), "Start")
+        self.start_pbtn.clicked.connect(self.start)
+        self.start_pbtn.setToolTip("Start the calculation")
+        btn_layout.addWidget(self.start_pbtn, alignment=Qt.AlignRight)
 
         # All three buttons have the same width
-        btn_width = self.reset_btn.sizeHint().width()
-        self.reset_btn.setFixedWidth(btn_width)
-        self.stop_btn.setFixedWidth(btn_width)
-        self.start_btn.setFixedWidth(btn_width)
+        btn_width = self.reset_pbtn.sizeHint().width()
+        self.reset_pbtn.setFixedWidth(btn_width)
+        self.stop_pbtn.setFixedWidth(btn_width)
+        self.start_pbtn.setFixedWidth(btn_width)
 
-        grid_layout.addLayout(btn_layout, row, 0, 1, grid_layout.columnCount())
+        tab_layout.addLayout(btn_layout, row, 0, 1, tab_layout.columnCount())
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         row = row + 1
 
@@ -1335,32 +1361,22 @@ class MainWindow(QMainWindow):
         self.quit_btn.clicked.connect(self.end_app)
         toggle_layout.addWidget(self.quit_btn)
 
-        grid_layout.addLayout(toggle_layout, row, 0, 1, grid_layout.columnCount())
+        tab_layout.addLayout(toggle_layout, row, 0, 1, tab_layout.columnCount())
 
         row = row + 1
 
-        grid_layout.addWidget(create_line(), row, 0, 1, 4)
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
-        # Build the overall layout of the parameter window
-
-        self.main_layout = QVBoxLayout()
-
-        self.main_layout.addLayout(grid_layout)
-
-        # Progress bar
-        self.progress_bar = QtWidgets.QProgressBar(self)
-        self.progress_bar.setRange(0, self.const_draw_dim['height'])
-        self.progress_bar.setValue(0)
-        self.main_layout.addWidget(self.progress_bar)
-
+        """
         container = QWidget()
         container.setLayout(self.main_layout)
         self.setCentralWidget(container)
 
         self.adjustSize()
         self.setMaximumSize(self.sizeHint())
+        """
 
-        self.log.exit("parameter_window")
+        self.log.exit("parameter_tab")
 
     #
     # -----------------------------------------------
@@ -2008,13 +2024,8 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def zoom_video(self):
-        self.log.entry("zoom_video")
-
-        self.zoom_dialog = QDialog(self)
-        self.zoom_dialog.setWindowTitle("Zoom video")
-
-        main_layout = QVBoxLayout(self.zoom_dialog)
+    def video_tab(self, tab_layout):
+        self.log.entry("video_tab(tab_layout)")
 
         title         = []
         rp_edit       = []
@@ -2054,7 +2065,7 @@ class MainWindow(QMainWindow):
                 grid = QGridLayout()
 
                 title[loop].setAlignment(Qt.AlignmentFlag.AlignCenter)
-                main_layout.addWidget(title[loop])
+                tab_layout.addWidget(title[loop])
 
                 label = QLabel("<b>Origin of real part</b>:", self)
                 bottom = self.frac_area['realOrigin']
@@ -2101,15 +2112,15 @@ class MainWindow(QMainWindow):
                 grid.addWidget(label, 4, 0)
                 grid.addWidget(max_iter_edit[loop], 4, 1)
 
-                main_layout.addLayout(grid)
+                tab_layout.addLayout(grid)
 
                 # "Grab" Button
                 grab_btn.append(QPushButton('Grab current Mandelbrot set', self))
                 grab_btn[loop].clicked.connect(lambda checked=False, item=loop: grab(item))
-                main_layout.addWidget(grab_btn[loop])
+                tab_layout.addWidget(grab_btn[loop])
 
                 # Separation line
-                main_layout.addWidget(create_line())
+                tab_layout.addWidget(create_line())
 
         def cp_changed(text):
             for element in self.cp_list:
@@ -2142,7 +2153,7 @@ class MainWindow(QMainWindow):
         dd_height.setFixedWidth(50)
         row.addWidget(dd_height)
 
-        main_layout.addLayout(row)
+        tab_layout.addLayout(row)
 
         temp_cp = copy.copy(self.cp)
         row = QHBoxLayout()
@@ -2156,7 +2167,7 @@ class MainWindow(QMainWindow):
         cp_combo.currentTextChanged.connect(cp_changed)
         row.addWidget(cp_combo)
 
-        main_layout.addLayout(row)
+        tab_layout.addLayout(row)
 
         row = QHBoxLayout()
 
@@ -2181,24 +2192,54 @@ class MainWindow(QMainWindow):
         row.addWidget(label)
         row.addWidget(cpu_spin)
 
-        main_layout.addLayout(row)
+        tab_layout.addLayout(row)
 
-        main_layout.addWidget(create_line())
+        tab_layout.addWidget(create_line())
 
-        vf_stats_cb = QCheckBox("Show statistics of video frames")
-        vf_stats_cb.setChecked(False)
+        check_layout = QHBoxLayout()
+
+        statistics = QCheckBox("Show statistics")
+        statistics.setChecked(False)
         self.video_statistics = False
-        main_layout.addWidget(vf_stats_cb)
+        check_layout.addWidget(statistics)
 
-        main_layout.addWidget(create_line())
+        iter_log = QCheckBox("Adapt iteration by log")
+        iter_log.setChecked(False)
+        # self.video_statistics = False
+        check_layout.addWidget(iter_log)
+        iter_log.setEnabled(False)
 
-        QBtn = (QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        button_box = QDialogButtonBox(QBtn)
-        main_layout.addWidget(button_box)
+        tab_layout.addLayout(check_layout)
+
+        tab_layout.addWidget(create_line())
+
+        btn_layout = QHBoxLayout()
+
+        # "Reset" button
+        self.reset_vbtn = QPushButton(QIcon(":/ui/reset.png"), "Reset")
+        self.reset_vbtn.setToolTip("Reset to default values")
+        btn_layout.addWidget(self.reset_vbtn, alignment=Qt.AlignLeft)
+
+        # "Stop" button
+        self.stop_vbtn = QPushButton(QIcon(":/ui/stop.png"), "Stop")
+        self.stop_vbtn.setToolTip("Stop video creation")
+        btn_layout.addWidget(self.stop_vbtn, alignment=Qt.AlignCenter)
+
+        # "Start" button
+        self.start_vbtn = QPushButton(QIcon(":/ui/start.png"), "Start")
+        self.start_vbtn.setToolTip("Start video creation")
+        btn_layout.addWidget(self.start_vbtn, alignment=Qt.AlignRight)
+
+        # All three buttons have the same width
+        btn_width = self.reset_vbtn.sizeHint().width()
+        self.reset_vbtn.setFixedWidth(btn_width)
+        self.stop_vbtn.setFixedWidth(btn_width)
+        self.start_vbtn.setFixedWidth(btn_width)
+        tab_layout.addLayout(btn_layout)
 
         # ----------------------------------------------------------------------
 
-        def ok_clicked():
+        def start_clicked():
             self.log.write("ok_clicked")
 
             # From string to float/int
@@ -2223,6 +2264,13 @@ class MainWindow(QMainWindow):
             iter_lim.append(int(max_iter_edit[0].text()))
             iter_lim.append(int(max_iter_edit[1].text()))
 
+            if statistics.isChecked():
+                self.video_statistics = True
+                self.log.write("self.video_statistics=True")
+            else:
+                self.video_statistics = False
+                self.log.write("self.video_statistics=False")
+
             self.video_parameters = {
                 'rp'  : real_part,
                 'ip'  : imag_part,
@@ -2237,36 +2285,18 @@ class MainWindow(QMainWindow):
                 'cpu' : cpu_spin.value(),
                 'time': 0.0
             }
-            self.create_video()
+
             self.cp = copy.copy(temp_cp)
 
-            if vf_stats_cb.isChecked():
-                self.video_statistics = True
-                self.log.write("self.video_statistics=True")
-            else:
-                self.video_statistics = False
-                self.log.write("self.video_statistics=False")
-
-        def cancel_clicked():
-            self.log.write("zoom_video")
-            self.zoom_dialog.close()
+            self.create_video()
 
         # ----------------------------------------------------------------------
 
-        button_box.accepted.connect(ok_clicked)
-        button_box.rejected.connect(cancel_clicked)
+        self.reset_vbtn.clicked.connect(self.reset)
+        self.stop_vbtn.clicked.connect(self.stop_calculation)
+        self.start_vbtn.clicked.connect(start_clicked)
 
-        # Show dialog
-
-        parent_rect = self.frameGeometry()
-        x = parent_rect.right() + 5
-        y = parent_rect.top()
-        self.zoom_dialog.move(x, y)
-        self.zoom_dialog.setMaximumSize(self.zoom_dialog.sizeHint())
-        self.zoom_dialog.show()
-
-        self.log.write("zoom_video")
-
+        self.log.exit("video_tab")
 
 #
 # -----------------------------------------------
