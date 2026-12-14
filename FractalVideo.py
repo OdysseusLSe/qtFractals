@@ -1,0 +1,366 @@
+# python
+#
+# This file is part of the qtFractals distribution
+# (https://github.com/OdysseusLSe/qtFractals).
+# Copyright (c) 2026 Lavrentios Servissoglou.
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the Apache 2.0 license as published.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+# You should have received a copy of the Apache 2.0 license
+# along with this program.
+# If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
+#
+
+import copy
+import time
+
+import logging as pylog
+
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QThread
+from PySide6.QtGui import QImage
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QColorDialog,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QPushButton,
+    QSizePolicy,
+    QSpinBox,
+    QStatusBar,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget
+)
+
+from FrameCreator import FrameCreator
+
+from Logging import Logging
+
+
+#
+# -----------------------------------------------
+#
+
+class FractalVideo(QObject):
+
+    def __init__(self):
+        super().__init__()
+
+        self.log = Logging("FractalVideo")
+        self.log.entry("__init__()")
+
+        self.stop_frame_creation = False
+
+        self.log.exit("__init__")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def create_video(self, video_parameters):
+        self.log.entry("create_video")
+
+        self.video_parameters = copy.deepcopy(video_parameters)
+
+        real_part     = self.video_parameters['rp']
+        imag_part     = self.video_parameters['ip']
+        width         = self.video_parameters['w']
+        height        = self.video_parameters['h']
+        iter_lim      = self.video_parameters['il']
+        dd_width      = self.video_parameters['ddw']
+        dd_height     = self.video_parameters['ddh']
+        color_palette = self.video_parameters['cp']
+        fps           = self.video_parameters['sec']
+        sec           = self.video_parameters['fps']
+        cpu           = self.video_parameters['cpu']
+
+        cp = copy.copy(color_palette)
+
+        self.video_frame_list = []
+
+        # Center of the start area and end area
+        cr_start = real_part[0] + width[0]  / 2
+        cr_end   = real_part[1] + width[1]  / 2
+        ci_start = imag_part[0] + height[0] / 2
+        ci_end   = imag_part[1] + height[1] / 2
+
+        # Calculate steps between pics
+        zoom_in = width[0] > width[1]
+        num_of_frames = fps * sec
+        ease_data = []
+        power = 4
+        for step in range(num_of_frames):
+            t = step / (num_of_frames - 1)
+            ease_data.append(1 - ((1 - t) ** power) if zoom_in else t ** power)
+
+        # Create cache directory for video
+        dir_time = time.time()
+        dir_path = self.cache_dir.joinpath(f"{APP_NAME}.video-{dir_time}")
+        try:
+            dir_path.mkdir(exist_ok=True, parents=True)
+        except BaseException as error:
+            self.log.error(f"Directory for video frames ({error})!")
+            self.log.exit("create_video")
+            return
+
+        # Base for video rendering is built
+
+        self.video_id['name']  = Path(f"{APP_NAME}-{dir_time}.mp4")
+        self.video_id['cache'] = dir_path
+
+        self.enable_widgets(False)
+        self.video_creation      = True
+        self.stop_video_creation = False
+
+        # Preparations for the forthcoming for-loop
+        self.progress_bar.setRange(0, num_of_frames)
+        self.progress_bar.setValue(0)
+        self.status_lbl.setText(self.lifesign[0])
+
+        #
+        # Start calculation of frames and rendering of video
+        #
+
+        parameters = []
+        for step in range(num_of_frames):
+
+            factor = ease_data[step]
+
+            current_width  = width[0]  + (width[1]  - width[0])  * factor
+            current_height = height[0] + (height[1] - height[0]) * factor
+
+            current_cr = cr_start + (cr_end - cr_start) * factor
+            current_ci = ci_start + (ci_end - ci_start) * factor
+
+            current_il = iter_lim[0] + int((iter_lim[1] - iter_lim[0]) * factor)
+
+            frac_area = {
+                'realOrigin': current_cr - current_width  / 2,
+                'imagOrigin': current_ci - current_height / 2,
+                'realWidth' : current_width,
+                'imagHeight': current_height
+            }
+            parameters.append((
+                step, frac_area, current_il, dd_width, dd_height, cp, dir_path
+            ))
+
+        # Create thread and worker
+        self.thread = QThread()
+        self.worker = FrameCreator(parameters, cpu)
+        self.worker.moveToThread(self.thread)
+
+        #
+        # Connect signals and slots
+        #
+
+        self.thread.started.connect(self.worker.create_frames)
+
+        self.worker.threadlog.connect(self.threadlog)
+        self.worker.progress.connect(self.show_rendering_progress)
+        self.worker.finished.connect(self.frames_to_video)
+        self.worker.newframe.connect(self.frame_preview)
+        # self.thread.finished.connect(self.thread.deleteLater)
+        self.worker.finished.connect(self.thread.quit)
+        self.worker.finished.connect(self.worker.deleteLater)
+
+        self.video_parameters['time'] = time.time()
+        self.thread.start()
+
+        log_string = f"self.thread.isRunning()={self.thread.isRunning()}"
+        self.log.write(log_string)
+
+        self.log.exit("create_video")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def frame_preview(self, frame_name, mp_pid, iter_limit, calc_time):
+        log_str = f"'{frame_name}',{mp_pid},{iter_limit},{calc_time}"
+        self.log.entry(f"frame_preview({log_str})")
+
+        video_frame_item = {
+            'frame_name' : frame_name,
+            'frame'      : QImage(),
+            'mp_pid'     : mp_pid,
+            'iter_limit' : iter_limit,
+            'calc_time'  : calc_time
+        }
+
+        self.video_frame_list.append(video_frame_item)
+
+        dir_path        = self.video_id['cache']
+        frame_full_path = dir_path.joinpath(frame_name)
+
+        image = QImage()
+        success = image.load(str(frame_full_path))
+
+        if success:
+            self.fw.realtime_update(image, frame_name)
+        else:
+            self.log.error(f"Unable to load '{frame_name}' for preview!")
+
+        self.log.exit("frame_preview")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def frames_to_video(self):
+        self.log.entry("frames_to_video()")
+
+        dd_width   = self.video_parameters['ddw']
+        dd_height  = self.video_parameters['ddh']
+        fps        = self.video_parameters['fps']
+        dir_path   = self.video_id['cache']
+        video_name = self.video_id['name']
+
+        video_full_path = dir_path.joinpath(video_name)
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        video = cv2.VideoWriter(
+            str(video_full_path), fourcc, fps, (dd_width, dd_height)
+        )
+
+        frame_list = list(dir_path.glob("*.jpg"))
+        frame_list.sort()
+        self.log.write(f"frame_list=\n{pp.pformat(frame_list)}")
+
+        for step in range(len(frame_list)):
+            frame_name = frame_list[step]
+            frame = cv2.imread(str(frame_name))
+            video.write(frame)
+            self.log.write(f"'{frame_name}' added to video.")
+
+        video.release()
+        video_time = time.time() - self.video_parameters['time']
+        self.video_parameters['time'] = video_time
+        self.log.write(f"Video '{video_name}' created in '{dir_path}'.")
+
+        logger    = pylog.getLogger(__name__)
+        log_value = logger.getEffectiveLevel()
+        log_name  = pylog.getLevelName(log_value)
+        self.log.write(f"log_value,log_name={log_value},'{log_name}'")
+
+        fps = self.video_parameters['fps']
+        sec = self.video_parameters['sec']
+        lbl_text = f"{fps * sec} frames rendered in {video_time} seconds."
+        self.status_lbl.setText(lbl_text)
+        self.log.write(lbl_text)
+
+        if self.video_statistics:
+            for step in range(len(frame_list)):
+                frame_name = frame_list[step]
+                image = QImage(str(frame_name))
+                for i in range(len(self.video_frame_list)):
+                    item = self.video_frame_list[i]
+                    if item['frame_name'] == frame_name.name:
+                        item['frame'] = image.scaledToWidth(
+                            300,
+                            Qt.TransformationMode.SmoothTransformation
+                        )
+                        break
+            log_str = f"self.video_frame_list=\n{pp.pformat(self.video_frame_list)}"
+            self.log.write(log_str)
+
+        if log_name != "DEBUG":
+            for step in range(len(frame_list)):
+                frame_name = frame_list[step]
+                frame_name.unlink(missing_ok=True)
+                self.log.write(f"'{frame_name}' deleted.")
+
+        # Select directory where to save the newly rendered video to
+
+        if str(self.video_id['path']) == ".":
+            folder_path = QFileDialog.getExistingDirectory(
+                self,
+                caption="Select folder to save video",
+                dir=str(Path.home()),
+                options=QFileDialog.ShowDirsOnly
+            )
+        else:
+            folder_path = QFileDialog.getExistingDirectory(
+                self,
+                caption="Select folder to save video",
+                dir=str(self.video_id['path']),
+                options=QFileDialog.ShowDirsOnly
+            )
+
+        video_data = str(self.video_id['name'].with_suffix('')) + ".json"
+        if folder_path:
+
+            self.video_id['path'] = Path(folder_path)
+
+            self.log.write(f"video_name={video_name}")
+            self.log.write(f"video_full_path={video_full_path}")
+            self.log.write(f"folder_path={folder_path}")
+
+            video_full_path.move_into(folder_path)
+
+            if log_name != "DEBUG":
+                dir_path.rmdir()
+
+            msg = f"Video\n {video_name}\n successful saved in\n {folder_path}"
+            QMessageBox.information(self, "Video saved", msg)
+
+            video_data = str(self.video_id['path'] / video_data)
+
+        else:
+
+            msg = f"Video\n {video_name}\n still in cache\n {str(dir_path)}"
+            QMessageBox.warning(self, "Video in cache", msg)
+
+            video_data = str(self.video_id['cache'] / video_data)
+
+        try:
+            with open(video_data, 'w', encoding="utf-8") as f:
+                json.dump(self.video_parameters, f, ensure_ascii=False, indent=4)
+        except BaseException as error:
+            self.log.error(f"Error ({error}) with saving video data!")
+
+        if self.video_statistics:
+            self.show_video_statistics()
+
+        self.video_creation = False
+        self.enable_widgets(True)
+        self.log.exit("frames_to_video")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def show_rendering_progress(self, completed):
+        self.log.entry(f"show_rendering_progress({completed})")
+
+        self.progress_bar.setValue(completed)
+        self.status_lbl.setText(f"{self.lifesign[completed % len(self.lifesign)]}")
+
+        self.log.exit("show_rendering_progress")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def threadlog(self, mp_pid, log_string):
+        self.log.entry(f"threadlog({mp_pid},'{log_string}')")
+
+        pylog.debug(f"{log_string} <-- Log from mp {mp_pid}")
+
+        self.log.exit("threadlog")
