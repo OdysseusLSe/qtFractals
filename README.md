@@ -1,6 +1,7 @@
 # qtFractals
 
-App to calculate fractals with Python &amp; Qt (PySide6)
+App to calculate fractals with Python &amp; Qt (PySide6). The following txt and
+images are based on qtFractals v2.261215.5.
 
 ## Introduction
 
@@ -16,6 +17,7 @@ This app calculates fractal sets. It provides features like
 - switching from Mandelbrot set to Julia set,
 - saving the calculated result in a file,
 - change the color palette (providing pre-defined color palettes)
+- provide detailled statistics of each video frame
 - ...
 
 This program is free software: you can redistribute it and/or modify
@@ -72,10 +74,6 @@ of this is [Inigo Quilez](https://iquilezles.org/)):
 Additionally you are able to change the background color (default black). The
 background color is the color of the origin fractal set!
 
-**Attention**:
-User defined color palettes are stored in the history list only. If you delete
-the specific history item the user defined color palette will be lost!
-
 ## "History" window
 
 <!-- ![History window](docs/app_screenshot_history.png) -->
@@ -86,12 +84,6 @@ first time on your computer. The entries are sorted by time. You can delete
 single entries (at the moment one by one only) or delete the whole history. On
 the other side you may repeat a specific calculation. The repeated one generates
 a new history entry!
-
-**Attention**:
-
-Deleting a history item deletes a possibly associated user defined color paette
-defintion too! As long as this user defined color palette is associated with
-another history item the color palete is safe.
 
 ## Create a zoom video
 
@@ -136,9 +128,9 @@ switches accordingly.
 - [CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
   Show the "History" window
 - [CTRL]+[Shift]+[N] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
-  Show "New color palette" window
+  Show "New color palette" tab
 - [CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
-  Show "Zoom video" window
+  Show "Video" tab
 
 - [CTRL]+[Shift]+[T] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
   Toggle between light mode theme and dark mode theme of the OS.
@@ -146,18 +138,18 @@ switches accordingly.
 ### Stop running calculation
 
 To stop a (long) running calculation you may press the key [ESC], RMB or the
-"Stop" button on the "Main" window.
+"Stop" button on the "Main" tab or "video" tab.
 
 ### Zoom-in
 
 By pressing the LMB only you may draw an rectangle with the cursor (based on the
 current ratio, see item 3) which defines the area you want to zoom in. As soon
-as the calculation starts (immediately after release of the LMB), the new values
-(see items 1, 2, and 3 of the "Main") will be adapted accordingly.
+as the mouse button is released the calculation starts, the new values (see
+items 1, 2, and 3 of the "Main") will be adapted accordingly.
 
 ## Development recommendations
 
-The app is written in Python3 (**version 3.14** and newer) and PySide6 (6.2 and
+The app is written in Python3 (**version 3.15** and newer) and PySide6 (6.2 and
 newer).
 
 ### Resources

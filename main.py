@@ -89,7 +89,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261215.4"
+APP_VERSION = "v2.261215.5"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -185,7 +185,7 @@ class MainWindow(QMainWindow):
         self.parameter_tab(parameter_layout)
         parameter_container = QWidget()
         parameter_container.setLayout(parameter_layout)
-        tabs.addTab(parameter_container, "Parameters")
+        tabs.addTab(parameter_container, "Main")
 
         video_layout = QVBoxLayout()
         self.video_tab(video_layout)
@@ -197,7 +197,7 @@ class MainWindow(QMainWindow):
         self.new_cp_tab(new_cp_layout)
         new_cp_container = QWidget()
         new_cp_container.setLayout(new_cp_layout)
-        tabs.addTab(new_cp_container, "New Color palette")
+        tabs.addTab(new_cp_container, "New color palette")
 
         main_layout.addWidget(tabs)
 
@@ -1113,12 +1113,6 @@ class MainWindow(QMainWindow):
         row = row + 1
 
         tab_layout.addWidget(create_line(), row, 0, 1, 4)
-
-        """
-        container = QWidget()
-        container.setLayout(self.main_layout)
-        self.setCentralWidget(container)
-        """
 
         self.log.exit("parameter_tab")
 
