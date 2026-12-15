@@ -359,23 +359,18 @@ class MainWindow(QMainWindow):
     def cp_text_changed(self, text):
         self.log.entry(f"cp_text_changed({text})")
 
-        if self.is_new_cp:
-            self.is_new_cp = False
-            self.log.write("New color palette --> no redraw.")
-        else:
-            self.log.write("No new color palette --> redraw.")
-            for element in self.cp_list:
-                if text == element['name']:
-                    self.cp = element
-            self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
-            self.fw.set_parameters(
-                self.frac_area,
-                self.draw_dim,
-                self.iter_lim,
-                self.cp,
-                self.current_frac_set,
-                self.julia_c
-            )
+        for element in self.cp_list:
+            if text == element['name']:
+                self.cp = element
+        self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
+        self.fw.set_parameters(
+            self.frac_area,
+            self.draw_dim,
+            self.iter_lim,
+            self.cp,
+            self.current_frac_set,
+            self.julia_c
+        )
 
         self.log.exit("cp_text_changed")
 
@@ -699,7 +694,6 @@ class MainWindow(QMainWindow):
             self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
             self.save_color_palettes()
             self.cp_combo.addItem(self.new_cp['name'])
-            self.is_new_cp = True
             self.cp_combo.setCurrentText(self.cp['name'])
 
         # ----------------------------------------------------------------------
@@ -1261,7 +1255,6 @@ class MainWindow(QMainWindow):
     def set_default_values(self):
         self.log.entry("set_default_values()")
 
-        self.is_new_cp           = False
         self.fractal_calculation = False
         self.video_creation      = False
         self.video_statistics    = False
