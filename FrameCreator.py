@@ -19,13 +19,11 @@
 import copy
 import math
 import multiprocessing
-import queue
 import time
 
 import numpy as np
 
-from multiprocessing import Pool, Manager
-# from pathlib import Path
+from concurrent.futures import ProcessPoolExecutor, as_completed
 
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QImage
@@ -37,20 +35,18 @@ from Logging import Logging
 # -----------------------------------------------
 #
 
-def fc_mandelbrot_frame(args):
-    parameters, log_queue = args
+def fc_mandelbrot_frame(parameters):
 
+    logs = []
     calc_time  = 0.0
     start_time = time.time()
-
     no_name = ""
-
     mp_pid = multiprocessing.current_process().pid
 
     step, frac_area, iter_limit, dd_width, dd_height, cp, dir_path = parameters
 
     log = Logging("FrameCreator[]")
-    log_queue.put((
+    logs.append((
         mp_pid,
         log.entry("fc_mandelbrot_frame(parameters)"),
         no_name,
@@ -75,7 +71,6 @@ def fc_mandelbrot_frame(args):
     rows_per_chunk = min(16, dd_height)
 
     for row_start in range(0, dd_height, rows_per_chunk):
-
         row_end = min(row_start + rows_per_chunk, dd_height)
         imag_parts = (
             imag_origin + np.arange(row_start, row_end) * y_step
@@ -142,7 +137,7 @@ def fc_mandelbrot_frame(args):
     result = image.save(str(frame_full_path), None, 100)
 
     calc_time = time.time() - start_time
-    log_queue.put((
+    logs.append((
         mp_pid,
         log.write(f"'{name}' in {calc_time} seconds calculated."),
         no_name,
@@ -151,7 +146,7 @@ def fc_mandelbrot_frame(args):
     ))
 
     if result:
-        log_queue.put((
+        logs.append((
             mp_pid,
             log.write(f"'{name}' successful saved."),
             name,
@@ -159,7 +154,7 @@ def fc_mandelbrot_frame(args):
             calc_time
         ))
     else:
-        log_queue.put((
+        logs.append((
             mp_pid,
             log.warning(f"'{name}' not saved!"),
             no_name,
@@ -167,13 +162,15 @@ def fc_mandelbrot_frame(args):
             calc_time
         ))
 
-    log_queue.put((
+    logs.append((
         mp_pid,
         log.exit("fc_mandelbrot_frame"),
         no_name,
         iter_limit,
         calc_time
     ))
+
+    return logs
 
 
 #
@@ -219,73 +216,33 @@ class FrameCreator(QObject):
 
     def create_frames(self):
         self.threadlog.emit(self.mp_pid, self.log.entry("create_frames()"))
-
         completed = 0
 
         if not self.stop_frame_creation:
+            with ProcessPoolExecutor(max_workers=self.cpu_s) as executor:
+                futures = [
+                    executor.submit(fc_mandelbrot_frame, params)
+                    for params in self.parameters
+                ]
 
-            with Manager() as manager:
-                log_queue = manager.Queue()
+                for future in as_completed(futures):
+                    if self.stop_frame_creation:
+                        executor.shutdown(wait=False, cancel_futures=True)
+                        break
 
-                tasks = [(params, log_queue) for params in self.parameters]
-
-                pool = Pool(self.cpu_s)
-                try:
-
-                    new_frame = pool.imap_unordered(fc_mandelbrot_frame, tasks)
-
-                    while completed < len(tasks):
-
-                        # Resend all signals/logs to parent.
-                        while not log_queue.empty():
-                            try:
-                                mp_pid, msg, name, iter_limit, time = log_queue.get_nowait()
-                                self.threadlog.emit(mp_pid, msg)
-                                if name != "":
-                                    self.newframe.emit(
-                                        name,
-                                        mp_pid,
-                                        iter_limit,
-                                        time
-                                    )
-                            except queue.Empty:
-                                break
-
-                        # Check if a new frame has been finished or wait for 50
-                        # milliseconds for next new frame. If not continue the
-                        # while loop: for potential stop and new/pendig
-                        # signals/logs.
-                        try:
-                            new_frame.next(timeout=0.05)
-                            completed += 1
-                            self.progress.emit(completed)
-                        except multiprocessing.TimeoutError:
-                            pass
-
-                        # Check if parent/user trigerred a stop.
-                        if self.stop_frame_creation:
-                            pool.terminate()
-                            break
-
-                    else:
-                        # No while-break
-                        pool.close()
-
-                finally:
-
-                    pool.join()
-
-                    # Empty pending signals/logs
-                    while not log_queue.empty():
-                        mp_pid, msg, name, iter_limit, time = log_queue.get_nowait()
+                    logs = future.result()
+                    for mp_pid, msg, name, iter_limit, calc_time in logs:
                         self.threadlog.emit(mp_pid, msg)
                         if name != "":
                             self.newframe.emit(
                                 name,
                                 mp_pid,
                                 iter_limit,
-                                time
+                                calc_time
                             )
+
+                    completed += 1
+                    self.progress.emit(completed)
 
         self.finished.emit(completed)
         self.threadlog.emit(self.mp_pid, self.log.exit("create_frames"))
