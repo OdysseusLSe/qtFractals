@@ -106,6 +106,7 @@ class MainWindow(QMainWindow):
         self.log = Logging("MainWindow")
 
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
+        self.setWindowFlag(Qt.WindowMaximizeButtonHint, False)
 
         self.log.write(f"--- {APP_NAME} {APP_VERSION} ---")
         self.log.entry(f"__init__('{path_2_icon}')")
@@ -221,6 +222,9 @@ class MainWindow(QMainWindow):
         main_container.setLayout(main_layout)
 
         self.setCentralWidget(main_container)
+
+        self.adjustSize()
+        self.setMaximumSize(self.sizeHint())
 
         self.log.exit("build_main_window")
 
@@ -707,7 +711,6 @@ class MainWindow(QMainWindow):
         tab_layout.setVerticalSpacing(5)
 
         # Space within the grid layout
-
         tab_layout.setHorizontalSpacing(10)
         tab_layout.setVerticalSpacing(10)
 
@@ -1105,9 +1108,6 @@ class MainWindow(QMainWindow):
         container = QWidget()
         container.setLayout(self.main_layout)
         self.setCentralWidget(container)
-
-        self.adjustSize()
-        self.setMaximumSize(self.sizeHint())
         """
 
         self.log.exit("parameter_tab")
