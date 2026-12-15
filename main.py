@@ -88,7 +88,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261215.2"
+APP_VERSION = "v2.261215.3"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -1788,8 +1788,30 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------------------
 
+        def reset_clicked():
+            self.log.entry("reset_clicked()")
+
+            for loop in range(0, 2, 1):
+                rp_edit[loop].setText(str(self.const_frac_area['realOrigin']))
+                ip_edit[loop].setText(str(self.const_frac_area['imagOrigin']))
+                width_edit[loop].setText(str(self.const_frac_area['realWidth']))
+                height_edit[loop].setText(str(self.const_frac_area['imagHeight']))
+                max_iter_edit[loop].setText(str(self.const_iter_lim))
+
+            cp_combo.setCurrentText(self.cp['name'])
+
+            dd_width.setText("1280")
+            dd_height.setText("720")
+            fps_spin.setValue(10)
+            sec_spin.setValue(1)
+            cpu_spin.setValue(1)
+            statistics.setChecked(False)
+            iter_log.setChecked(False)
+
+            self.log.exit("reset_clicked")
+
         def start_clicked():
-            self.log.write("ok_clicked")
+            self.log.entry("start_clicked()")
 
             # From string to float/int
 
@@ -1841,9 +1863,11 @@ class MainWindow(QMainWindow):
             self.fv.create_video(self.video_parameters)
             self.video_creation = True
 
+            self.log.exit("start_clicked")
+
         # ----------------------------------------------------------------------
 
-        self.reset_vbtn.clicked.connect(self.reset)
+        self.reset_vbtn.clicked.connect(reset_clicked)
         self.stop_vbtn.clicked.connect(self.stop)
         self.start_vbtn.clicked.connect(start_clicked)
 
