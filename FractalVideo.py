@@ -385,7 +385,7 @@ class FractalVideo(QObject):
                 dir_path.rmdir()
 
             msg = f"Video\n {video_name}\n successful saved in\n {folder_path}"
-            QMessageBox.information(self, "Video saved", msg)
+            QMessageBox.information(self.pw, "Video saved", msg)
 
             video_data = str(self.video_id['path'] / video_data)
 

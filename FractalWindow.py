@@ -105,7 +105,7 @@ class FractalWindow(QMainWindow):
         # Create shortcut for ESC key (to stop calculation).
         self.esc_shortcut = QShortcut(QKeySequence("Escape"), self)
         self.esc_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.esc_shortcut.activated.connect(self.stop_calculation)
+        self.esc_shortcut.activated.connect(self.stop)
 
         # Set start parameters for future thread check.
         self.thread = None
@@ -682,8 +682,8 @@ class FractalWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def stop_calculation(self):
-        self.log.entry("stop_calculation")
+    def stop(self):
+        self.log.entry("stop")
 
         if hasattr(self, 'thread') and self.thread is not None and self.thread.isRunning():
             self.log.write("Trying to stop running thread.")
@@ -691,7 +691,7 @@ class FractalWindow(QMainWindow):
         else:
             self.log.write("No running thread to stop.")
 
-        self.log.exit("stop_calculation")
+        self.log.exit("stop")
 
     #
     # -----------------------------------------------

@@ -19,24 +19,18 @@
 # from pickle import TRUE
 
 import argparse
-import cv2
 import copy
-import json
 import math
 import platform
-import re
 import sys
 import time
 
 import logging as pylog
-import matplotlib.pyplot as plt
 import multiprocessing as mp
 import pprint as pp
 
-
-from matplotlib.patches import Rectangle
 from pathlib import Path
-from platformdirs import user_cache_path, user_log_path
+from platformdirs import user_log_path
 
 from PySide6.QtCore import (
     QFile,
@@ -44,7 +38,6 @@ from PySide6.QtCore import (
     QJsonDocument,
     QLocale,
     Qt,
-    QThread,
     QTextStream,
     QUrl
 )
@@ -95,7 +88,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261215.1"
+APP_VERSION = "v2.261215.2"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -559,7 +552,7 @@ class MainWindow(QMainWindow):
         spin   = [[None for _ in range(3)] for _ in range(4)]
         vector = [[0.00 for _ in range(3)] for _ in range(4)]
 
-        temp_cp       = copy.copy(self.cp)
+        self.new_cp   = {}
         self.bg_color = QColor("black")
 
         #
@@ -617,30 +610,30 @@ class MainWindow(QMainWindow):
         # ----------------------------------------------------------------------
 
         def vector_to_cp():
-            self.cp['name'] = f"{name_edit.text()} (*)"
+            self.new_cp['name'] = f"{name_edit.text()} (*)"
             for row in range(4):
                 for column in range(3):
                     vector[row][column] = spin[row][column].value()
-            self.cp['brightnessR'] = vector[0][0]
-            self.cp['brightnessG'] = vector[0][1]
-            self.cp['brightnessB'] = vector[0][2]
-            self.cp['contrastR']   = vector[1][0]
-            self.cp['contrastG']   = vector[1][1]
-            self.cp['contrastB']   = vector[1][2]
-            self.cp['frequencyR']  = vector[2][0]
-            self.cp['frequencyG']  = vector[2][1]
-            self.cp['frequencyB']  = vector[2][2]
-            self.cp['phaseR']      = vector[3][0]
-            self.cp['phaseG']      = vector[3][1]
-            self.cp['phaseB']      = vector[3][2]
+            self.new_cp['brightnessR'] = vector[0][0]
+            self.new_cp['brightnessG'] = vector[0][1]
+            self.new_cp['brightnessB'] = vector[0][2]
+            self.new_cp['contrastR']   = vector[1][0]
+            self.new_cp['contrastG']   = vector[1][1]
+            self.new_cp['contrastB']   = vector[1][2]
+            self.new_cp['frequencyR']  = vector[2][0]
+            self.new_cp['frequencyG']  = vector[2][1]
+            self.new_cp['frequencyB']  = vector[2][2]
+            self.new_cp['phaseR']      = vector[3][0]
+            self.new_cp['phaseG']      = vector[3][1]
+            self.new_cp['phaseB']      = vector[3][2]
 
         def preview_cp():
 
             vector_to_cp()
             R, G, B, A = self.bg_color.getRgb()
-            self.cp['bg_R'] = R
-            self.cp['bg_G'] = G
-            self.cp['bg_B'] = B
+            self.new_cp['bg_R'] = R
+            self.new_cp['bg_G'] = G
+            self.new_cp['bg_B'] = B
 
             ff    = FractalFrame()
             image = QImage()
@@ -652,7 +645,13 @@ class MainWindow(QMainWindow):
                 'imagHeight' : 2.43
             }
 
-            orig_image = ff.mandelbrot_frame(frac_area, 100, 250, 250, self.cp)
+            orig_image = ff.mandelbrot_frame(
+                frac_area,
+                100,
+                250,
+                250,
+                self.new_cp
+            )
             image = orig_image.scaledToWidth(
                 300,
                 Qt.TransformationMode.FastTransformation
@@ -674,12 +673,12 @@ class MainWindow(QMainWindow):
         def save_cp():
             vector_to_cp()
             R, G, B , A = self.bg_color.getRgb()
-            self.cp['bg_R'] = R
-            self.cp['bg_G'] = G
-            self.cp['bg_B'] = B
-            self.cp_list.append(self.cp)
+            self.new_cp['bg_R'] = R
+            self.new_cp['bg_G'] = G
+            self.new_cp['bg_B'] = B
+            self.cp_list.append(self.new_cp)
             self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
-            self.cp_combo.addItem(self.cp['name'])
+            self.cp_combo.addItem(self.new_cp['name'])
             self.is_new_cp = True
             self.cp_combo.setCurrentText(self.cp['name'])
 
