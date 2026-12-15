@@ -1,18 +1,20 @@
 <h1>qtFractals</h1>
-<p>App to calculate fractals with Python &amp; Qt (PySide6)</p>
+<p>App to calculate fractals with Python &amp; Qt (PySide6). The following txt and
+images are based on qtFractals v2.261215.5.</p>
 <h2>Introduction</h2>
-<p>This app calculates fractal sets. It provides a few features like</p>
+<p>This app calculates fractal sets. It provides features like</p>
 <ul>
 <li>"zoom-in" in a fractal via cursor,</li>
 <li>"zoom-in" / "zoom-out" via specific input coordinates,</li>
 <li>define the area of the calculated set,</li>
 <li>define the value of iteration for the fractal formula,</li>
-<li>create zoom-in video</li>
+<li>create zoom-in / zoom-out video</li>
 <li>history: every fractal calculation will be stored</li>
 <li>providing pre-defined drawing dimensions,</li>
 <li>switching from Mandelbrot set to Julia set,</li>
 <li>saving the calculated result in a file,</li>
 <li>change the color palette (providing pre-defined color palettes)</li>
+<li>provide detailled statistics of each video frame</li>
 <li>...</li>
 </ul>
 <p>This program is free software: you can redistribute it and/or modify
@@ -66,21 +68,14 @@ of this is <a href="https://iquilezles.org/">Inigo Quilez</a>):</p>
 </ul>
 <p>Additionally you are able to change the background color (default black). The
 background color is the color of the origin fractal set!</p>
-<p><strong>Attention</strong>:
-User defined color palettes are stored in the history list only. If you delete
-the specific history item the user defined color palette will be lost!</p>
 <h2>"History" window</h2>
 <!-- ![History window](docs/app_screenshot_history.png) -->
-<p><img src="docs/app_screenshot_history.png" alt="History window" style="width:100%; height:auto;"></p>
+<p><img src="docs/app_screenshot_history.png" alt="History window" style="width:75%; height:auto;"></p>
 <p>The "History" window shows all past calculations since starting the app the
 first time on your computer. The entries are sorted by time. You can delete
 single entries (at the moment one by one only) or delete the whole history. On
 the other side you may repeat a specific calculation. The repeated one generates
 a new history entry!</p>
-<p><strong>Attention</strong>:</p>
-<p>Deleting a history item deletes a possibly associated user defined color paette
-defintion too! As long as this user defined color palette is associated with
-another history item the color palete is safe.</p>
 <h2>Create a zoom video</h2>
 <!-- ![Zoom video parameters window](docs/app_screenshot_zoom.png) -->
 <p><img src="docs/app_screenshot_zoom.png" alt="Zoom video parameters window" style="width:100%; height:auto;"></p>
@@ -119,10 +114,10 @@ switches accordingly.</p>
   Show the "History" window</p>
 </li>
 <li>[CTRL]+[Shift]+[N] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
-  Show "New color palette" window</li>
+  Show "New color palette" tab</li>
 <li>
 <p>[CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
-  Show "Zoom video" window</p>
+  Show "Video" tab</p>
 </li>
 <li>
 <p>[CTRL]+[Shift]+[T] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
@@ -131,14 +126,14 @@ switches accordingly.</p>
 </ul>
 <h3>Stop running calculation</h3>
 <p>To stop a (long) running calculation you may press the key [ESC], RMB or the
-"Stop" button on the "Main" window.</p>
+"Stop" button on the "Main" tab or "video" tab.</p>
 <h3>Zoom-in</h3>
 <p>By pressing the LMB only you may draw an rectangle with the cursor (based on the
 current ratio, see item 3) which defines the area you want to zoom in. As soon
-as the calculation starts (immediately after release of the LMB), the new values
-(see items 1, 2, and 3 of the "Main") will be adapted accordingly.</p>
+as the mouse button is released the calculation starts, the new values (see
+items 1, 2, and 3 of the "Main") will be adapted accordingly.</p>
 <h2>Development recommendations</h2>
-<p>The app is written in Python3 (<strong>version 3.14</strong> and newer) and PySide6 (6.2 and
+<p>The app is written in Python3 (<strong>version 3.15</strong> and newer) and PySide6 (6.2 and
 newer).</p>
 <h3>Resources</h3>
 <p>To iclude all necessary resources you need the Qt resource system (<code>.qrc</code>)
