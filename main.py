@@ -94,10 +94,10 @@ APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
 OS_NAME     = platform.system()
 
+
 #
 # -----------------------------------------------
 #
-
 
 class MainWindow(QMainWindow):
 
