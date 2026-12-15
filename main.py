@@ -20,6 +20,7 @@
 
 import argparse
 import copy
+import json
 import math
 import platform
 import sys
@@ -30,7 +31,7 @@ import multiprocessing as mp
 import pprint as pp
 
 from pathlib import Path
-from platformdirs import user_log_path
+from platformdirs import user_data_path, user_log_path
 
 from PySide6.QtCore import (
     QFile,
@@ -88,7 +89,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261215.3"
+APP_VERSION = "v2.261215.4"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -160,19 +161,6 @@ class MainWindow(QMainWindow):
         else:
             self.history_index = len(self.history_list) - 1
         self.log.write(f"self.history_list=\n{pp.pformat(self.history_list)}")
-
-        # Extract user defined color palettes from history list.
-        user_cp_list = []
-        for item in self.history_list:
-            cp_name = item['col_pal']['name']
-            if "(*)" in cp_name:
-                self.log.write(f"user defined cp={cp_name}")
-                if cp_name not in user_cp_list:
-                    self.cp_list.append(item['col_pal'])
-                    user_cp_list.append(cp_name)
-                    log_string = pp.pformat(self.cp_list)
-                    self.log.write(f"self.cp_list=\n{log_string}")
-                    self.cp_combo.addItem(cp_name)
 
         self.log.exit("__init__")
 
@@ -519,8 +507,8 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def load_color_palettes(self):
-        self.log.entry("load_color_palettes()")
+    def load_builtin_cps(self):
+        self.log.entry("load_builtin_cps()")
 
         self.cp_list = []
         file = QFile(":/ui/color_palettes.json")
@@ -532,7 +520,7 @@ class MainWindow(QMainWindow):
             self.cp_list = json_doc.toVariant()
         else:
             self.log.error(f"Loading color palettes: {file.errorString()}!")
-            self.log.exit("load_color_palettes")
+            self.log.exit("load_builtin_cps")
             return None
 
         self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
@@ -540,9 +528,36 @@ class MainWindow(QMainWindow):
         # Filter default color palette
         for cp in self.cp_list:
             if cp['name'] == "Fire & Ice":
-                self.log.exit("load_color_palettes")
+                self.log.exit("load_builtin_cps")
+                self.save_color_palettes()
                 return cp
 
+        self.log.exit("load_builtin_cps")
+        return None
+
+    #
+    # -----------------------------------------------
+    #
+
+    def load_color_palettes(self):
+        self.log.entry("load_color_palettes()")
+
+        self.cp_list = []
+        try:
+            with open(self.cps_file_name, 'r', encoding="utf-8") as f:
+                self.cp_list = json.load(f)
+        except BaseException as error:
+            self.log.warning(f"Warning ({error}) with loading color palettes!")
+            return None
+        self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
+
+        # Filter default color palette.
+        for cp in self.cp_list:
+            if cp['name'] == "Fire & Ice":
+                self.log.exit("oad_color_palettes")
+                return cp
+
+        # Default color palette not found!
         self.log.exit("load_color_palettes")
         return None
 
@@ -682,6 +697,7 @@ class MainWindow(QMainWindow):
             self.new_cp['bg_B'] = B
             self.cp_list.append(self.new_cp)
             self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
+            self.save_color_palettes()
             self.cp_combo.addItem(self.new_cp['name'])
             self.is_new_cp = True
             self.cp_combo.setCurrentText(self.cp['name'])
@@ -1189,6 +1205,21 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
+    def save_color_palettes(self):
+        self.log.entry("save_color_palettes()")
+
+        try:
+            with open(self.cps_file_name, 'w', encoding="utf-8") as f:
+                json.dump(self.cp_list, f, ensure_ascii=False, indent=4)
+        except BaseException as error:
+            self.log.error(f"Error ({error}) with saving color palettes!")
+
+        self.log.exit("save_color_palettes")
+
+    #
+    # -----------------------------------------------
+    #
+
     def save_image(self):
         self.log.entry("save_image")
 
@@ -1282,7 +1313,16 @@ class MainWindow(QMainWindow):
         self.current_frac_set = self.default_frac_set
 
         # Default color palette
-        self.cp = copy.copy(self.load_color_palettes())
+
+        app_data_dir = user_data_path(APP_NAME, "OdysseusLSe")
+        self.cps_file_name = app_data_dir.joinpath("cps.json")
+
+        cp = self.load_color_palettes()
+        if cp is not None:
+            self.cp = copy.copy(cp)
+        else:
+            # Load the builtin basic color palettes.
+            self.cp = copy.copy(self.load_builtin_cps())
         self.default_cp = copy.copy(self.cp)
         self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
 
