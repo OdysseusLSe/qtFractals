@@ -16,15 +16,48 @@
 # If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
 #
 
+import argparse
+import cv2
 import copy
+import json
+import math
+import platform
+import re
+import sys
 import time
 
 import logging as pylog
+import matplotlib.pyplot as plt
+import multiprocessing as mp
+import pprint as pp
 
+
+from matplotlib.patches import Rectangle
 from pathlib import Path
+from platformdirs import user_cache_path, user_log_path
 
-from PySide6.QtCore import QObject, QThread
-from PySide6.QtGui import QImage
+from PySide6 import QtWidgets
+from PySide6.QtCore import (
+    QFile,
+    QIODevice,
+    QJsonDocument,
+    QLocale,
+    QObject,
+    Qt,
+    QThread,
+    QTextStream,
+    QUrl
+)
+from PySide6.QtGui import (
+    QAction,
+    QColor,
+    QDoubleValidator,
+    QIcon,
+    QImage,
+    QIntValidator,
+    QKeySequence,
+    QPixmap
+)
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -61,13 +94,49 @@ from Logging import Logging
 
 class FractalVideo(QObject):
 
-    def __init__(self):
+    def __init__(self, parent_window, APP_NAME, video_statistics):
         super().__init__()
 
         self.log = Logging("FractalVideo")
-        self.log.entry("__init__()")
+        self.log.entry("__init__(parent_window)")
 
+        self.pw = parent_window
+        self.an = APP_NAME
+        self.cd = user_cache_path(APP_NAME, "OdysseusLSe")
+        self.vs = video_statistics
         self.stop_frame_creation = False
+
+        # Video defaults
+        self.video_id = {
+            'name'  : Path("."),
+            'cache' : Path("."),
+            'path'  : Path(".")
+        }
+
+        # ASCII lifesign for rendering
+        self.lifesign = [
+            '>         RENDERING         <',
+            ' >        RENDERING        < ',
+            '  >       RENDERING       <  ',
+            '   >      RENDERING      <   ',
+            '    >     RENDERING     <    ',
+            '     >    RENDERING    <     ',
+            '      >   RENDERING   <.     ',
+            '       >  RENDERING  <       ',
+            '        > RENDERING <        ',
+            '         >RENDERING<         ',
+            '          RENDERING          ',
+            '         <RENDERING>         ',
+            '        < RENDERING >        ',
+            '       <  RENDERING  >       ',
+            '      <   RENDERING   >      ',
+            '     <    RENDERING    >     ',
+            '    <     RENDERING     >    ',
+            '   <      RENDERING      >   ',
+            '  <       RENDERING       >  ',
+            ' <        RENDERING.       > ',
+            '<         RENDERING         >'
+        ]
 
         self.log.exit("__init__")
 
@@ -113,7 +182,7 @@ class FractalVideo(QObject):
 
         # Create cache directory for video
         dir_time = time.time()
-        dir_path = self.cache_dir.joinpath(f"{APP_NAME}.video-{dir_time}")
+        dir_path = self.cd.joinpath(f"{self.an}.video-{dir_time}")
         try:
             dir_path.mkdir(exist_ok=True, parents=True)
         except BaseException as error:
@@ -123,17 +192,17 @@ class FractalVideo(QObject):
 
         # Base for video rendering is built
 
-        self.video_id['name']  = Path(f"{APP_NAME}-{dir_time}.mp4")
+        self.video_id['name']  = Path(f"{self.an}-{dir_time}.mp4")
         self.video_id['cache'] = dir_path
 
-        self.enable_widgets(False)
+        self.pw.enable_widgets(False)
         self.video_creation      = True
         self.stop_video_creation = False
 
         # Preparations for the forthcoming for-loop
-        self.progress_bar.setRange(0, num_of_frames)
-        self.progress_bar.setValue(0)
-        self.status_lbl.setText(self.lifesign[0])
+        self.pw.progress_bar.setRange(0, num_of_frames)
+        self.pw.progress_bar.setValue(0)
+        self.pw.status_lbl.setText(self.lifesign[0])
 
         #
         # Start calculation of frames and rendering of video
@@ -214,7 +283,7 @@ class FractalVideo(QObject):
         success = image.load(str(frame_full_path))
 
         if success:
-            self.fw.realtime_update(image, frame_name)
+            self.pw.fw.realtime_update(image, frame_name)
         else:
             self.log.error(f"Unable to load '{frame_name}' for preview!")
 
@@ -262,10 +331,10 @@ class FractalVideo(QObject):
         fps = self.video_parameters['fps']
         sec = self.video_parameters['sec']
         lbl_text = f"{fps * sec} frames rendered in {video_time} seconds."
-        self.status_lbl.setText(lbl_text)
+        self.pw.status_lbl.setText(lbl_text)
         self.log.write(lbl_text)
 
-        if self.video_statistics:
+        if self.vs:
             for step in range(len(frame_list)):
                 frame_name = frame_list[step]
                 image = QImage(str(frame_name))
@@ -290,7 +359,7 @@ class FractalVideo(QObject):
 
         if str(self.video_id['path']) == ".":
             folder_path = QFileDialog.getExistingDirectory(
-                self,
+                self.pw,
                 caption="Select folder to save video",
                 dir=str(Path.home()),
                 options=QFileDialog.ShowDirsOnly
@@ -325,7 +394,7 @@ class FractalVideo(QObject):
         else:
 
             msg = f"Video\n {video_name}\n still in cache\n {str(dir_path)}"
-            QMessageBox.warning(self, "Video in cache", msg)
+            QMessageBox.warning(self.pw, "Video in cache", msg)
 
             video_data = str(self.video_id['cache'] / video_data)
 
@@ -335,12 +404,44 @@ class FractalVideo(QObject):
         except BaseException as error:
             self.log.error(f"Error ({error}) with saving video data!")
 
-        if self.video_statistics:
+        if self.vs:
             self.show_video_statistics()
 
         self.video_creation = False
-        self.enable_widgets(True)
+        self.pw.enable_widgets()
         self.log.exit("frames_to_video")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def show_frame(self, frame_number):
+        self.log.entry(f"show_frame({frame_number})")
+
+        frame_number -= 1
+        frame_string = f"frame_{frame_number:05d}.jpg"
+        self.log.write(f"frame_string={frame_string}")
+
+        item = {}
+
+        for i in range(len(self.video_frame_list)):
+            item = self.video_frame_list[i]
+            if item['frame_name'] == frame_string:
+                self.log.write(f"item['frame_name']='{item['frame_name']}'")
+                break
+
+        self.frame_window = QLabel()
+        self.frame_window.setPixmap(QPixmap.fromImage(item['frame']))
+        self.frame_window.setWindowFlags(
+            Qt.WindowType.Window |
+            Qt.WindowType.CustomizeWindowHint |
+            Qt.WindowType.WindowCloseButtonHint
+        )
+        self.frame_window.adjustSize()
+        self.frame_window.setWindowTitle(frame_string)
+        self.frame_window.show()
+
+        self.log.exit("show_frame")
 
     #
     # -----------------------------------------------
@@ -349,10 +450,123 @@ class FractalVideo(QObject):
     def show_rendering_progress(self, completed):
         self.log.entry(f"show_rendering_progress({completed})")
 
-        self.progress_bar.setValue(completed)
-        self.status_lbl.setText(f"{self.lifesign[completed % len(self.lifesign)]}")
+        self.pw.progress_bar.setValue(completed)
+        lbl_text = f"{self.lifesign[completed % len(self.lifesign)]}"
+        self.pw.status_lbl.setText(lbl_text)
 
         self.log.exit("show_rendering_progress")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def show_video_statistics(self):
+        self.log.entry("show_video_statistics()")
+
+        colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
+
+        # Two rows, one column, and synchronized x
+        fig, (plot, ax2) = plt.subplots(2, 1, sharex=True)
+
+        toolbar = fig.canvas.manager.toolbar
+        if toolbar is not None:
+            # Possible names: 'Home', 'Back', 'Forward', 'Pan', 'Zoom',
+            #                 'Subplots', 'Save'
+            for action in toolbar.actions():
+                if action.text() in ['Back', 'Forward', 'Subplots', 'Customize']:
+                    toolbar.removeAction(action)
+
+        pid_list = []
+        for item in self.video_frame_list:
+            pid = item['mp_pid']
+            if pid not in pid_list:
+                pid_list.append(pid)
+
+        loop = 0
+        for pid in pid_list:
+
+            x0_values = []
+            y1_values = []
+            y2_values = []
+
+            for i in range(len(self.video_frame_list)):
+                item = self.video_frame_list[i]
+                if item['mp_pid'] == pid:
+                    stripped_name = int(
+                        (re.search(r"\d+", item['frame_name'])).group()
+                    )
+                    x0_values.append(stripped_name+1)
+                    y1_values.append(item['calc_time'])
+                    y2_values.append(item['iter_limit'])
+
+            plot.bar(
+                x0_values,
+                y1_values,
+                width=0.3,
+                label=f"process {loop+1} (calculation time)",
+                color=colors[loop % len(colors)],
+                picker=True
+            )
+            # Disable coordinates view
+            plot.format_coord = lambda x, y: ""
+
+            ax2.plot(
+                x0_values,
+                y2_values,
+                marker='o',
+                linestyle='None',
+                label=f"process {loop+1} (iteration limit)",
+                color=colors[loop % len(colors)]
+            )
+            # Disable coordinates view
+            ax2.format_coord = lambda x, y: ""
+
+            loop += 1
+
+        def on_pick(event):
+            self.log.entry("on_pick(event)")
+            artist = event.artist
+            if isinstance(artist, Rectangle):
+                frame_number = round(artist.get_x() + artist.get_width() / 2)
+                self.show_frame(frame_number)
+            self.log.exit("on_pick")
+
+        fig.canvas.mpl_connect("pick_event", on_pick)
+
+        ax2.set_yscale('log')
+
+        ax2.set_xlabel("Frame")
+        plot.set_ylabel('Seconds')
+        ax2.set_ylabel('Iteration limit')
+
+        plot.set_title("Calculation time and iteration limit of frame 'x'")
+
+        plot.legend(loc="best")
+        ax2.legend(loc="best")
+
+        plot.grid(True, linestyle="--", alpha=0.6)
+        ax2.grid(True, which="both", linestyle="--", alpha=0.6)
+
+        plt.tight_layout()
+        plt.show()
+
+        self.log.exit("show_video_statistics")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def stop(self):
+        self.log.entry("stop()")
+
+        if self.fractal_calculation:
+            self.fw.stop()
+
+        if self.video_creation:
+            self.stop_video_creation = True
+            self.worker.stop()
+
+        self.log.exit("stop")
 
     #
     # -----------------------------------------------

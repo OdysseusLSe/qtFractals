@@ -1060,7 +1060,7 @@ class MainWindow(QMainWindow):
 
         # "Stop" button
         self.stop_pbtn = QPushButton(QIcon(":/ui/stop.png"), "Stop")
-        self.stop_pbtn.clicked.connect(self.stop_calculation)
+        self.stop_pbtn.clicked.connect(self.stop)
         self.stop_pbtn.setToolTip("Stop the current calculation")
         btn_layout.addWidget(self.stop_pbtn, alignment=Qt.AlignCenter)
 
@@ -1231,33 +1231,12 @@ class MainWindow(QMainWindow):
     def set_default_values(self):
         self.log.entry("set_default_values()")
 
-        self.cache_dir = user_cache_path(APP_NAME, "OdysseusLSe")
+        #self.cache_dir = user_cache_path(APP_NAME, "OdysseusLSe")
 
         self.is_new_cp           = False
         self.fractal_calculation = False
         self.video_creation      = False
         self.video_statistics    = False
-
-        # ASCII lifesign for rendering
-        self.lifesign = [
-            '>       RENDERING       <',
-            ' >      RENDERING      < ',
-            '  >     RENDERING     <  ',
-            '   >    RENDERING    <   ',
-            '    >   RENDERING   <.   ',
-            '     >  RENDERING  <     ',
-            '      > RENDERING <      ',
-            '       >RENDERING<       ',
-            '        RENDERING        ',
-            '       <RENDERING>       ',
-            '      < RENDERING >      ',
-            '     <  RENDERING  >     ',
-            '    <   RENDERING   >    ',
-            '   <    RENDERING    >   ',
-            '  <     RENDERING     >  ',
-            ' <      RENDERING      > ',
-            '<       RENDERING       >'
-        ]
 
         self.max_cpus = mp.cpu_count() - 1
 
@@ -1309,13 +1288,6 @@ class MainWindow(QMainWindow):
         self.cp = copy.copy(self.load_color_palettes())
         self.default_cp = copy.copy(self.cp)
         self.log.write(f"self.cp=\n{pp.pformat(self.cp)}")
-
-        # Video defaults
-        self.video_id = {
-            'name'  : Path("."),
-            'cache' : Path("."),
-            'path'  : Path(".")
-        }
 
         # Flag initial calculation as a repetition
         self.repetition = True
@@ -1382,138 +1354,6 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def show_frame(self, frame_number):
-        self.log.entry(f"show_frame({frame_number})")
-
-        frame_number -= 1
-        frame_string = f"frame_{frame_number:05d}.jpg"
-        self.log.write(f"frame_string={frame_string}")
-
-        item = {}
-
-        for i in range(len(self.video_frame_list)):
-            item = self.video_frame_list[i]
-            if item['frame_name'] == frame_string:
-                self.log.write(f"item['frame_name']='{item['frame_name']}'")
-                break
-
-        self.frame_window = QLabel()
-        self.frame_window.setPixmap(QPixmap.fromImage(item['frame']))
-        self.frame_window.setWindowFlags(
-            Qt.WindowType.Window |
-            Qt.WindowType.CustomizeWindowHint |
-            Qt.WindowType.WindowCloseButtonHint
-        )
-        self.frame_window.adjustSize()
-        self.frame_window.setWindowTitle(frame_string)
-        self.frame_window.show()
-
-        self.log.exit("show_frame")
-
-    #
-    # -----------------------------------------------
-    #
-
-    def show_video_statistics(self):
-        self.log.entry("show_video_statistics()")
-
-        colors = ['b', 'g', 'r', 'c', 'm', 'y', 'k', 'w']
-
-        # Two rows, one column, and synchronized x
-        fig, (plot, ax2) = plt.subplots(2, 1, sharex=True)
-
-        toolbar = fig.canvas.manager.toolbar
-        if toolbar is not None:
-            # Possible names: 'Home', 'Back', 'Forward', 'Pan', 'Zoom',
-            # 'Subplots', 'Save'
-            for action in toolbar.actions():
-                #print(f"action.text={action.text()}")
-                if action.text() in ['Back', 'Forward', 'Subplots', 'Customize']:
-                    toolbar.removeAction(action)
-
-        #ax2 = plot.twinx()
-
-        #plot.set_zorder(ax2.get_zorder() + 1)
-        #plot.patch.set_visible(False)
-
-        pid_list = []
-        for item in self.video_frame_list:
-            pid = item['mp_pid']
-            if pid not in pid_list:
-                pid_list.append(pid)
-
-        loop = 0
-        for pid in pid_list:
-
-            x0_values = []
-            y1_values = []
-            y2_values = []
-
-            for i in range(len(self.video_frame_list)):
-                item = self.video_frame_list[i]
-                if item['mp_pid'] == pid:
-                    stripped_name = int((re.search(r"\d+", item['frame_name'])).group())
-                    x0_values.append(stripped_name+1)
-                    y1_values.append(item['calc_time'])
-                    y2_values.append(item['iter_limit'])
-
-            plot.bar(
-                x0_values,
-                y1_values,
-                width=0.3,
-                label=f"process {loop+1} (calculation time)",
-                color=colors[loop % len(colors)],
-                picker=True
-            )
-            # Disable coordinates view
-            plot.format_coord = lambda x, y: ""
-
-            ax2.plot(
-                x0_values,
-                y2_values,
-                marker='o',
-                linestyle='None',
-                label=f"process {loop+1} (iteration limit)",
-                color=colors[loop % len(colors)]
-            )
-            # Disable coordinates view
-            ax2.format_coord = lambda x, y: ""
-
-            loop += 1
-
-        def on_pick(event):
-            self.log.entry("on_pick(event)")
-            artist = event.artist
-            if isinstance(artist, Rectangle):
-                frame_number = round(artist.get_x() + artist.get_width() / 2)
-                self.show_frame(frame_number)
-            self.log.exit("on_pick")
-
-        fig.canvas.mpl_connect("pick_event", on_pick)
-
-        ax2.set_yscale('log')
-
-        ax2.set_xlabel("Frame")
-        plot.set_ylabel('Seconds')
-        ax2.set_ylabel('Iteration limit')
-
-        plot.set_title("Calculation time and iteration limit of frame 'x'")
-
-        plot.legend(loc="best")
-        ax2.legend(loc="best")
-
-        plot.grid(True, linestyle="--", alpha=0.6)
-        ax2.grid(True, which="both", linestyle="--", alpha=0.6)
-
-        plt.tight_layout()
-        plt.show()
-
-        self.log.exit("show_video_statistics")
-
-    #
-    # -----------------------------------------------
-    #
-
     def start(self):
         self.log.entry("start()")
 
@@ -1559,17 +1399,16 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def stop_calculation(self):
-        self.log.entry("stop_calculation()")
+    def stop(self):
+        self.log.entry("stop()")
 
         if self.fractal_calculation:
-            self.fw.stop_calculation()
+            self.fw.stop()
 
         if self.video_creation:
-            self.stop_video_creation = True
-            self.worker.stop()
+            self.fv.stop()
 
-        self.log.exit("stop_calculation")
+        self.log.exit("stop")
 
     #
     # -----------------------------------------------
@@ -2000,13 +1839,13 @@ class MainWindow(QMainWindow):
 
             self.cp = copy.copy(temp_cp)
 
-            self.fv = FractalVideo()
+            self.fv = FractalVideo(self, APP_NAME, self.video_statistics)
             self.fv.create_video(self.video_parameters)
 
         # ----------------------------------------------------------------------
 
         self.reset_vbtn.clicked.connect(self.reset)
-        self.stop_vbtn.clicked.connect(self.stop_calculation)
+        self.stop_vbtn.clicked.connect(self.stop)
         self.start_vbtn.clicked.connect(start_clicked)
 
         self.log.exit("video_tab")

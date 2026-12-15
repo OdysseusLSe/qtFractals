@@ -1,4 +1,5 @@
-opencv-python
+matplotlib
 NumPy
+opencv-python
 platformdirs
 PySide6
