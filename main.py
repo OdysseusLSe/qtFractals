@@ -1231,8 +1231,6 @@ class MainWindow(QMainWindow):
     def set_default_values(self):
         self.log.entry("set_default_values()")
 
-        #self.cache_dir = user_cache_path(APP_NAME, "OdysseusLSe")
-
         self.is_new_cp           = False
         self.fractal_calculation = False
         self.video_creation      = False
@@ -1407,6 +1405,7 @@ class MainWindow(QMainWindow):
 
         if self.video_creation:
             self.fv.stop()
+            self.video_creation = False
 
         self.log.exit("stop")
 
@@ -1841,6 +1840,7 @@ class MainWindow(QMainWindow):
 
             self.fv = FractalVideo(self, APP_NAME, self.video_statistics)
             self.fv.create_video(self.video_parameters)
+            self.video_creation = True
 
         # ----------------------------------------------------------------------
 

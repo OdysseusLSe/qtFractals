@@ -196,8 +196,6 @@ class FractalVideo(QObject):
         self.video_id['cache'] = dir_path
 
         self.pw.enable_widgets(False)
-        self.video_creation      = True
-        self.stop_video_creation = False
 
         # Preparations for the forthcoming for-loop
         self.pw.progress_bar.setRange(0, num_of_frames)
@@ -407,7 +405,6 @@ class FractalVideo(QObject):
         if self.vs:
             self.show_video_statistics()
 
-        self.video_creation = False
         self.pw.enable_widgets()
         self.log.exit("frames_to_video")
 
@@ -559,12 +556,7 @@ class FractalVideo(QObject):
     def stop(self):
         self.log.entry("stop()")
 
-        if self.fractal_calculation:
-            self.fw.stop()
-
-        if self.video_creation:
-            self.stop_video_creation = True
-            self.worker.stop()
+        self.worker.stop()
 
         self.log.exit("stop")
 
