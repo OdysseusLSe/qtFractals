@@ -181,8 +181,8 @@ Windows 11:\
 
 ### macOS
 
-* **[Direct download (.dmg)](https://github.com)** *(Newest version)*
-* You may find older versions at the [release site](https://github.com).
+* **[Direct download (.dmg)](https://github.com/OdysseusLSe/qtFractals/releases/latest/download/qtFractals.dmg)** *(Newest version)*
+* You may find older versions at the [release site](https://github.com/OdysseusLSe/qtFractals/releases).
 
 #### Installation
 

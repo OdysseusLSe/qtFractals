@@ -30,7 +30,7 @@ import logging as pylog
 import multiprocessing as mp
 import pprint as pp
 
-from pathlib import Path
+# from pathlib import Path
 from platformdirs import user_data_path, user_log_path
 
 from PySide6.QtCore import (
@@ -39,8 +39,7 @@ from PySide6.QtCore import (
     QJsonDocument,
     QLocale,
     Qt,
-    QTextStream,
-    QUrl
+    QTextStream
 )
 from PySide6.QtGui import (
     QAction,
@@ -57,7 +56,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QColorDialog,
-    QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
     QFileDialog,
@@ -78,8 +76,6 @@ from PySide6.QtWidgets import (
     QWidget
 )
 
-from PySide6.QtWebEngineWidgets import QWebEngineView
-
 from FractalFrame import FractalFrame
 from FractalHistory import FractalHistory
 from FractalVideo import FractalVideo
@@ -89,7 +85,7 @@ from Logging import Logging
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261215.5"
+APP_VERSION = "v2.261216.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -257,24 +253,6 @@ class MainWindow(QMainWindow):
         self.shis_action.triggered.connect(self.show_history)
         misc_menu.addAction(self.shis_action)
 
-        """
-        # Create the "New color palette" action
-        self.ncop_action = QAction("&New color palette", self)
-        self.ncop_action.setShortcut(QKeySequence("Ctrl+Shift+N"))
-        self.ncop_action.setStatusTip("New color palette")
-        self.ncop_action.triggered.connect(self.new_color_palette)
-        misc_menu.addAction(self.ncop_action)
-
-        # Create the "Zoom video" action
-        self.zoom_action = QAction("Zoom &video", self)
-        self.zoom_action.setShortcut(QKeySequence("Ctrl+Shift+V"))
-        self.zoom_action.setStatusTip("Create zoom video")
-        self.zoom_action.triggered.connect(self.zoom_video)
-        misc_menu.addAction(self.zoom_action)
-
-        misc_menu.addSeparator()
-        """
-
         # Create the "Toggle theme" action
         self.tt_action = QAction("Toggle &theme", self)
         self.tt_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
@@ -286,12 +264,14 @@ class MainWindow(QMainWindow):
         help_menu = QMenu("&Help", self)
         menu_bar.addMenu(help_menu)
 
+        """
         # Create the "Read me" action
         self.read_action = QAction("Show &Readme", self)
         self.read_action.setShortcut(QKeySequence("Ctrl+R"))
         self.read_action.setStatusTip("Show Readme")
         self.read_action.triggered.connect(self.show_readme)
         help_menu.addAction(self.read_action)
+        """
 
         # MAC FIX: Connect the menu's hovered signal to a custom slots pipeline
         file_menu.hovered.connect(self.update_mac_status_bar)
@@ -1342,7 +1322,7 @@ class MainWindow(QMainWindow):
     #
     # -----------------------------------------------
     #
-
+    """
     def show_readme(self):
         self.log.entry("show_readme")
 
@@ -1373,7 +1353,7 @@ class MainWindow(QMainWindow):
         self.read_dialog.exec()
 
         self.log.exit("show_readme")
-
+    """
     #
     # -----------------------------------------------
     #
@@ -1899,6 +1879,7 @@ class MainWindow(QMainWindow):
         self.start_vbtn.clicked.connect(start_clicked)
 
         self.log.exit("video_tab")
+
 
 #
 # -----------------------------------------------

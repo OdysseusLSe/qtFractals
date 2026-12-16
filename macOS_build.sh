@@ -1,5 +1,7 @@
 #!/bin/zsh
 
+APP_NAME="qtFractals"
+
 # Compile Designer files (*.ui) to Python files
 
 echo "Compiling Designer files (*.ui) to Python files..."
@@ -62,17 +64,18 @@ pyside6-rcc resources.qrc -o resources_rc.py
 # Build the application with PyInstaller
 
 echo "Building the application with PyInstaller..."
-pyinstaller --windowed --icon=ui/icon.icns --name=qtFractals main.py
+pyinstaller --windowed --icon=ui/icon.icns --name=$APP_NAME main.py
 
 # Create a DMG file for macOS
 
 echo "Creating a DMG file for macOS..."
 cd dist
-rm -r dmg-content
-mkdir dmg-content
-cp -r qtFractals.app dmg-content
-ln -s /Applications dmg-content/Applications
-hdiutil create -volname "qtFractals" -srcfolder dmg-content -ov -format UDZO ./qtFractals.dmg
+rm -r dmg_content
+mkdir dmg_content
+cp -r $APP_NAME.app dmg_content
+ln -s /Applications dmg_content/Applications
+hdiutil create -volname "$APP_NAME" -srcfolder dmg_content -ov -format UDZO ./$APP_NAME.dmg
 cd ..
+rm -r build
 
 exit 0
