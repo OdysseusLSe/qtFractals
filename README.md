@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python &amp; Qt (PySide6). The following text and
-images are based on qtFractals v2.261216.2.
+images are based on qtFractals v2.261216.4.
 
 ## Introduction
 
@@ -119,6 +119,17 @@ first time on your computer. The entries are sorted by time. You can delete
 single entries or delete the whole history. On the other side you may repeat a
 specific calculation. The repeated one generates a new history entry!
 
+## "Statistics" window
+
+<!-- ![Statistics window](docs/statistics.png) -->
+<img src="docs/statistics.png" alt="Statistics window" style="width:75%; height:auto;">
+
+In case you checked the option for "statistics" (see "Video" tab), the
+**"Statistics" window** will be presented. In the chart with the bars you see
+the calculation time of each frame by seconds. In the chart below you see the
+used iteration limit for each frame. Pressing the LMB on a bar, the
+corresponding frame will be shown as thumbnail.
+
 ## Mouse and keyboard actions
 
 ### Julia set
@@ -134,13 +145,13 @@ switches accordingly.
 - [CTRL]+[Q] (Windows/Linux) or [Cmd(⌘)]+[Q] (Apple): Quit the application
 - [CTRL]+[S] (Windows/Linux) or [Cmd(⌘)]+[S] (Apple): Save the current image
 
-- [CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
+- [CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[H] (Apple):
   Show the "History" window
 - [CTRL]+[Shift]+[M] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[M] (Apple):
   Show "Main" tab
 - [CTRL]+[Shift]+[N] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
   Show "New color palette" tab
-- [CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
+- [CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[V] (Apple):
   Show "Video" tab
 
 - [CTRL]+[Shift]+[T] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):

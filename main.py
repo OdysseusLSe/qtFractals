@@ -49,7 +49,8 @@ from PySide6.QtGui import (
     QImage,
     QIntValidator,
     QKeySequence,
-    QPixmap
+    QPixmap,
+    QShortcut
 )
 from PySide6 import QtWidgets
 from PySide6.QtWidgets import (
@@ -86,7 +87,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261216.2"
+APP_VERSION = "v2.261216.4"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -195,6 +196,16 @@ class MainWindow(QMainWindow):
         new_cp_container = QWidget()
         new_cp_container.setLayout(new_cp_layout)
         tabs.addTab(new_cp_container, "New color palette")
+
+        QShortcut(QKeySequence("Ctrl+Shift+M"), self).activated.connect(
+            lambda: tabs.setCurrentIndex(0)
+        )
+        QShortcut(QKeySequence("Ctrl+Shift+V"), self).activated.connect(
+            lambda: tabs.setCurrentIndex(1)
+        )
+        QShortcut(QKeySequence("Ctrl+Shift+N"), self).activated.connect(
+            lambda: tabs.setCurrentIndex(2)
+        )
 
         main_layout.addWidget(tabs)
 
@@ -1304,10 +1315,7 @@ class MainWindow(QMainWindow):
     def show_history(self):
         self.log.entry("show_history")
 
-        parent_rect = self.frameGeometry()
-        x = parent_rect.right() + 5
-        y = parent_rect.top()
-        self.fh.show_history_list(self.history_list, x, y)
+        self.fh.show_history_list(self.history_list, self.fw)
 
         if self.fh.repeat():
             item = self.fh.item_of_history()

@@ -205,7 +205,7 @@ class FractalHistory():
     # -----------------------------------------------
     #
 
-    def show_history_list(self, history_data, x, y):
+    def show_history_list(self, history_data, parent=None):
         self.log.entry("show_history_list(history_data)")
 
         self.log.write(f"history_data=\n{pp.pformat(history_data)}")
@@ -213,7 +213,7 @@ class FractalHistory():
         self.repeat_item = False
         self.item_to_repeat = -1
 
-        self.history_dialog = QDialog()
+        self.history_dialog = QDialog(parent)
         self.history_dialog.setWindowTitle("History")
         self.history_dialog.resize(600, 400)
 
@@ -343,7 +343,7 @@ class FractalHistory():
             QSizePolicy.Policy.Fixed,
             QSizePolicy.Policy.Expanding
         )
-        self.history_dialog.move(x, y)
+
         self.history_dialog.exec()
 
         self.log.exit("show_history_list")

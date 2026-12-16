@@ -367,7 +367,7 @@ code {
   </script>
 <h1 id="qtfractals">qtFractals</h1>
 <p>App to calculate fractals with Python &amp; Qt (PySide6). The following text and
-images are based on qtFractals v2.261216.2.</p>
+images are based on qtFractals v2.261216.4.</p>
 <h2 id="introduction">Introduction</h2>
 <p>This app calculates fractal sets. It provides features like</p>
 <ul>
@@ -470,6 +470,14 @@ resize the window the image will be adapted.</p>
 first time on your computer. The entries are sorted by time. You can delete
 single entries or delete the whole history. On the other side you may repeat a
 specific calculation. The repeated one generates a new history entry!</p>
+<h2 id="statistics-window">&quot;Statistics&quot; window</h2>
+<!-- ![Statistics window](docs/statistics.png) -->
+<img src="docs/statistics.png" alt="Statistics window" style="width:75%; height:auto;">
+<p>In case you checked the option for &quot;statistics&quot; (see &quot;Video&quot; tab), the
+<strong>&quot;Statistics&quot; window</strong> will be presented. In the chart with the bars you see
+the calculation time of each frame by seconds. In the chart below you see the
+used iteration limit for each frame. Pressing the LMB on a bar, the
+corresponding frame will be shown as thumbnail.</p>
 <h2 id="mouse-and-keyboard-actions">Mouse and keyboard actions</h2>
 <h3 id="julia-set">Julia set</h3>
 <p>You may switch from the Mandelbrot set to the Julia set by pressing [CTRL]+LMB
@@ -486,7 +494,7 @@ switches accordingly.</p>
 <p>[CTRL]+[S] (Windows/Linux) or [Cmd(⌘)]+[S] (Apple): Save the current image</p>
 </li>
 <li>
-<p>[CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
+<p>[CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[H] (Apple):
 Show the &quot;History&quot; window</p>
 </li>
 <li>
@@ -498,7 +506,7 @@ Show &quot;Main&quot; tab</p>
 Show &quot;New color palette&quot; tab</p>
 </li>
 <li>
-<p>[CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
+<p>[CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[V] (Apple):
 Show &quot;Video&quot; tab</p>
 </li>
 <li>
