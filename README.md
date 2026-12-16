@@ -1,7 +1,7 @@
 # qtFractals
 
-App to calculate fractals with Python &amp; Qt (PySide6). The following txt and
-images are based on qtFractals v2.261215.5.
+App to calculate fractals with Python &amp; Qt (PySide6). The following text and
+images are based on qtFractals v2.261216.2.
 
 ## Introduction
 
@@ -12,6 +12,7 @@ This app calculates fractal sets. It provides features like
 - define the area of the calculated set,
 - define the value of iteration for the fractal formula,
 - create zoom-in / zoom-out video
+- video rendering may be run in parallel
 - history: every fractal calculation will be stored
 - providing pre-defined drawing dimensions,
 - switching from Mandelbrot set to Julia set,
@@ -25,44 +26,69 @@ it under the terms of the
 [Apache 2.0 license](http://www.apache.org/licenses/LICENSE-2.0) as
 published.
 
-## "Main" window, "Drawing" window, and "New color palette" window
+## "Main" tab, "Video" tab, and "New color palette" tab
 
-<!-- ![Main window](docs/main_window_legend.png) -->
-<img src="docs/main_window_legend.png" alt="Main window" style="width:100%; height:auto;">
+<!-- ![Main tab](docs/main.png) --> <img src="docs/main.png" alt="Main tab" style="width:32%; height:auto;"> <!-- ![Video tab](docs/video.png) --> <img src="docs/video.png" alt="Video tab" style="width:32%; height:auto;"> <!-- ![New color palette tab](docs/new_cp.png) --> <img src="docs/new_cp.png" alt="New color palette tab" style="width:32%; height:auto;">
 
-The left window with the application name as title is the "Main" window:
+The left screenshot shows the **"Main" tab**:
 
-1.  **Origin coordinates of the complex area** separated by the real part
-    and complex part and **Width and height of the complex area**. The last line
-    shows the ratio (Width:Height) of the complex area.
-2.  **Width and height of the drawing area (resolution)**. Additionally to the
-    manual input you may select one of the predefined resolutions. Relevant for
-    the next calculation are the values in the input/edit fields. Take care that
-    the ratio of the complex area and the drawing area have the same value! To
-    ease this conflict the ratio of the resolution is also shown. (Tip: defining
-    areas to zoom in with the cursor takes into account the ratio by default.)
-3.  **Itration limit** for the fractal formula. Good values are from 100 to
-    2500. The bigger the value, the time consuming the calculation will be (more
-    detailled results). Additionally a **Color palettes** provides a few
-    predefined color palettes. As soon as you change the current color palette
-    the current fractal set will be recalculated with the new selected colors.
-4.  **Fractal indicator** that shows what kind of set (Mandelbrot or Julia)
-    currently is active. Below you see three buttons: **"Reset", "Stop", and
-    "Start"**: The "Reset" button resets all values to the values at the initial
-    phase of the app. The "Stop" button stops any caclculation of the app,
-    either of one set or the whole video creation prcess. The "Start" button
-    starts a new calculation with the values in (1), (2), and (3).
-5.  **Window buttons and the progress bar**: The left button toggles the
-    visibility of the fractal window (the window in the background). With the
-    **Quit** you may end the whole application. The progress bar indicates how
-    much of the fractal has been calculated or how much of the video creation
-    has been done. The **Status bar** below, shows progress in percentage,
-    consumed process time to calculate the fractal set and other information.
+- The first third part provides input fields for complex parameters: **origin
+  coordinates of the complex area** separated by the real part
+  and complex part and **width and height of the complex area**. The last line
+  shows the ratio (Width:Height) of the complex area.
+- The next area shows **width and height of the drawing area (resolution)**.
+  Additionally to the manual input you may select one of the predefined
+  resolutions. Relevant for the next calculation are the values in the
+  input/edit fields. Take care that the ratio of the complex area and the
+  drawing area have the same value! To ease this conflict the ratio of the
+  resolution is also shown. (Tip: defining areas to zoom in with the cursor
+  takes into account the ratio by default.)
+- Next you may select the **iteration limit** for the fractal formula. Good
+  values are from 100 to 2500. The bigger the value, the time consuming the
+  calculation will be (more detailled results). Additionally a list of **color
+  palettes** provides a few predefined color palettes. This list may be
+  extended by the user (see below).
+- Next you see the **fractal indicator** which shows what kind of set
+  (Mandelbrot or Julia) currently is active. Below you see three buttons:
+  **"Reset"**, **"Stop"**, and **"Start"**: The "Reset" button resets all values
+  to the values at the initial phase of the app. The "Stop" button stops any
+  caclculation of the app, either of one set or the whole video creation
+  process. The "Start" button starts a new calculation with the values above.
+- Below you see the **window buttons and the progress bar**: The left button
+  toggles the visibility of the "Fractal" window (see image below). With the
+  **Quit** button you may end the whole application. The progress bar indicates
+  how much of the fractal has been calculated or how much of the video rendering
+  has been done (see "Videο" tab). The **status bar** below, shows progress in
+  percentage, consumed process time to calculate the fractal set and other
+  information.
 
-The right window shows the "**New color palette**" window. With this window you
+The next screenshot, the second one, is the **"Video" tab**. To build a video
+you have to provide the parameters of two Mandelbrot fractal sets: starting
+point and ending point. You may provide the data manually or grab it from the
+current Mandelbrot fractal set (preferred method). Depending which of the set is
+smaller or bigger the video will zoom-in or zoom-out. Additionally you may
+select the resolution (width and height), an existing color palette from a list,
+frames per second, and duration (seconds) of the video.
+
+Due to the time and ressource consuming video rendering, you may distribute the
+calculation to more than one (virtual) processor (CPU kernel). The calculation
+will be done in parallel! You may select from one to n-1 existing processors.
+There exist the option to provide detailled statistics for each frame of the
+rendering process: calculation time, used iteration limit, ...
+
+At the end of the rendering process you select the directory the video will be
+stored. During calculation and rendering the tab shows the progress. The
+"Fractal" window shows the current frame of calculation/rendering. You may abort
+the whole video creation via the "Stop" button on the "Main" tab or "Video" tab!
+
+> [Attention]
+> Please take care, that the fractal set ratio (width x height) is the same as
+  the ratio of the resolution (width x height)!
+
+The third screenshot shows the "**New color palette**" tab. With this window you
 may define a new color palette. At the top of the window you can provide a name
 for the new color palette. Pressing "Save" saves the new defined color palette
-and adds it to the history list. Pressing "Close" closes the window.
+and adds it permanently to the internal color palette list.
 
 For the theoretical background of this specific color palette calculation and
 the meaning of these parameters you may follow these two links (the mastermind
@@ -74,41 +100,24 @@ of this is [Inigo Quilez](https://iquilezles.org/)):
 Additionally you are able to change the background color (default black). The
 background color is the color of the origin fractal set!
 
+## "Fractal" window
+
+<!-- ![Fractal window](docs/fractal_window.png) -->
+<img src="docs/fractal_window.png" alt="Fractal window" style="width:950%; height:auto;">
+
+The "Fractal" window, the biggest window of the app, shows the calculated
+fractal set or the currently rendered video frame. Both in realtime! As soon you
+resize the window the image will be adapted.
+
 ## "History" window
 
-<!-- ![History window](docs/app_screenshot_history.png) -->
-<img src="docs/app_screenshot_history.png" alt="History window" style="width:75%; height:auto;">
+<!-- ![History window](docs/history.png) -->
+<img src="docs/history.png" alt="History window" style="width:75%; height:auto;">
 
 The "History" window shows all past calculations since starting the app the
 first time on your computer. The entries are sorted by time. You can delete
-single entries (at the moment one by one only) or delete the whole history. On
-the other side you may repeat a specific calculation. The repeated one generates
-a new history entry!
-
-## Create a zoom video
-
-<!-- ![Zoom video parameters window](docs/app_screenshot_zoom.png) -->
-<img src="docs/app_screenshot_zoom.png" alt="Zoom video parameters window" style="width:100%; height:auto;">
-
-To build a zoom video you have to provide the parameters of two Mandelbrot
-fractal sets: starting point and ending point. You may provide the data manually
-or grab it from the current Mandelbrot fractal set (preferred method). Depending
-which of the set is smaller or bigger the video will zoom-in or zoom-out.
-Additionally you may select the resolution (width and height), frames per
-second, and duration (seconds) of the video.
-
-Of course you are able to select an existing color palette from a list.
-
-At the end of the rendering process you may select the directory the video will
-be stored. It replaces an existing file! During calculation and rendering the
-"Main" window shows the progress (see item 5 of the first picture). The
-"Drawing" window shows the current frame of calculation/rendering. You may abort
-the whole video creation via the "Stop" button on the "Main" window!
-
-**Attention**:
-
-- Please take care, that the fractal set ratio (width x height) is the same as
-  the ratio of the resolution (width x height)!
+single entries or delete the whole history. On the other side you may repeat a
+specific calculation. The repeated one generates a new history entry!
 
 ## Mouse and keyboard actions
 
@@ -127,6 +136,8 @@ switches accordingly.
 
 - [CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
   Show the "History" window
+- [CTRL]+[Shift]+[M] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[M] (Apple):
+  Show "Main" tab
 - [CTRL]+[Shift]+[N] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
   Show "New color palette" tab
 - [CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
@@ -138,7 +149,7 @@ switches accordingly.
 ### Stop running calculation
 
 To stop a (long) running calculation you may press the key [ESC], RMB or the
-"Stop" button on the "Main" tab or "video" tab.
+"Stop" button on the "Main" tab or the "video" tab.
 
 ### Zoom-in
 
@@ -188,6 +199,7 @@ Windows 11:\
 
 1. Download the DMG file and open it via double click.
 2. Move the app to your **Applications** folder (`Applications`).
+
 > [IMPORTANT]
 > **Initial Launch Notice:** Because this application is not signed via the
   Mac App Store, macOS Gatekeeper may block its initial execution. On newer

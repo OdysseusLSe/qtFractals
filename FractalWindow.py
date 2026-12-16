@@ -57,7 +57,7 @@ class FractalWindow(QMainWindow):
     def __init__(self, frac_area, draw_dim, iter_lim, col_pal, frac_set, julia_c):
         super().__init__()
         self.log = Logging("FractalWindow")
-        self.log.entry("__init__")
+        self.log.entry("__init__()")
 
         # Disable/hide the close button
         #self.setWindowFlag(Qt.WindowCloseButtonHint, False)

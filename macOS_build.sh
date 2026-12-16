@@ -53,8 +53,8 @@ fi
 
 # Translate Markdown file to HtML file (README.md --> README.html)
 
-echo "Translating Markdown file to HTML file..."
-python3 md2html.py
+# echo "Translating Markdown file to HTML file..."
+# python3 md2html.py
 
 # Compile resources.qrc to resources_rc.py
 
@@ -64,7 +64,7 @@ pyside6-rcc resources.qrc -o resources_rc.py
 # Build the application with PyInstaller
 
 echo "Building the application with PyInstaller..."
-pyinstaller --windowed --icon=ui/icon.icns --name=$APP_NAME main.py
+pyinstaller --noconfirm --windowed --icon=ui/icon.icns --name=$APP_NAME main.py
 
 # Create a DMG file for macOS
 

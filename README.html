@@ -1,14 +1,382 @@
-<h1>qtFractals</h1>
-<p>App to calculate fractals with Python &amp; Qt (PySide6). The following txt and
-images are based on qtFractals v2.261215.5.</p>
-<h2>Introduction</h2>
+<!DOCTYPE html>
+<html>
+<head>
+<title>README.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="qtfractals">qtFractals</h1>
+<p>App to calculate fractals with Python &amp; Qt (PySide6). The following text and
+images are based on qtFractals v2.261216.2.</p>
+<h2 id="introduction">Introduction</h2>
 <p>This app calculates fractal sets. It provides features like</p>
 <ul>
-<li>"zoom-in" in a fractal via cursor,</li>
-<li>"zoom-in" / "zoom-out" via specific input coordinates,</li>
+<li>&quot;zoom-in&quot; in a fractal via cursor,</li>
+<li>&quot;zoom-in&quot; / &quot;zoom-out&quot; via specific input coordinates,</li>
 <li>define the area of the calculated set,</li>
 <li>define the value of iteration for the fractal formula,</li>
 <li>create zoom-in / zoom-out video</li>
+<li>video rendering may be run in parallel</li>
 <li>history: every fractal calculation will be stored</li>
 <li>providing pre-defined drawing dimensions,</li>
 <li>switching from Mandelbrot set to Julia set,</li>
@@ -21,44 +389,65 @@ images are based on qtFractals v2.261215.5.</p>
 it under the terms of the
 <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 license</a> as
 published.</p>
-<h2>"Main" window, "Drawing" window, and "New color palette" window</h2>
-<!-- ![Main window](docs/main_window_legend.png) -->
-<p><img src="docs/main_window_legend.png" alt="Main window" style="width:100%; height:auto;"></p>
-<p>The left window with the application name as title is the "Main" window:</p>
-<ol>
-<li><strong>Origin coordinates of the complex area</strong> separated by the real part
-    and complex part and <strong>Width and height of the complex area</strong>. The last line
-    shows the ratio (Width:Height) of the complex area.</li>
-<li><strong>Width and height of the drawing area (resolution)</strong>. Additionally to the
-    manual input you may select one of the predefined resolutions. Relevant for
-    the next calculation are the values in the input/edit fields. Take care that
-    the ratio of the complex area and the drawing area have the same value! To
-    ease this conflict the ratio of the resolution is also shown. (Tip: defining
-    areas to zoom in with the cursor takes into account the ratio by default.)</li>
-<li><strong>Itration limit</strong> for the fractal formula. Good values are from 100 to<ol>
-<li>The bigger the value, the time consuming the calculation will be (more
-detailled results). Additionally a <strong>Color palettes</strong> provides a few
-predefined color palettes. As soon as you change the current color palette
-the current fractal set will be recalculated with the new selected colors.</li>
-</ol>
-</li>
-<li><strong>Fractal indicator</strong> that shows what kind of set (Mandelbrot or Julia)
-    currently is active. Below you see three buttons: <strong>"Reset", "Stop", and
-    "Start"</strong>: The "Reset" button resets all values to the values at the initial
-    phase of the app. The "Stop" button stops any caclculation of the app,
-    either of one set or the whole video creation prcess. The "Start" button
-    starts a new calculation with the values in (1), (2), and (3).</li>
-<li><strong>Window buttons and the progress bar</strong>: The left button toggles the
-    visibility of the fractal window (the window in the background). With the
-    <strong>Quit</strong> you may end the whole application. The progress bar indicates how
-    much of the fractal has been calculated or how much of the video creation
-    has been done. The <strong>Status bar</strong> below, shows progress in percentage,
-    consumed process time to calculate the fractal set and other information.</li>
-</ol>
-<p>The right window shows the "<strong>New color palette</strong>" window. With this window you
+<h2 id="main-tab-video-tab-and-new-color-palette-tab">&quot;Main&quot; tab, &quot;Video&quot; tab, and &quot;New color palette&quot; tab</h2>
+<!-- ![Main tab](docs/main.png) --> <img src="docs/main.png" alt="Main tab" style="width:32%; height:auto;"> <!-- ![Video tab](docs/video.png) --> <img src="docs/video.png" alt="Video tab" style="width:32%; height:auto;"> <!-- ![New color palette tab](docs/new_cp.png) --> <img src="docs/new_cp.png" alt="New color palette tab" style="width:32%; height:auto;">
+<p>The left screenshot shows the <strong>&quot;Main&quot; tab</strong>:</p>
+<ul>
+<li>The first third part provides input fields for complex parameters: <strong>origin
+coordinates of the complex area</strong> separated by the real part
+and complex part and <strong>width and height of the complex area</strong>. The last line
+shows the ratio (Width:Height) of the complex area.</li>
+<li>The next area shows <strong>width and height of the drawing area (resolution)</strong>.
+Additionally to the manual input you may select one of the predefined
+resolutions. Relevant for the next calculation are the values in the
+input/edit fields. Take care that the ratio of the complex area and the
+drawing area have the same value! To ease this conflict the ratio of the
+resolution is also shown. (Tip: defining areas to zoom in with the cursor
+takes into account the ratio by default.)</li>
+<li>Next you may select the <strong>iteration limit</strong> for the fractal formula. Good
+values are from 100 to 2500. The bigger the value, the time consuming the
+calculation will be (more detailled results). Additionally a list of <strong>color
+palettes</strong> provides a few predefined color palettes. This list may be
+extended by the user (see below).</li>
+<li>Next you see the <strong>fractal indicator</strong> which shows what kind of set
+(Mandelbrot or Julia) currently is active. Below you see three buttons:
+<strong>&quot;Reset&quot;</strong>, <strong>&quot;Stop&quot;</strong>, and <strong>&quot;Start&quot;</strong>: The &quot;Reset&quot; button resets all values
+to the values at the initial phase of the app. The &quot;Stop&quot; button stops any
+caclculation of the app, either of one set or the whole video creation
+process. The &quot;Start&quot; button starts a new calculation with the values above.</li>
+<li>Below you see the <strong>window buttons and the progress bar</strong>: The left button
+toggles the visibility of the &quot;Fractal&quot; window (see image below). With the
+<strong>Quit</strong> button you may end the whole application. The progress bar indicates
+how much of the fractal has been calculated or how much of the video rendering
+has been done (see &quot;Videο&quot; tab). The <strong>status bar</strong> below, shows progress in
+percentage, consumed process time to calculate the fractal set and other
+information.</li>
+</ul>
+<p>The next screenshot, the second one, is the <strong>&quot;Video&quot; tab</strong>. To build a video
+you have to provide the parameters of two Mandelbrot fractal sets: starting
+point and ending point. You may provide the data manually or grab it from the
+current Mandelbrot fractal set (preferred method). Depending which of the set is
+smaller or bigger the video will zoom-in or zoom-out. Additionally you may
+select the resolution (width and height), an existing color palette from a list,
+frames per second, and duration (seconds) of the video.</p>
+<p>Due to the time and ressource consuming video rendering, you may distribute the
+calculation to more than one (virtual) processor (CPU kernel). The calculation
+will be done in parallel! You may select from one to n-1 existing processors.
+There exist the option to provide detailled statistics for each frame of the
+rendering process: calculation time, used iteration limit, ...</p>
+<p>At the end of the rendering process you select the directory the video will be
+stored. During calculation and rendering the tab shows the progress. The
+&quot;Fractal&quot; window shows the current frame of calculation/rendering. You may abort
+the whole video creation via the &quot;Stop&quot; button on the &quot;Main&quot; tab or &quot;Video&quot; tab!</p>
+<blockquote>
+<p>[Attention]
+Please take care, that the fractal set ratio (width x height) is the same as
+the ratio of the resolution (width x height)!</p>
+</blockquote>
+<p>The third screenshot shows the &quot;<strong>New color palette</strong>&quot; tab. With this window you
 may define a new color palette. At the top of the window you can provide a name
-for the new color palette. Pressing "Save" saves the new defined color palette
-and adds it to the history list. Pressing "Close" closes the window.</p>
+for the new color palette. Pressing &quot;Save&quot; saves the new defined color palette
+and adds it permanently to the internal color palette list.</p>
 <p>For the theoretical background of this specific color palette calculation and
 the meaning of these parameters you may follow these two links (the mastermind
 of this is <a href="https://iquilezles.org/">Inigo Quilez</a>):</p>
@@ -68,121 +457,119 @@ of this is <a href="https://iquilezles.org/">Inigo Quilez</a>):</p>
 </ul>
 <p>Additionally you are able to change the background color (default black). The
 background color is the color of the origin fractal set!</p>
-<h2>"History" window</h2>
-<!-- ![History window](docs/app_screenshot_history.png) -->
-<p><img src="docs/app_screenshot_history.png" alt="History window" style="width:75%; height:auto;"></p>
-<p>The "History" window shows all past calculations since starting the app the
+<h2 id="fractal-window">&quot;Fractal&quot; window</h2>
+<!-- ![Fractal window](docs/fractal_window.png) -->
+<img src="docs/fractal_window.png" alt="Fractal window" style="width:950%; height:auto;">
+<p>The &quot;Fractal&quot; window, the biggest window of the app, shows the calculated
+fractal set or the currently rendered video frame. Both in realtime! As soon you
+resize the window the image will be adapted.</p>
+<h2 id="history-window">&quot;History&quot; window</h2>
+<!-- ![History window](docs/history.png) -->
+<img src="docs/history.png" alt="History window" style="width:75%; height:auto;">
+<p>The &quot;History&quot; window shows all past calculations since starting the app the
 first time on your computer. The entries are sorted by time. You can delete
-single entries (at the moment one by one only) or delete the whole history. On
-the other side you may repeat a specific calculation. The repeated one generates
-a new history entry!</p>
-<h2>Create a zoom video</h2>
-<!-- ![Zoom video parameters window](docs/app_screenshot_zoom.png) -->
-<p><img src="docs/app_screenshot_zoom.png" alt="Zoom video parameters window" style="width:100%; height:auto;"></p>
-<p>To build a zoom video you have to provide the parameters of two Mandelbrot
-fractal sets: starting point and ending point. You may provide the data manually
-or grab it from the current Mandelbrot fractal set (preferred method). Depending
-which of the set is smaller or bigger the video will zoom-in or zoom-out.
-Additionally you may select the resolution (width and height), frames per
-second, and duration (seconds) of the video.</p>
-<p>Of course you are able to select an existing color palette from a list.</p>
-<p>At the end of the rendering process you may select the directory the video will
-be stored. It replaces an existing file! During calculation and rendering the
-"Main" window shows the progress (see item 5 of the first picture). The
-"Drawing" window shows the current frame of calculation/rendering. You may abort
-the whole video creation via the "Stop" button on the "Main" window!</p>
-<p><strong>Attention</strong>:</p>
-<ul>
-<li>Please take care, that the fractal set ratio (width x height) is the same as
-  the ratio of the resolution (width x height)!</li>
-</ul>
-<h2>Mouse and keyboard actions</h2>
-<h3>Julia set</h3>
+single entries or delete the whole history. On the other side you may repeat a
+specific calculation. The repeated one generates a new history entry!</p>
+<h2 id="mouse-and-keyboard-actions">Mouse and keyboard actions</h2>
+<h3 id="julia-set">Julia set</h3>
 <p>You may switch from the Mandelbrot set to the Julia set by pressing [CTRL]+LMB
 (Windows/Linux) or [Cmd(⌘)]+LMB (Apple) on any point of the calculated set.
 Immediatly the calculation starts for the Julia set at this point. Of course
 you may zoom-in in the Julia set, too. The fractal indicator (see item 5 above)
 switches accordingly.</p>
-<h3>Menu actions</h3>
+<h3 id="menu-actions">Menu actions</h3>
 <ul>
-<li>[CTRL]+[Q] (Windows/Linux) or [Cmd(⌘)]+[Q] (Apple): Quit the application</li>
+<li>
+<p>[CTRL]+[Q] (Windows/Linux) or [Cmd(⌘)]+[Q] (Apple): Quit the application</p>
+</li>
 <li>
 <p>[CTRL]+[S] (Windows/Linux) or [Cmd(⌘)]+[S] (Apple): Save the current image</p>
 </li>
 <li>
 <p>[CTRL]+[Shift]+[H] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
-  Show the "History" window</p>
+Show the &quot;History&quot; window</p>
 </li>
-<li>[CTRL]+[Shift]+[N] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
-  Show "New color palette" tab</li>
+<li>
+<p>[CTRL]+[Shift]+[M] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[M] (Apple):
+Show &quot;Main&quot; tab</p>
+</li>
+<li>
+<p>[CTRL]+[Shift]+[N] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
+Show &quot;New color palette&quot; tab</p>
+</li>
 <li>
 <p>[CTRL]+[Shift]+[V] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[N] (Apple):
-  Show "Video" tab</p>
+Show &quot;Video&quot; tab</p>
 </li>
 <li>
 <p>[CTRL]+[Shift]+[T] (Windows/Linux) or [Cmd(⌘)]+[Shift]+[T] (Apple):
-  Toggle between light mode theme and dark mode theme of the OS.</p>
+Toggle between light mode theme and dark mode theme of the OS.</p>
 </li>
 </ul>
-<h3>Stop running calculation</h3>
+<h3 id="stop-running-calculation">Stop running calculation</h3>
 <p>To stop a (long) running calculation you may press the key [ESC], RMB or the
-"Stop" button on the "Main" tab or "video" tab.</p>
-<h3>Zoom-in</h3>
+&quot;Stop&quot; button on the &quot;Main&quot; tab or the &quot;video&quot; tab.</p>
+<h3 id="zoom-in">Zoom-in</h3>
 <p>By pressing the LMB only you may draw an rectangle with the cursor (based on the
 current ratio, see item 3) which defines the area you want to zoom in. As soon
 as the mouse button is released the calculation starts, the new values (see
-items 1, 2, and 3 of the "Main") will be adapted accordingly.</p>
-<h2>Development recommendations</h2>
+items 1, 2, and 3 of the &quot;Main&quot;) will be adapted accordingly.</p>
+<h2 id="development-recommendations">Development recommendations</h2>
 <p>The app is written in Python3 (<strong>version 3.15</strong> and newer) and PySide6 (6.2 and
 newer).</p>
-<h3>Resources</h3>
+<h3 id="resources">Resources</h3>
 <p>To iclude all necessary resources you need the Qt resource system (<code>.qrc</code>)
-provided by PySide6 from Qt: "pyside6-rcc" (included already in the "pyside6"
+provided by PySide6 from Qt: &quot;pyside6-rcc&quot; (included already in the &quot;pyside6&quot;
 package):</p>
 <p><code>pyside6-rcc resources.qrc -o resources_rc.py</code></p>
-<p>This file contains all "styles" as text and the images as binary code.</p>
-<h3>Build</h3>
-<p>To build a standalone app you need "pyinstaller". You have to install it first:</p>
+<p>This file contains all &quot;styles&quot; as text and the images as binary code.</p>
+<h3 id="build">Build</h3>
+<p>To build a standalone app you need &quot;pyinstaller&quot;. You have to install it first:</p>
 <p><code>pip install pyinstaller</code></p>
-<p>In the next step you have to change in the directory where "main.py" is and
+<p>In the next step you have to change in the directory where &quot;main.py&quot; is and
 execute the following line in a terminal:</p>
-<p>macOS:\
+<p>macOS:<br>
 <code>pyinstaller --windowed --icon=ui/icon.icns --name=qtFractals main.py</code></p>
-<p>Windows 11:\
+<p>Windows 11:<br>
 <code>pyinstaller --noconsole --onefile --icon=ui/Mandelbrot.ico main.py</code></p>
-<h2>Download &amp; Installation</h2>
-<h3>macOS</h3>
+<h2 id="download--installation">Download &amp; Installation</h2>
+<h3 id="macos">macOS</h3>
 <ul>
-<li><strong><a href="https://github.com">Direct download (.dmg)</a></strong> <em>(Newest version)</em></li>
-<li>You may find older versions at the <a href="https://github.com">release site</a>.</li>
+<li><strong><a href="https://github.com/OdysseusLSe/qtFractals/releases/latest/download/qtFractals.dmg">Direct download (.dmg)</a></strong> <em>(Newest version)</em></li>
+<li>You may find older versions at the <a href="https://github.com/OdysseusLSe/qtFractals/releases">release site</a>.</li>
 </ul>
-<h4>Installation</h4>
+<h4 id="installation">Installation</h4>
 <ol>
 <li>Download the DMG file and open it via double click.</li>
-<li>Move the app to your <strong>Applications</strong> folder (<code>Applications</code>).<blockquote>
+<li>Move the app to your <strong>Applications</strong> folder (<code>Applications</code>).</li>
+</ol>
+<blockquote>
 <p>[IMPORTANT]
 <strong>Initial Launch Notice:</strong> Because this application is not signed via the
-  Mac App Store, macOS Gatekeeper may block its initial execution. On newer
-  versions of macOS (Sequoia and later), right-clicking to bypass this
-  warning is no longer supported.</p>
-<p>Should the application be blocked:
-1. Dismiss the warning prompt.
-2. Navigate to <strong>System Settings &gt; Privacy &amp; Security</strong>.
-3. Scroll down to the <strong>Security</strong> section and select <strong>Open Anyway</strong>.</p>
-<p>Following this initial authorization, the application will launch normally
-  via double-click.</p>
-</blockquote>
-</li>
+Mac App Store, macOS Gatekeeper may block its initial execution. On newer
+versions of macOS (Sequoia and later), right-clicking to bypass this
+warning is no longer supported.</p>
+<p>Should the application be blocked:</p>
+<ol>
+<li>Dismiss the warning prompt.</li>
+<li>Navigate to <strong>System Settings &gt; Privacy &amp; Security</strong>.</li>
+<li>Scroll down to the <strong>Security</strong> section and select <strong>Open Anyway</strong>.</li>
 </ol>
-<h2>Notes of thanks</h2>
+<p>Following this initial authorization, the application will launch normally
+via double-click.</p>
+</blockquote>
+<h2 id="notes-of-thanks">Notes of thanks</h2>
 <ul>
 <li><code>ui/reset.png</code>:
-  <a href="https://www.flaticon.com/free-icons/reset">reset icons</a>,
-  Reset icons created by Dixit Lakhani_02 - Flaticon</li>
+<a href="https://www.flaticon.com/free-icons/reset">reset icons</a>,
+Reset icons created by Dixit Lakhani_02 - Flaticon</li>
 <li><code>ui/start.png</code>:
-  <a href="https://www.flaticon.com/free-icons/music-player">music player icons</a>,
-  Music player icons created by judanna - Flaticon</li>
+<a href="https://www.flaticon.com/free-icons/music-player">music player icons</a>,
+Music player icons created by judanna - Flaticon</li>
 <li><code>ui/stop.png</code>:
-  <a href="https://www.flaticon.com/free-icons/delete">delete icons</a>,
-  Delete icons created by Pixel perfect - Flaticon</li>
+<a href="https://www.flaticon.com/free-icons/delete">delete icons</a>,
+Delete icons created by Pixel perfect - Flaticon</li>
 </ul>
+
+</body>
+</html>

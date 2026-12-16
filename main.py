@@ -81,11 +81,12 @@ from FractalHistory import FractalHistory
 from FractalVideo import FractalVideo
 from FractalWindow import FractalWindow
 from Logging import Logging
+from ReadmeDialog import ReadmeDialog
 
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261216.1"
+APP_VERSION = "v2.261216.2"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -264,14 +265,12 @@ class MainWindow(QMainWindow):
         help_menu = QMenu("&Help", self)
         menu_bar.addMenu(help_menu)
 
-        """
         # Create the "Read me" action
-        self.read_action = QAction("Show &Readme", self)
+        self.read_action = QAction("&Readme", self)
         self.read_action.setShortcut(QKeySequence("Ctrl+R"))
         self.read_action.setStatusTip("Show Readme")
         self.read_action.triggered.connect(self.show_readme)
         help_menu.addAction(self.read_action)
-        """
 
         # MAC FIX: Connect the menu's hovered signal to a custom slots pipeline
         file_menu.hovered.connect(self.update_mac_status_bar)
@@ -1322,38 +1321,16 @@ class MainWindow(QMainWindow):
     #
     # -----------------------------------------------
     #
-    """
+
     def show_readme(self):
-        self.log.entry("show_readme")
+        self.log.entry("show_readme()")
 
-        self.read_dialog = QDialog(self)
-        self.read_dialog.setWindowTitle("Readme")
-        self.read_dialog.resize(1000, 600)
-        # Makes the dialog modal without blocking the TSM subsystem
-        self.read_dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
-
-        layout = QVBoxLayout(self.read_dialog)
-
-        self.browser = QWebEngineView()
-        layout.addWidget(self.browser)
-
-        html_path = Path(__file__).resolve().parent / "README.html"
-
-        local_url = QUrl.fromLocalFile(str(html_path))
-        self.browser.load(local_url)
-
-        QBtn = (QDialogButtonBox.Ok)
-        button_box = QDialogButtonBox(QBtn)
-        layout.addWidget(button_box)
-        button_box.accepted.connect(self.read_dialog.accept)
-
-        # Show dialog
-
-        self.read_dialog.setMinimumSize(self.read_dialog.sizeHint())
-        self.read_dialog.exec()
+        readme_file = QFile(":/README.html")
+        dialog = ReadmeDialog(readme_file, self)
+        dialog.exec()
 
         self.log.exit("show_readme")
-    """
+
     #
     # -----------------------------------------------
     #
