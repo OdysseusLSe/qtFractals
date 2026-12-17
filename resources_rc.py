@@ -6,7 +6,7 @@
 from PySide6 import QtCore
 
 qt_resource_data = b"\
-\x00\x00K\xfc\
+\x00\x00L\x0f\
 <\
 !DOCTYPE html>\x0a<\
 html>\x0a<head>\x0a<ti\
@@ -449,7 +449,7 @@ Qt (PySide6). Th\
 e following text\
  and\x0aimages are \
 based on qtFract\
-als v2.261217.1.\
+als v2.261217.3.\
 </p>\x0a<h2 id=\x22int\
 roduction\x22>Intro\
 duction</h2>\x0a<p>\
@@ -524,706 +524,707 @@ ew color palette\
 &quot; tab</h2>\x0a\
 <!-- ![Main tab \
 / Video tab / Ne\
-w color palette]\
-(docs/mvn.jpg) -\
-->\x0a<img src=\x22doc\
-s/mvn.jpg\x22 alt=\x22\
+w color palette \
+tab](docs/mvn_tr\
+ans.png) --> <im\
+g src=\x22docs/mvn_\
+trans.png\x22 alt=\x22\
 Main tab / Video\
  tab / New color\
- palette\x22 style=\
-\x22width:90%; heig\
-ht:auto;\x22>\x0a<p>Th\
-e left screensho\
-t shows the <str\
-ong>&quot;Main&q\
-uot; tab</strong\
->:</p>\x0a<ul>\x0a<li>\
-The first third \
-part provides in\
-put fields for c\
-omplex parameter\
-s: <strong>origi\
-n\x0acoordinates of\
- the complex are\
-a</strong> separ\
-ated by the real\
- part\x0aand comple\
-x part and <stro\
-ng>width and hei\
-ght of the compl\
-ex area</strong>\
-. The last line\x0a\
-shows the ratio \
-(Width:Height) o\
-f the complex ar\
-ea.</li>\x0a<li>The\
- next area shows\
- <strong>width a\
-nd height of the\
- drawing area (r\
-esolution)</stro\
-ng>.\x0aAdditionall\
-y to the manual \
-input you may se\
-lect one of the \
-predefined\x0aresol\
-utions. Relevant\
- for the next ca\
-lculation are th\
-e values in the\x0a\
-input/edit field\
-s. Take care tha\
-t the ratio of t\
-he complex area \
-and the\x0adrawing \
-area have the sa\
-me value! To eas\
-e this conflict \
-the ratio of the\
-\x0aresolution is a\
-lso shown. (Tip:\
- defining areas \
-to zoom in with \
-the cursor\x0atakes\
- into account th\
-e ratio by defau\
-lt.)</li>\x0a<li>Ne\
-xt you may selec\
-t the <strong>it\
-eration limit</s\
-trong> for the f\
-ractal formula. \
-Good\x0avalues are \
-from 100 to 2500\
-. The bigger the\
- value, the time\
- consuming the\x0ac\
-alculation will \
-be (more detaill\
-ed results). Add\
-itionally a list\
- of <strong>colo\
-r\x0apalettes</stro\
-ng> provides a f\
-ew predefined co\
-lor palettes. Th\
-is list may be\x0ae\
-xtended by the u\
-ser (see below).\
-</li>\x0a<li>Next y\
-ou see the <stro\
-ng>fractal indic\
-ator</strong> wh\
-ich shows what k\
-ind of set\x0a(Mand\
-elbrot or Julia)\
- currently is ac\
-tive. Below you \
-see three button\
-s:\x0a<strong>&quot\
-;Reset&quot;</st\
-rong>, <strong>&\
-quot;Stop&quot;<\
-/strong>, and <s\
-trong>&quot;Star\
-t&quot;</strong>\
-: The &quot;Rese\
-t&quot; button r\
-esets all values\
-\x0ato the values a\
-t the initial ph\
-ase of the app. \
-The &quot;Stop&q\
-uot; button stop\
-s any\x0acaclculati\
-on of the app, e\
-ither of one set\
- or the whole vi\
-deo creation\x0apro\
-cess. The &quot;\
-Start&quot; butt\
-on starts a new \
-calculation with\
- the values abov\
-e.</li>\x0a<li>Belo\
-w you see the <s\
-trong>window but\
-tons and the pro\
-gress bar</stron\
-g>: The left but\
-ton\x0atoggles the \
-visibility of th\
-e &quot;Fractal&\
-quot; window (se\
-e image below). \
-With the\x0a<strong\
->Quit</strong> b\
-utton you may en\
-d the whole appl\
-ication. The pro\
-gress bar indica\
-tes\x0ahow much of \
-the fractal has \
-been calculated \
-or how much of t\
-he video renderi\
-ng\x0ahas been done\
- (see &quot;Vide\
-\xce\xbf&quot; tab). T\
-he <strong>statu\
-s bar</strong> b\
-elow, shows prog\
-ress in\x0apercenta\
-ge, consumed pro\
-cess time to cal\
-culate the fract\
-al set and other\
-\x0ainformation.</l\
-i>\x0a</ul>\x0a<p>The \
-next screenshot,\
- the second one,\
- is the <strong>\
-&quot;Video&quot\
-; tab</strong>. \
-To build a video\
-\x0ayou have to pro\
-vide the paramet\
-ers of two Mande\
-lbrot fractal se\
-ts: starting\x0apoi\
-nt and ending po\
-int. You may pro\
-vide the data ma\
-nually or grab i\
-t from the\x0acurre\
-nt Mandelbrot fr\
-actal set (prefe\
-rred method). De\
-pending which of\
- the set is\x0asmal\
-ler or bigger th\
-e video will zoo\
-m-in or zoom-out\
-. Additionally y\
-ou may\x0aselect th\
-e resolution (wi\
-dth and height),\
- an existing col\
-or palette from \
-a list,\x0aframes p\
-er second, and d\
-uration (seconds\
-) of the video.<\
-/p>\x0a<p>Due to th\
-e time and resso\
-urce consuming v\
-ideo rendering, \
-you may distribu\
-te the\x0acalculati\
-on to more than \
-one (virtual) pr\
-ocessor (CPU ker\
-nel). The calcul\
-ation\x0awill be do\
-ne in parallel! \
-You may select f\
-rom one to n-1 e\
-xisting processo\
-rs.\x0aThere exist \
-the option to pr\
-ovide detailled \
-statistics for e\
-ach frame of the\
-\x0arendering proce\
-ss: calculation \
-time, used itera\
-tion limit, ...<\
-/p>\x0a<p>At the en\
-d of the renderi\
-ng process you s\
-elect the direct\
-ory the video wi\
-ll be\x0astored. Du\
-ring calculation\
- and rendering t\
-he tab shows the\
- progress. The\x0a&\
-quot;Fractal&quo\
-t; window shows \
-the current fram\
-e of calculation\
-/rendering. You \
-may abort\x0athe wh\
-ole video creati\
-on via the &quot\
-;Stop&quot; butt\
-on on the &quot;\
-Main&quot; tab o\
-r &quot;Video&qu\
-ot; tab!</p>\x0a<bl\
-ockquote>\x0a<p>[At\
-tention]\x0aPlease \
-take care, that \
-the fractal set \
-ratio (width x h\
-eight) is the sa\
-me as\x0athe ratio \
-of the resolutio\
-n (width x heigh\
-t)!</p>\x0a</blockq\
-uote>\x0a<p>The thi\
-rd screenshot sh\
-ows the &quot;<s\
-trong>New color \
-palette</strong>\
-&quot; tab. With\
- this window you\
-\x0amay define a ne\
-w color palette.\
- At the top of t\
-he window you ca\
-n provide a name\
-\x0afor the new col\
-or palette. Pres\
-sing &quot;Save&\
-quot; saves the \
-new defined colo\
-r palette\x0aand ad\
-ds it permanentl\
-y to the interna\
-l color palette \
-list.</p>\x0a<p>For\
- the theoretical\
- background of t\
-his specific col\
-or palette calcu\
-lation and\x0athe m\
-eaning of these \
-parameters you m\
-ay follow these \
-two links (the m\
-astermind\x0aof thi\
-s is <a href=\x22ht\
-tps://iquilezles\
-.org/\x22>Inigo Qui\
-lez</a>):</p>\x0a<u\
-l>\x0a<li><a href=\x22\
-https://iquilezl\
-es.org/articles/\
-palettes/\x22>Proce\
-dural Color Pale\
-tte</a></li>\x0a<li\
-><a href=\x22https:\
-//www.youtube.co\
-m/shorts/TH3OTy5\
-fTog\x22>A simple f\
-ormula to create\
- beautiful color\
- palettes</a></l\
-i>\x0a</ul>\x0a<p>Addi\
-tionally you are\
- able to change \
-the background c\
-olor (default bl\
-ack). The\x0abackgr\
-ound color is th\
-e color of the o\
-rigin fractal se\
-t!</p>\x0a<h2 id=\x22f\
-ractal-window\x22>&\
-quot;Fractal&quo\
-t; window</h2>\x0a<\
-!-- ![Fractal wi\
-ndow](docs/fract\
-al_window.jpg) -\
-->\x0a<img src=\x22doc\
-s/fractal_window\
-.jpg\x22 alt=\x22Fract\
-al window\x22 style\
-=\x22width:950%; he\
-ight:auto;\x22>\x0a<p>\
-The &quot;Fracta\
-l&quot; window, \
-the biggest wind\
-ow of the app, s\
-hows the calcula\
-ted\x0afractal set \
-or the currently\
- rendered video \
-frame. Both in r\
-ealtime! As soon\
- as\x0ayou resize t\
-he window the im\
-age will be adap\
-ted.</p>\x0a<h2 id=\
-\x22history-window\x22\
->&quot;History&q\
-uot; window</h2>\
-\x0a<!-- ![History \
-window](docs/his\
-tory.jpg) -->\x0a<i\
-mg src=\x22docs/his\
-tory.jpg\x22 alt=\x22H\
-istory window\x22 s\
-tyle=\x22width:75%;\
- height:auto;\x22>\x0a\
-<p>The &quot;His\
-tory&quot; windo\
-w shows all past\
- calculations si\
-nce starting the\
- app the\x0afirst t\
-ime on your comp\
-uter. The entrie\
-s are sorted by \
-time. You can de\
-lete\x0asingle entr\
-ies or delete th\
-e whole history.\
- On the other si\
-de you may repea\
-t a\x0aspecific cal\
-culation. The re\
-peated one gener\
-ates a new histo\
-ry entry!</p>\x0a<h\
-2 id=\x22statistics\
--window\x22>&quot;S\
-tatistics&quot; \
-window</h2>\x0a<!--\
- ![Statistics wi\
-ndow](docs/stati\
-stics.jpg) -->\x0a<\
-img src=\x22docs/st\
-atistics.jpg\x22 al\
-t=\x22Statistics wi\
-ndow\x22 style=\x22wid\
-th:75%; height:a\
-uto;\x22>\x0a<p>In cas\
-e you checked th\
-e option for &qu\
-ot;statistics&qu\
-ot; (see &quot;V\
-ideo&quot; tab),\
- the\x0a<strong>&qu\
-ot;Statistics&qu\
-ot; window</stro\
-ng> will be pres\
-ented. In the ch\
-art with the bar\
-s you see\x0athe ca\
-lculation time o\
-f each frame by \
-seconds. In the \
-chart below you \
-see the\x0aused ite\
-ration limit for\
- each frame. Pre\
-ssing the LMB on\
- a bar, the\x0acorr\
-esponding frame \
-will be shown as\
- thumbnail.</p>\x0a\
-<h2 id=\x22mouse-an\
-d-keyboard-actio\
-ns\x22>Mouse and ke\
-yboard actions</\
-h2>\x0a<h3 id=\x22juli\
-a-set\x22>Julia set\
-</h3>\x0a<p>You may\
- switch from the\
- Mandelbrot set \
-to the Julia set\
- by pressing [CT\
-RL]+LMB\x0a(Windows\
-/Linux) or [Cmd(\
-\xe2\x8c\x98)]+LMB (Apple\
-) on any point o\
-f the calculated\
- set.\x0aImmediatly\
- the calculation\
- starts for the \
-Julia set at thi\
-s point. Of cour\
-se\x0ayou may zoom-\
-in in the Julia \
-set, too. The fr\
-actal indicator \
-(see above)\x0aswit\
-ches accordingly\
-.</p>\x0a<h3 id=\x22me\
-nu-actions\x22>Menu\
- actions</h3>\x0a<u\
-l>\x0a<li>\x0a<p>[CTRL\
-]+[Q] (Windows/L\
-inux) or [Cmd(\xe2\x8c\
-\x98)]+[Q] (Apple):\
- Quit the applic\
-ation</p>\x0a</li>\x0a\
-<li>\x0a<p>[CTRL]+[\
-S] (Windows/Linu\
-x) or [Cmd(\xe2\x8c\x98)]\
-+[S] (Apple): Sa\
-ve the current i\
-mage</p>\x0a</li>\x0a<\
-li>\x0a<p>[CTRL]+[S\
-hift]+[H] (Windo\
-ws/Linux) or [Cm\
-d(\xe2\x8c\x98)]+[Shift]+\
-[H] (Apple):\x0aSho\
-w the &quot;Hist\
-ory&quot; window\
-</p>\x0a</li>\x0a<li>\x0a\
-<p>[CTRL]+[Shift\
-]+[M] (Windows/L\
-inux) or [Cmd(\xe2\x8c\
-\x98)]+[Shift]+[M] \
-(Apple):\x0aShow &q\
+ palette tab\x22 st\
+yle=\x22width:90%; \
+height:auto;\x22>\x0a<\
+p>The left scree\
+nshot shows the \
+<strong>&quot;Ma\
+in&quot; tab</st\
+rong>:</p>\x0a<ul>\x0a\
+<li>The first th\
+ird part provide\
+s input fields f\
+or complex param\
+eters: <strong>o\
+rigin\x0acoordinate\
+s of the complex\
+ area</strong> s\
+eparated by the \
+real part\x0aand co\
+mplex part and <\
+strong>width and\
+ height of the c\
+omplex area</str\
+ong>. The last l\
+ine\x0ashows the ra\
+tio (Width:Heigh\
+t) of the comple\
+x area.</li>\x0a<li\
+>The next area s\
+hows <strong>wid\
+th and height of\
+ the drawing are\
+a (resolution)</\
+strong>.\x0aAdditio\
+nally to the man\
+ual input you ma\
+y select one of \
+the predefined\x0ar\
+esolutions. Rele\
+vant for the nex\
+t calculation ar\
+e the values in \
+the\x0ainput/edit f\
+ields. Take care\
+ that the ratio \
+of the complex a\
+rea and the\x0adraw\
+ing area have th\
+e same value! To\
+ ease this confl\
+ict the ratio of\
+ the\x0aresolution \
+is also shown. (\
+Tip: defining ar\
+eas to zoom in w\
+ith the cursor\x0at\
+akes into accoun\
+t the ratio by d\
+efault.)</li>\x0a<l\
+i>Next you may s\
+elect the <stron\
+g>iteration limi\
+t</strong> for t\
+he fractal formu\
+la. Good\x0avalues \
+are from 100 to \
+2500. The bigger\
+ the value, the \
+time consuming t\
+he\x0acalculation w\
+ill be (more det\
+ailled results).\
+ Additionally a \
+list of <strong>\
+color\x0apalettes</\
+strong> provides\
+ a few predefine\
+d color palettes\
+. This list may \
+be\x0aextended by t\
+he user (see bel\
+ow).</li>\x0a<li>Ne\
+xt you see the <\
+strong>fractal i\
+ndicator</strong\
+> which shows wh\
+at kind of set\x0a(\
+Mandelbrot or Ju\
+lia) currently i\
+s active. Below \
+you see three bu\
+ttons:\x0a<strong>&\
+quot;Reset&quot;\
+</strong>, <stro\
+ng>&quot;Stop&qu\
+ot;</strong>, an\
+d <strong>&quot;\
+Start&quot;</str\
+ong>: The &quot;\
+Reset&quot; butt\
+on resets all va\
+lues\x0ato the valu\
+es at the initia\
+l phase of the a\
+pp. The &quot;St\
+op&quot; button \
+stops any\x0acaclcu\
+lation of the ap\
+p, either of one\
+ set or the whol\
+e video creation\
+\x0aprocess. The &q\
+uot;Start&quot; \
+button starts a \
+new calculation \
+with the values \
+above.</li>\x0a<li>\
+Below you see th\
+e <strong>window\
+ buttons and the\
+ progress bar</s\
+trong>: The left\
+ button\x0atoggles \
+the visibility o\
+f the &quot;Frac\
+tal&quot; window\
+ (see image belo\
+w). With the\x0a<st\
+rong>Quit</stron\
+g> button you ma\
+y end the whole \
+application. The\
+ progress bar in\
+dicates\x0ahow much\
+ of the fractal \
+has been calcula\
+ted or how much \
+of the video ren\
+dering\x0ahas been \
+done (see &quot;\
+Vide\xce\xbf&quot; tab\
+). The <strong>s\
+tatus bar</stron\
+g> below, shows \
+progress in\x0aperc\
+entage, consumed\
+ process time to\
+ calculate the f\
+ractal set and o\
+ther\x0ainformation\
+.</li>\x0a</ul>\x0a<p>\
+The next screens\
+hot, the second \
+one, is the <str\
+ong>&quot;Video&\
+quot; tab</stron\
+g>. To build a v\
+ideo\x0ayou have to\
+ provide the par\
+ameters of two M\
+andelbrot fracta\
+l sets: starting\
+\x0apoint and endin\
+g point. You may\
+ provide the dat\
+a manually or gr\
+ab it from the\x0ac\
+urrent Mandelbro\
+t fractal set (p\
+referred method)\
+. Depending whic\
+h of the set is\x0a\
+smaller or bigge\
+r the video will\
+ zoom-in or zoom\
+-out. Additional\
+ly you may\x0aselec\
+t the resolution\
+ (width and heig\
+ht), an existing\
+ color palette f\
+rom a list,\x0afram\
+es per second, a\
+nd duration (sec\
+onds) of the vid\
+eo.</p>\x0a<p>Due t\
+o the time and r\
+essource consumi\
+ng video renderi\
+ng, you may dist\
+ribute the\x0acalcu\
+lation to more t\
+han one (virtual\
+) processor (CPU\
+ kernel). The ca\
+lculation\x0awill b\
+e done in parall\
+el! You may sele\
+ct from one to n\
+-1 existing proc\
+essors.\x0aThere ex\
+ist the option t\
+o provide detail\
+led statistics f\
+or each frame of\
+ the\x0arendering p\
+rocess: calculat\
+ion time, used i\
+teration limit, \
+...</p>\x0a<p>At th\
+e end of the ren\
+dering process y\
+ou select the di\
+rectory the vide\
+o will be\x0astored\
+. During calcula\
+tion and renderi\
+ng the tab shows\
+ the progress. T\
+he\x0a&quot;Fractal\
+&quot; window sh\
+ows the current \
+frame of calcula\
+tion/rendering. \
+You may abort\x0ath\
+e whole video cr\
+eation via the &\
+quot;Stop&quot; \
+button on the &q\
 uot;Main&quot; t\
-ab</p>\x0a</li>\x0a<li\
->\x0a<p>[CTRL]+[Shi\
-ft]+[N] (Windows\
-/Linux) or [Cmd(\
-\xe2\x8c\x98)]+[Shift]+[N\
-] (Apple):\x0aShow \
-&quot;New color \
-palette&quot; ta\
-b</p>\x0a</li>\x0a<li>\
-\x0a<p>[CTRL]+[Shif\
-t]+[V] (Windows/\
-Linux) or [Cmd(\xe2\
-\x8c\x98)]+[Shift]+[V]\
- (Apple):\x0aShow &\
-quot;Video&quot;\
+ab or &quot;Vide\
+o&quot; tab!</p>\
+\x0a<blockquote>\x0a<p\
+>[Attention]\x0aPle\
+ase take care, t\
+hat the fractal \
+set ratio (width\
+ x height) is th\
+e same as\x0athe ra\
+tio of the resol\
+ution (width x h\
+eight)!</p>\x0a</bl\
+ockquote>\x0a<p>The\
+ third screensho\
+t shows the &quo\
+t;<strong>New co\
+lor palette</str\
+ong>&quot; tab. \
+With this window\
+ you\x0amay define \
+a new color pale\
+tte. At the top \
+of the window yo\
+u can provide a \
+name\x0afor the new\
+ color palette. \
+Pressing &quot;S\
+ave&quot; saves \
+the new defined \
+color palette\x0aan\
+d adds it perman\
+ently to the int\
+ernal color pale\
+tte list.</p>\x0a<p\
+>For the theoret\
+ical background \
+of this specific\
+ color palette c\
+alculation and\x0at\
+he meaning of th\
+ese parameters y\
+ou may follow th\
+ese two links (t\
+he mastermind\x0aof\
+ this is <a href\
+=\x22https://iquile\
+zles.org/\x22>Inigo\
+ Quilez</a>):</p\
+>\x0a<ul>\x0a<li><a hr\
+ef=\x22https://iqui\
+lezles.org/artic\
+les/palettes/\x22>P\
+rocedural Color \
+Palette</a></li>\
+\x0a<li><a href=\x22ht\
+tps://www.youtub\
+e.com/shorts/TH3\
+OTy5fTog\x22>A simp\
+le formula to cr\
+eate beautiful c\
+olor palettes</a\
+></li>\x0a</ul>\x0a<p>\
+Additionally you\
+ are able to cha\
+nge the backgrou\
+nd color (defaul\
+t black). The\x0aba\
+ckground color i\
+s the color of t\
+he origin fracta\
+l set!</p>\x0a<h2 i\
+d=\x22fractal-windo\
+w\x22>&quot;Fractal\
+&quot; window</h\
+2>\x0a<!-- ![Fracta\
+l window](docs/f\
+ractal_window.jp\
+g) --> <img src=\
+\x22docs/fractal_wi\
+ndow.jpg\x22 alt=\x22F\
+ractal window\x22 s\
+tyle=\x22width:95%;\
+ height:auto;\x22>\x0a\
+<p>The &quot;Fra\
+ctal&quot; windo\
+w, the biggest w\
+indow of the app\
+, shows the calc\
+ulated\x0afractal s\
+et or the curren\
+tly rendered vid\
+eo frame. Both i\
+n realtime! As s\
+oon as\x0ayou resiz\
+e the window the\
+ image will be a\
+dapted.</p>\x0a<h2 \
+id=\x22history-wind\
+ow\x22>&quot;Histor\
+y&quot; window</\
+h2>\x0a<!-- ![Histo\
+ry window](docs/\
+history.jpg) -->\
+ <img src=\x22docs/\
+history.jpg\x22 alt\
+=\x22History window\
+\x22 style=\x22width:7\
+5%; height:auto;\
+\x22>\x0a<p>The &quot;\
+History&quot; wi\
+ndow shows all p\
+ast calculations\
+ since starting \
+the app the\x0afirs\
+t time on your c\
+omputer. The ent\
+ries are sorted \
+by time. You can\
+ delete\x0asingle e\
+ntries or delete\
+ the whole histo\
+ry. On the other\
+ side you may re\
+peat a\x0aspecific \
+calculation. The\
+ repeated one ge\
+nerates a new hi\
+story entry!</p>\
+\x0a<h2 id=\x22statist\
+ics-window\x22>&quo\
+t;Statistics&quo\
+t; window</h2>\x0a<\
+!-- ![Statistics\
+ window](docs/st\
+atistics.jpg) --\
+> <img src=\x22docs\
+/statistics.jpg\x22\
+ alt=\x22Statistics\
+ window\x22 style=\x22\
+width:75%; heigh\
+t:auto;\x22>\x0a<p>In \
+case you checked\
+ the option for \
+&quot;statistics\
+&quot; (see &quo\
+t;Video&quot; ta\
+b), the\x0a<strong>\
+&quot;Statistics\
+&quot; window</s\
+trong> will be p\
+resented. In the\
+ chart with the \
+bars you see\x0athe\
+ calculation tim\
+e of each frame \
+by seconds. In t\
+he chart below y\
+ou see the\x0aused \
+iteration limit \
+for each frame. \
+Pressing the LMB\
+ on a bar, the\x0ac\
+orresponding fra\
+me will be shown\
+ as thumbnail.</\
+p>\x0a<h2 id=\x22mouse\
+-and-keyboard-ac\
+tions\x22>Mouse and\
+ keyboard action\
+s</h2>\x0a<h3 id=\x22j\
+ulia-set\x22>Julia \
+set</h3>\x0a<p>You \
+may switch from \
+the Mandelbrot s\
+et to the Julia \
+set by pressing \
+[CTRL]+LMB\x0a(Wind\
+ows/Linux) or [C\
+md(\xe2\x8c\x98)]+LMB (Ap\
+ple) on any poin\
+t of the calcula\
+ted set.\x0aImmedia\
+tly the calculat\
+ion starts for t\
+he Julia set at \
+this point. Of c\
+ourse\x0ayou may zo\
+om-in in the Jul\
+ia set, too. The\
+ fractal indicat\
+or (see above)\x0as\
+witches accordin\
+gly.</p>\x0a<h3 id=\
+\x22menu-actions\x22>M\
+enu actions</h3>\
+\x0a<ul>\x0a<li>\x0a<p>[C\
+TRL]+[Q] (Window\
+s/Linux) or [Cmd\
+(\xe2\x8c\x98)]+[Q] (Appl\
+e): Quit the app\
+lication</p>\x0a</l\
+i>\x0a<li>\x0a<p>[CTRL\
+]+[S] (Windows/L\
+inux) or [Cmd(\xe2\x8c\
+\x98)]+[S] (Apple):\
+ Save the curren\
+t image</p>\x0a</li\
+>\x0a<li>\x0a<p>[CTRL]\
++[Shift]+[H] (Wi\
+ndows/Linux) or \
+[Cmd(\xe2\x8c\x98)]+[Shif\
+t]+[H] (Apple):\x0a\
+Show the &quot;H\
+istory&quot; win\
+dow</p>\x0a</li>\x0a<l\
+i>\x0a<p>[CTRL]+[Sh\
+ift]+[M] (Window\
+s/Linux) or [Cmd\
+(\xe2\x8c\x98)]+[Shift]+[\
+M] (Apple):\x0aShow\
+ &quot;Main&quot\
+; tab</p>\x0a</li>\x0a\
+<li>\x0a<p>[CTRL]+[\
+Shift]+[N] (Wind\
+ows/Linux) or [C\
+md(\xe2\x8c\x98)]+[Shift]\
++[N] (Apple):\x0aSh\
+ow &quot;New col\
+or palette&quot;\
  tab</p>\x0a</li>\x0a<\
 li>\x0a<p>[CTRL]+[S\
-hift]+[T] (Windo\
+hift]+[V] (Windo\
 ws/Linux) or [Cm\
 d(\xe2\x8c\x98)]+[Shift]+\
-[T] (Apple):\x0aTog\
-gle between ligh\
-t mode theme and\
- dark mode theme\
- of the OS.</p>\x0a\
-</li>\x0a</ul>\x0a<h3 \
-id=\x22stop-running\
--calculation\x22>St\
-op running calcu\
-lation</h3>\x0a<p>T\
-o stop a (long) \
-running calculat\
-ion you may pres\
-s the key [ESC],\
- RMB or the\x0a&quo\
-t;Stop&quot; but\
-ton on the &quot\
-;Main&quot; tab \
-or the &quot;vid\
-eo&quot; tab.</p\
->\x0a<h3 id=\x22zoom-i\
-n\x22>Zoom-in</h3>\x0a\
-<p>By pressing t\
-he LMB only you \
-may draw an rect\
-angle with the c\
-ursor (based on \
-the\x0acurrent rati\
-o, see item 3) w\
-hich defines the\
- area you want t\
-o zoom in. As so\
-on\x0aas the mouse \
-button is releas\
-ed the calculati\
-on starts, the n\
-ew values (see\x0ai\
-tems 1, 2, and 3\
- of the &quot;Ma\
-in&quot;) will b\
-e adapted accord\
-ingly.</p>\x0a<h2 i\
-d=\x22development-r\
-ecommendations\x22>\
-Development reco\
-mmendations</h2>\
-\x0a<p>The app is w\
-ritten in Python\
-3 (<strong>versi\
-on 3.15</strong>\
- and newer) and \
-PySide6 (6.2 and\
-\x0anewer).</p>\x0a<h3\
- id=\x22resources\x22>\
-Resources</h3>\x0a<\
-p>To iclude all \
-necessary resour\
-ces you need the\
- Qt resource sys\
-tem (<code>.qrc<\
-/code>)\x0aprovided\
- by PySide6 from\
- Qt: &quot;pysid\
-e6-rcc&quot; (in\
-cluded already i\
-n the &quot;pysi\
-de6&quot;\x0apackag\
-e):</p>\x0a<p><code\
->pyside6-rcc res\
-ources.qrc -o re\
-sources_rc.py</c\
-ode></p>\x0a<p>This\
- file contains a\
-ll &quot;styles&\
-quot; as text an\
-d the images as \
-binary code.</p>\
-\x0a<h3 id=\x22build\x22>\
-Build</h3>\x0a<p>To\
- build a standal\
-one app you need\
- &quot;pyinstall\
-er&quot;. You ha\
-ve to install it\
- first:</p>\x0a<p><\
-code>pip install\
- pyinstaller</co\
-de></p>\x0a<p>In th\
-e next step you \
-have to change i\
-n the directory \
-where &quot;main\
-.py&quot; is and\
-\x0aexecute the fol\
-lowing line in a\
- terminal:</p>\x0a<\
-p>macOS:<br>\x0a<co\
-de>pyinstaller -\
--windowed --icon\
-=ui/icon.icns --\
-name=qtFractals \
-main.py</code></\
-p>\x0a<p>Windows 11\
-:<br>\x0a<code>pyin\
-staller --nocons\
-ole --onefile --\
-icon=ui/Mandelbr\
-ot.ico main.py</\
-code></p>\x0a<h2 id\
-=\x22download--inst\
-allation\x22>Downlo\
-ad &amp; Install\
-ation</h2>\x0a<h3 i\
-d=\x22macos\x22>macOS<\
-/h3>\x0a<ul>\x0a<li><s\
-trong><a href=\x22h\
-ttps://github.co\
-m/OdysseusLSe/qt\
-Fractals/release\
-s/latest/downloa\
-d/qtFractals.dmg\
-\x22>Direct downloa\
-d (.dmg)</a></st\
-rong> <em>(Newes\
-t version)</em><\
-/li>\x0a<li>You may\
- find older vers\
-ions at the <a h\
-ref=\x22https://git\
-hub.com/Odysseus\
-LSe/qtFractals/r\
-eleases\x22>release\
- site</a>.</li>\x0a\
-</ul>\x0a<h4 id=\x22in\
-stallation\x22>Inst\
-allation</h4>\x0a<o\
-l>\x0a<li>Download \
-the DMG file and\
- open it via dou\
-ble click.</li>\x0a\
-<li>Move the app\
- to your <strong\
->Applications</s\
-trong> folder (<\
-code>Application\
-s</code>).</li>\x0a\
-</ol>\x0a<blockquot\
-e>\x0a<p>[IMPORTANT\
-]\x0a<strong>Initia\
-l Launch Notice:\
-</strong> Becaus\
-e this applicati\
-on is not signed\
- via the\x0aMac App\
- Store, macOS Ga\
-tekeeper may blo\
-ck its initial e\
-xecution. On new\
-er\x0aversions of m\
-acOS (Sequoia an\
-d later), right-\
-clicking to bypa\
-ss this\x0awarning \
-is no longer sup\
-ported.</p>\x0a<p>S\
-hould the applic\
-ation be blocked\
-:</p>\x0a<ol>\x0a<li>D\
-ismiss the warni\
-ng prompt.</li>\x0a\
-<li>Navigate to \
-<strong>System S\
-ettings &gt; Pri\
-vacy &amp; Secur\
-ity</strong>.</l\
-i>\x0a<li>Scroll do\
-wn to the <stron\
-g>Security</stro\
-ng> section and \
-select <strong>O\
-pen Anyway</stro\
-ng>.</li>\x0a</ol>\x0a\
-<p>Following thi\
-s initial author\
-ization, the app\
-lication will la\
-unch normally\x0avi\
-a double-click.<\
-/p>\x0a</blockquote\
->\x0a<h2 id=\x22notes-\
-of-thanks\x22>Notes\
- of thanks</h2>\x0a\
-<ul>\x0a<li><code>u\
-i/reset.jpg</cod\
-e>:\x0a<a href=\x22htt\
-ps://www.flatico\
-n.com/free-icons\
-/reset\x22>reset ic\
-ons</a>,\x0aReset i\
-cons created by \
-Dixit Lakhani_02\
- - Flaticon</li>\
-\x0a<li><code>ui/st\
-art.jpg</code>:\x0a\
-<a href=\x22https:/\
-/www.flaticon.co\
-m/free-icons/mus\
-ic-player\x22>music\
- player icons</a\
->,\x0aMusic player \
-icons created by\
- judanna - Flati\
-con</li>\x0a<li><co\
-de>ui/stop.jpg</\
+[V] (Apple):\x0aSho\
+w &quot;Video&qu\
+ot; tab</p>\x0a</li\
+>\x0a<li>\x0a<p>[CTRL]\
++[Shift]+[T] (Wi\
+ndows/Linux) or \
+[Cmd(\xe2\x8c\x98)]+[Shif\
+t]+[T] (Apple):\x0a\
+Toggle between l\
+ight mode theme \
+and dark mode th\
+eme of the OS.</\
+p>\x0a</li>\x0a</ul>\x0a<\
+h3 id=\x22stop-runn\
+ing-calculation\x22\
+>Stop running ca\
+lculation</h3>\x0a<\
+p>To stop a (lon\
+g) running calcu\
+lation you may p\
+ress the key [ES\
+C], RMB or the\x0a&\
+quot;Stop&quot; \
+button on the &q\
+uot;Main&quot; t\
+ab or the &quot;\
+video&quot; tab.\
+</p>\x0a<h3 id=\x22zoo\
+m-in\x22>Zoom-in</h\
+3>\x0a<p>By pressin\
+g the LMB only y\
+ou may draw an r\
+ectangle with th\
+e cursor (based \
+on the\x0acurrent r\
+atio, see item 3\
+) which defines \
+the area you wan\
+t to zoom in. As\
+ soon\x0aas the mou\
+se button is rel\
+eased the calcul\
+ation starts, th\
+e new values (se\
+e\x0aitems 1, 2, an\
+d 3 of the &quot\
+;Main&quot;) wil\
+l be adapted acc\
+ordingly.</p>\x0a<h\
+2 id=\x22developmen\
+t-recommendation\
+s\x22>Development r\
+ecommendations</\
+h2>\x0a<p>The app i\
+s written in Pyt\
+hon3 (<strong>ve\
+rsion 3.15</stro\
+ng> and newer) a\
+nd PySide6 (6.2 \
+and\x0anewer).</p>\x0a\
+<h3 id=\x22resource\
+s\x22>Resources</h3\
+>\x0a<p>To iclude a\
+ll necessary res\
+ources you need \
+the Qt resource \
+system (<code>.q\
+rc</code>)\x0aprovi\
+ded by PySide6 f\
+rom Qt: &quot;py\
+side6-rcc&quot; \
+(included alread\
+y in the &quot;p\
+yside6&quot;\x0apac\
+kage):</p>\x0a<p><c\
+ode>pyside6-rcc \
+resources.qrc -o\
+ resources_rc.py\
+</code></p>\x0a<p>T\
+his file contain\
+s all &quot;styl\
+es&quot; as text\
+ and the images \
+as binary code.<\
+/p>\x0a<h3 id=\x22buil\
+d\x22>Build</h3>\x0a<p\
+>To build a stan\
+dalone app you n\
+eed &quot;pyinst\
+aller&quot;. You\
+ have to install\
+ it first:</p>\x0a<\
+p><code>pip inst\
+all pyinstaller<\
+/code></p>\x0a<p>In\
+ the next step y\
+ou have to chang\
+e in the directo\
+ry where &quot;m\
+ain.py&quot; is \
+and\x0aexecute the \
+following line i\
+n a terminal:</p\
+>\x0a<p>macOS:<br>\x0a\
+<code>pyinstalle\
+r --windowed --i\
+con=ui/icon.icns\
+ --name=qtFracta\
+ls main.py</code\
+></p>\x0a<p>Windows\
+ 11:<br>\x0a<code>p\
+yinstaller --noc\
+onsole --onefile\
+ --icon=ui/Mande\
+lbrot.ico main.p\
+y</code></p>\x0a<h2\
+ id=\x22download--i\
+nstallation\x22>Dow\
+nload &amp; Inst\
+allation</h2>\x0a<h\
+3 id=\x22macos\x22>mac\
+OS</h3>\x0a<ul>\x0a<li\
+><strong><a href\
+=\x22https://github\
+.com/OdysseusLSe\
+/qtFractals/rele\
+ases/latest/down\
+load/qtFractals.\
+dmg\x22>Direct down\
+load (.dmg)</a><\
+/strong> <em>(Ne\
+west version)</e\
+m></li>\x0a<li>You \
+may find older v\
+ersions at the <\
+a href=\x22https://\
+github.com/Odyss\
+eusLSe/qtFractal\
+s/releases\x22>rele\
+ase site</a>.</l\
+i>\x0a</ul>\x0a<h4 id=\
+\x22installation\x22>I\
+nstallation</h4>\
+\x0a<ol>\x0a<li>Downlo\
+ad the DMG file \
+and open it via \
+double click.</l\
+i>\x0a<li>Move the \
+app to your <str\
+ong>Applications\
+</strong> folder\
+ (<code>Applicat\
+ions</code>).</l\
+i>\x0a</ol>\x0a<blockq\
+uote>\x0a<p>[IMPORT\
+ANT]\x0a<strong>Ini\
+tial Launch Noti\
+ce:</strong> Bec\
+ause this applic\
+ation is not sig\
+ned via the\x0aMac \
+App Store, macOS\
+ Gatekeeper may \
+block its initia\
+l execution. On \
+newer\x0aversions o\
+f macOS (Sequoia\
+ and later), rig\
+ht-clicking to b\
+ypass this\x0awarni\
+ng is no longer \
+supported.</p>\x0a<\
+p>Should the app\
+lication be bloc\
+ked:</p>\x0a<ol>\x0a<l\
+i>Dismiss the wa\
+rning prompt.</l\
+i>\x0a<li>Navigate \
+to <strong>Syste\
+m Settings &gt; \
+Privacy &amp; Se\
+curity</strong>.\
+</li>\x0a<li>Scroll\
+ down to the <st\
+rong>Security</s\
+trong> section a\
+nd select <stron\
+g>Open Anyway</s\
+trong>.</li>\x0a</o\
+l>\x0a<p>Following \
+this initial aut\
+horization, the \
+application will\
+ launch normally\
+\x0avia double-clic\
+k.</p>\x0a</blockqu\
+ote>\x0a<h2 id=\x22not\
+es-of-thanks\x22>No\
+tes of thanks</h\
+2>\x0a<ul>\x0a<li><cod\
+e>ui/reset.jpg</\
 code>:\x0a<a href=\x22\
 https://www.flat\
 icon.com/free-ic\
-ons/delete\x22>dele\
-te icons</a>,\x0aDe\
-lete icons creat\
-ed by Pixel perf\
-ect - Flaticon</\
-li>\x0a</ul>\x0a\x0a</bod\
-y>\x0a</html>\x0a\
+ons/reset\x22>reset\
+ icons</a>,\x0aRese\
+t icons created \
+by Dixit Lakhani\
+_02 - Flaticon</\
+li>\x0a<li><code>ui\
+/start.jpg</code\
+>:\x0a<a href=\x22http\
+s://www.flaticon\
+.com/free-icons/\
+music-player\x22>mu\
+sic player icons\
+</a>,\x0aMusic play\
+er icons created\
+ by judanna - Fl\
+aticon</li>\x0a<li>\
+<code>ui/stop.jp\
+g</code>:\x0a<a hre\
+f=\x22https://www.f\
+laticon.com/free\
+-icons/delete\x22>d\
+elete icons</a>,\
+\x0aDelete icons cr\
+eated by Pixel p\
+erfect - Flatico\
+n</li>\x0a</ul>\x0a\x0a</\
+body>\x0a</html>\x0a\
 \x00\x009\xc4\
 \x89\
 PNG\x0d\x0a\x1a\x0a\x00\x00\x00\x0dIHDR\x00\
@@ -162464,26 +162465,26 @@ qt_resource_struct = b"\
 \x00\x00\x00\x00\x00\x02\x00\x00\x00\x04\x00\x00\x00\x04\
 \x00\x00\x00\x00\x00\x00\x00\x00\
 \x00\x00\x00\x0e\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\
-\x00\x00\x01\xa2\x84_+\xcb\
-\x00\x00\x00\xd6\x00\x00\x00\x00\x00\x01\x00\x0f|\xc8\
+\x00\x00\x01\xa2\x84\xf4\xb7\xdb\
+\x00\x00\x00\xd6\x00\x00\x00\x00\x00\x01\x00\x0f|\xdb\
 \x00\x00\x01\xa2\x83\xedN\x0b\
-\x00\x00\x01>\x00\x00\x00\x00\x00\x01\x00\x1d#\xc8\
+\x00\x00\x01>\x00\x00\x00\x00\x00\x01\x00\x1d#\xdb\
 \x00\x00\x01\xa2\x84[\x976\
-\x00\x00\x01\x22\x00\x00\x00\x00\x00\x01\x00\x18\xaaB\
+\x00\x00\x01\x22\x00\x00\x00\x00\x00\x01\x00\x18\xaaU\
 \x00\x00\x01\xa2\x83\xedN8\
-\x00\x00\x01\x00\x00\x00\x00\x00\x00\x01\x00\x12\xe0\x16\
+\x00\x00\x01\x00\x00\x00\x00\x00\x00\x01\x00\x12\xe0)\
 \x00\x00\x01\xa2\x83\xedN\xbe\
-\x00\x00\x00\xa6\x00\x00\x00\x00\x00\x01\x00\x01\x16\xd9\
+\x00\x00\x00\xa6\x00\x00\x00\x00\x00\x01\x00\x01\x16\xec\
 \x00\x00\x01\xa1\x12\x04\x9b\x95\
-\x00\x00\x00\xbe\x00\x00\x00\x00\x00\x01\x00\x01\x18\x12\
+\x00\x00\x00\xbe\x00\x00\x00\x00\x00\x01\x00\x01\x18%\
 \x00\x00\x01\xa2\x1c\xdc?\x06\
-\x00\x00\x004\x00\x00\x00\x00\x00\x01\x00\x00L\x00\
+\x00\x00\x004\x00\x00\x00\x00\x00\x01\x00\x00L\x13\
 \x00\x00\x01\xa1\x9d\x0aK\xd3\
-\x00\x00\x00\x8e\x00\x00\x00\x00\x00\x01\x00\x00\xc3\x8e\
+\x00\x00\x00\x8e\x00\x00\x00\x00\x00\x01\x00\x00\xc3\xa1\
 \x00\x00\x01\xa1\x9d\x0aK\xd2\
-\x00\x00\x00b\x00\x01\x00\x00\x00\x01\x00\x00\xc1\xea\
+\x00\x00\x00b\x00\x01\x00\x00\x00\x01\x00\x00\xc1\xfd\
 \x00\x00\x01\xa2\x1dRh\xcc\
-\x00\x00\x00L\x00\x00\x00\x00\x00\x01\x00\x00\x85\xc8\
+\x00\x00\x00L\x00\x00\x00\x00\x00\x01\x00\x00\x85\xdb\
 \x00\x00\x01\xa1\x9d\x0aK\xd3\
 "
 

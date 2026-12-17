@@ -66,12 +66,17 @@ pyinstaller --noconfirm --windowed --icon=ui/icon.icns --name=$APP_NAME main.py
 echo "Creating a DMG file for macOS..."
 cd dist
 rm -r dmg_content
+
 mkdir dmg_content
 cp -r $APP_NAME.app dmg_content
 ln -s /Applications dmg_content/Applications
 hdiutil create -volname "$APP_NAME" -srcfolder dmg_content -ov -format UDZO ./$APP_NAME.dmg
+
+rm -r $APP_NAME
+rm -r $APP_NAME.app
+rm -r dmg_content
 cd ..
 rm -r build
-rm -r dmg_content
+rmdir main.dist
 
 exit 0

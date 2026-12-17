@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python &amp; Qt (PySide6). The following text and
-images are based on qtFractals v2.261217.2.
+images are based on qtFractals v2.261217.3.
 
 ## Introduction
 
@@ -28,8 +28,7 @@ published.
 
 ## "Main" tab, "Video" tab, and "New color palette" tab
 
-<!-- ![Main tab / Video tab / New color palette](docs/mvn.jpg) -->
-<img src="docs/mvn.jpg" alt="Main tab / Video tab / New color palette" style="width:90%; height:auto;">
+<!-- ![Main tab / Video tab / New color palette tab](docs/mvn_trans.png) --> <img src="docs/mvn_trans.png" alt="Main tab / Video tab / New color palette tab" style="width:90%; height:auto;">
 
 The left screenshot shows the **"Main" tab**:
 
@@ -103,8 +102,7 @@ background color is the color of the origin fractal set!
 
 ## "Fractal" window
 
-<!-- ![Fractal window](docs/fractal_window.jpg) -->
-<img src="docs/fractal_window.jpg" alt="Fractal window" style="width:950%; height:auto;">
+<!-- ![Fractal window](docs/fractal_window.jpg) --> <img src="docs/fractal_window.jpg" alt="Fractal window" style="width:95%; height:auto;">
 
 The "Fractal" window, the biggest window of the app, shows the calculated
 fractal set or the currently rendered video frame. Both in realtime! As soon as
@@ -112,8 +110,7 @@ you resize the window the image will be adapted.
 
 ## "History" window
 
-<!-- ![History window](docs/history.jpg) -->
-<img src="docs/history.jpg" alt="History window" style="width:75%; height:auto;">
+<!-- ![History window](docs/history.jpg) --> <img src="docs/history.jpg" alt="History window" style="width:75%; height:auto;">
 
 The "History" window shows all past calculations since starting the app the
 first time on your computer. The entries are sorted by time. You can delete
@@ -122,8 +119,7 @@ specific calculation. The repeated one generates a new history entry!
 
 ## "Statistics" window
 
-<!-- ![Statistics window](docs/statistics.jpg) -->
-<img src="docs/statistics.jpg" alt="Statistics window" style="width:75%; height:auto;">
+<!-- ![Statistics window](docs/statistics.jpg) --> <img src="docs/statistics.jpg" alt="Statistics window" style="width:75%; height:auto;">
 
 In case you checked the option for "statistics" (see "Video" tab), the
 **"Statistics" window** will be presented. In the chart with the bars you see
