@@ -180,7 +180,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(APP_NAME + " " + APP_VERSION)
 
         parameter_layout = QGridLayout()
-        self.parameter_tab(parameter_layout)
+        self.main_tab(parameter_layout)
         parameter_container = QWidget()
         parameter_container.setLayout(parameter_layout)
         tabs.addTab(parameter_container, "Main")
@@ -705,8 +705,8 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def parameter_tab(self, tab_layout):
-        self.log.entry("parameter_tab(tab_layout)")
+    def main_tab(self, tab_layout):
+        self.log.entry("main_tab(tab_layout)")
 
         tab_layout.setVerticalSpacing(5)
 
@@ -1104,7 +1104,7 @@ class MainWindow(QMainWindow):
 
         tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
-        self.log.exit("parameter_tab")
+        self.log.exit("main_tab")
 
     #
     # -----------------------------------------------
