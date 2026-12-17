@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python &amp; Qt (PySide6). The following text and
-images are based on qtFractals v2.261216.4.
+images are based on qtFractals v2.261217.1.
 
 ## Introduction
 
@@ -106,8 +106,8 @@ background color is the color of the origin fractal set!
 <img src="docs/fractal_window.png" alt="Fractal window" style="width:950%; height:auto;">
 
 The "Fractal" window, the biggest window of the app, shows the calculated
-fractal set or the currently rendered video frame. Both in realtime! As soon you
-resize the window the image will be adapted.
+fractal set or the currently rendered video frame. Both in realtime! As soon as
+you resize the window the image will be adapted.
 
 ## "History" window
 
@@ -137,7 +137,7 @@ corresponding frame will be shown as thumbnail.
 You may switch from the Mandelbrot set to the Julia set by pressing [CTRL]+LMB
 (Windows/Linux) or [Cmd(⌘)]+LMB (Apple) on any point of the calculated set.
 Immediatly the calculation starts for the Julia set at this point. Of course
-you may zoom-in in the Julia set, too. The fractal indicator (see item 5 above)
+you may zoom-in in the Julia set, too. The fractal indicator (see above)
 switches accordingly.
 
 ### Menu actions
