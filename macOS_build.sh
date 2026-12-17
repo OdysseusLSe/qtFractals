@@ -51,11 +51,6 @@ if [[ "$1" ]]; then
 
 fi
 
-# Translate Markdown file to HtML file (README.md --> README.html)
-
-# echo "Translating Markdown file to HTML file..."
-# python3 md2html.py
-
 # Compile resources.qrc to resources_rc.py
 
 echo "Compiling resources.qrc to resources_rc.py..."
@@ -77,5 +72,6 @@ ln -s /Applications dmg_content/Applications
 hdiutil create -volname "$APP_NAME" -srcfolder dmg_content -ov -format UDZO ./$APP_NAME.dmg
 cd ..
 rm -r build
+rm -r dmg_content
 
 exit 0

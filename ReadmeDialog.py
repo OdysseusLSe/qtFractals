@@ -16,7 +16,7 @@
 # If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
 #
 
-from PySide6.QtCore import QFile, QIODevice
+from PySide6.QtCore import QFile, QFileInfo, QIODevice, QUrl
 from PySide6.QtWidgets import (
     QDialog,
     QPushButton,
@@ -56,11 +56,15 @@ class ReadmeDialog(QDialog):
             readme = byte_array.data().decode("utf-8")
             readme_file.close()
         else:
-            log = f"Loading 'README.md' file: {readme_file.errorString()}!"
+            log = f"Loading 'README.html' file: {readme_file.errorString()}!"
             self.log.error(log)
             self.log.exit("__init__")
             return
 
+        file_info = QFileInfo(readme_file.fileName())
+        qrc_dir = file_info.path()
+        base_url = QUrl("qrc" + qrc_dir + "/")
+        self.browser.document().setBaseUrl(base_url)
         self.browser.setHtml(readme)
 
         self.log.exit("__init__")

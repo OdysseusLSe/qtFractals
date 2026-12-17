@@ -28,7 +28,8 @@ published.
 
 ## "Main" tab, "Video" tab, and "New color palette" tab
 
-<!-- ![Main tab](docs/main.png) --> <img src="docs/main.png" alt="Main tab" style="width:32%; height:auto;"> <!-- ![Video tab](docs/video.png) --> <img src="docs/video.png" alt="Video tab" style="width:32%; height:auto;"> <!-- ![New color palette tab](docs/new_cp.png) --> <img src="docs/new_cp.png" alt="New color palette tab" style="width:32%; height:auto;">
+<!-- ![Main tab / Video tab / New color palette](docs/mvn.jpg) -->
+<img src="docs/mvn.jpg" alt="Main tab / Video tab / New color palette" style="width:90%; height:auto;">
 
 The left screenshot shows the **"Main" tab**:
 
@@ -102,8 +103,8 @@ background color is the color of the origin fractal set!
 
 ## "Fractal" window
 
-<!-- ![Fractal window](docs/fractal_window.png) -->
-<img src="docs/fractal_window.png" alt="Fractal window" style="width:950%; height:auto;">
+<!-- ![Fractal window](docs/fractal_window.jpg) -->
+<img src="docs/fractal_window.jpg" alt="Fractal window" style="width:950%; height:auto;">
 
 The "Fractal" window, the biggest window of the app, shows the calculated
 fractal set or the currently rendered video frame. Both in realtime! As soon as
@@ -111,8 +112,8 @@ you resize the window the image will be adapted.
 
 ## "History" window
 
-<!-- ![History window](docs/history.png) -->
-<img src="docs/history.png" alt="History window" style="width:75%; height:auto;">
+<!-- ![History window](docs/history.jpg) -->
+<img src="docs/history.jpg" alt="History window" style="width:75%; height:auto;">
 
 The "History" window shows all past calculations since starting the app the
 first time on your computer. The entries are sorted by time. You can delete
@@ -121,8 +122,8 @@ specific calculation. The repeated one generates a new history entry!
 
 ## "Statistics" window
 
-<!-- ![Statistics window](docs/statistics.png) -->
-<img src="docs/statistics.png" alt="Statistics window" style="width:75%; height:auto;">
+<!-- ![Statistics window](docs/statistics.jpg) -->
+<img src="docs/statistics.jpg" alt="Statistics window" style="width:75%; height:auto;">
 
 In case you checked the option for "statistics" (see "Video" tab), the
 **"Statistics" window** will be presented. In the chart with the bars you see
@@ -227,12 +228,12 @@ Windows 11:\
 
 ## Notes of thanks
 
-- `ui/reset.png`:
+- `ui/reset.jpg`:
   [reset icons](https://www.flaticon.com/free-icons/reset),
   Reset icons created by Dixit Lakhani_02 - Flaticon
-- `ui/start.png`:
+- `ui/start.jpg`:
   [music player icons](https://www.flaticon.com/free-icons/music-player),
   Music player icons created by judanna - Flaticon
-- `ui/stop.png`:
+- `ui/stop.jpg`:
   [delete icons](https://www.flaticon.com/free-icons/delete),
   Delete icons created by Pixel perfect - Flaticon
