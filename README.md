@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python &amp; Qt (PySide6). The following text and
-images are based on qtFractals v2.261217.1.
+images are based on qtFractals v2.261217.2.
 
 ## Introduction
 

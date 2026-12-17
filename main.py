@@ -87,7 +87,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261217.2"
+APP_VERSION = "v2.261217.3"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -278,7 +278,7 @@ class MainWindow(QMainWindow):
 
         # Create the "Read me" action
         self.read_action = QAction("&Readme", self)
-        self.read_action.setShortcut(QKeySequence("Ctrl+R"))
+        self.read_action.setShortcut(QKeySequence("Ctrl+Shift+R"))
         self.read_action.setStatusTip("Show Readme")
         self.read_action.triggered.connect(self.show_readme)
         help_menu.addAction(self.read_action)

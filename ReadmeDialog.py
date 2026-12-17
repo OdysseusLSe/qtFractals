@@ -61,9 +61,11 @@ class ReadmeDialog(QDialog):
             self.log.exit("__init__")
             return
 
+        # Map base URL of the internal document to the virtual qrc:/ directory.
         file_info = QFileInfo(readme_file.fileName())
         qrc_dir = file_info.path()
         base_url = QUrl("qrc" + qrc_dir + "/")
+
         self.browser.document().setBaseUrl(base_url)
         self.browser.setHtml(readme)
 
