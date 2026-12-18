@@ -60,6 +60,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QDoubleSpinBox,
     QFileDialog,
+    QFormLayout,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -87,7 +88,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261217.3"
+APP_VERSION = "v2.261218.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -550,161 +551,6 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def new_cp_tab(self, tab_layout):
-        self.log.entry("new_cp_tab(tab_layout)")
-
-        spin   = [[None for _ in range(3)] for _ in range(4)]
-        vector = [[0.00 for _ in range(3)] for _ in range(4)]
-
-        self.new_cp   = {}
-        self.bg_color = QColor("black")
-
-        #
-        # Build the user interface
-        #
-
-        name_lbl   = QLabel("<b>Name of color palette: </b>")
-        name_edit  = QLineEdit(self)
-        name_edit.setText("New Color Palette")
-        layout = QHBoxLayout()
-        layout.addWidget(name_lbl)
-        layout.addWidget(name_edit)
-        tab_layout.addLayout(layout)
-
-        # Input for the 4 vectors
-
-        lbl_str ="<b>Cosine Palette-Method</b><br>"
-        lbl_str += "based on Inigo Quilez (https://iquilezles.org/)<br><br>"
-        lbl_str += "<b>Parameter input: [R,G,B]</b>"
-        vector_title = QLabel(lbl_str)
-        tab_layout.addWidget(vector_title)
-
-        vectors = ["Brightness", "Contrast", "Frequency", "Phase"]
-
-        row = 0
-        for item in vectors:
-            layout = QHBoxLayout()
-            desc = QLabel(f"<b>{item}:</b>", self)
-            layout.addWidget(desc, 1)
-            column = 0
-            for color in ["R: ", "G: ", "B: "]:
-                spin[row][column] = QDoubleSpinBox()
-                spin[row][column].setRange(0.0, 1.0)
-                spin[row][column].setSingleStep(0.01)
-                layout.addWidget(spin[row][column], 0)
-                column = column + 1
-            tab_layout.addLayout(layout)
-            row = row + 1
-            self.log.write(f"spin={spin}")
-
-        col_btn = QPushButton("Select background color", self)
-        tab_layout.addWidget(col_btn)
-
-        preview_label = QLabel()
-        preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        preview_label.setMinimumSize(300, 300)
-        preview_label.setStyleSheet("border: 1px dashed #999;")
-        preview_label.setText("Preview window")
-        tab_layout.addWidget(preview_label)
-
-        save_btn = QDialogButtonBox.Save
-        button_box = QDialogButtonBox(save_btn)
-        tab_layout.addWidget(button_box)
-
-        # ----------------------------------------------------------------------
-
-        def vector_to_cp():
-            self.new_cp['name'] = f"{name_edit.text()} (*)"
-            for row in range(4):
-                for column in range(3):
-                    vector[row][column] = spin[row][column].value()
-            self.new_cp['brightnessR'] = vector[0][0]
-            self.new_cp['brightnessG'] = vector[0][1]
-            self.new_cp['brightnessB'] = vector[0][2]
-            self.new_cp['contrastR']   = vector[1][0]
-            self.new_cp['contrastG']   = vector[1][1]
-            self.new_cp['contrastB']   = vector[1][2]
-            self.new_cp['frequencyR']  = vector[2][0]
-            self.new_cp['frequencyG']  = vector[2][1]
-            self.new_cp['frequencyB']  = vector[2][2]
-            self.new_cp['phaseR']      = vector[3][0]
-            self.new_cp['phaseG']      = vector[3][1]
-            self.new_cp['phaseB']      = vector[3][2]
-
-        def preview_cp():
-
-            vector_to_cp()
-            R, G, B, A = self.bg_color.getRgb()
-            self.new_cp['bg_R'] = R
-            self.new_cp['bg_G'] = G
-            self.new_cp['bg_B'] = B
-
-            ff    = FractalFrame()
-            image = QImage()
-
-            frac_area = {
-                'realOrigin' : -1.9,
-                'imagOrigin' : -1.2,
-                'realWidth'  : 2.43,
-                'imagHeight' : 2.43
-            }
-
-            orig_image = ff.mandelbrot_frame(
-                frac_area,
-                100,
-                250,
-                250,
-                self.new_cp
-            )
-            image = orig_image.scaledToWidth(
-                300,
-                Qt.TransformationMode.FastTransformation
-            )
-            pixmap = QPixmap.fromImage(image)
-            preview_label.setPixmap(pixmap)
-
-        def select_color():
-            new_bg_color = QColorDialog.getColor(
-                parent=self,
-                title="Select color"
-            )
-            if new_bg_color.isValid():
-                self.bg_color = new_bg_color
-                preview_label.setStyleSheet("")
-                preview_label.setText("")
-                preview_cp()
-
-        def save_cp():
-            vector_to_cp()
-            R, G, B , A = self.bg_color.getRgb()
-            self.new_cp['bg_R'] = R
-            self.new_cp['bg_G'] = G
-            self.new_cp['bg_B'] = B
-            self.cp_list.append(self.new_cp)
-            self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
-            self.save_color_palettes()
-            self.cp_combo.addItem(self.new_cp['name'])
-            self.cp_combo.setCurrentText(self.cp['name'])
-
-        # ----------------------------------------------------------------------
-
-        vectors = ["Brightness", "Contrast", "Frequency", "Phase"]
-        row = 0
-        for item in vectors:
-            column = 0
-            for color in ["R: ", "G: ", "B: "]:
-                spin[row][column].valueChanged.connect(preview_cp)
-                column = column + 1
-            row = row + 1
-        col_btn.clicked.connect(select_color)
-        button_box.clicked.connect(save_cp)
-
-        self.log.exit("new_cp_tab")
-
-    #
-    # -----------------------------------------------
-    #
-
     def main_tab(self, tab_layout):
         self.log.entry("main_tab(tab_layout)")
 
@@ -864,59 +710,53 @@ class MainWindow(QMainWindow):
 
         row = row + 1
 
-        label = QLabel("<b>Origin of real part</b>:", self)
-        tab_layout.addWidget(label, row, 0, 1, 2)
+        param_layout = QFormLayout()
 
         bottom = self.frac_area['realOrigin']
         top    = self.frac_area['realOrigin'] + self.frac_area['realWidth']
         self.rp_edit = QLineEdit(self)
         self.rp_edit.setText(str(self.const_frac_area['realOrigin']))
         self.rp_edit.setValidator(double_validator(bottom, top, 15))
-        self.rp_edit.setFixedWidth(160)
-        tab_layout.addWidget(self.rp_edit, row, 2, 1, 2)
-
-        row = row + 1
-
-        label = QLabel("<b>Origin of imag. part</b>:", self)
-        tab_layout.addWidget(label, row, 0, 1, 2)
+        param_layout.addRow(
+            "<b>Origin of real part</b>:",
+            self.rp_edit
+        )
 
         bottom = self.frac_area['imagOrigin']
         top    = self.frac_area['imagOrigin'] + self.frac_area['imagHeight']
         self.ip_edit = QLineEdit(self)
         self.ip_edit.setText(str(self.const_frac_area['imagOrigin']))
         self.ip_edit.setValidator(double_validator(bottom, top, 15))
-        self.ip_edit.setFixedWidth(160)
-        tab_layout.addWidget(self.ip_edit, row, 2, 1, 2)
-
-        row = row + 1
-
-        label = QLabel("<b>Width</b>:", self)
-        tab_layout.addWidget(label, row, 0, 1, 2)
+        param_layout.addRow(
+            "<b>Origin of imag. part</b>:",
+            self.ip_edit
+        )
 
         bottom = 0.00000000001
         top    = self.frac_area['realWidth']
         self.width_edit = QLineEdit(self)
         self.width_edit.setText(str(self.const_frac_area['realWidth']))
         self.width_edit.setValidator(double_validator(bottom, top, 15))
-        self.width_edit.setFixedWidth(160)
         self.width_edit.textChanged.connect(update_complex_ratio)
-        tab_layout.addWidget(self.width_edit, row, 2, 1, 2)
-
-        row = row + 1
-
-        label = QLabel("<b>Height</b>:", self)
-        tab_layout.addWidget(label, row, 0, 1, 2)
+        param_layout.addRow(
+            "<b>Width</b>:",
+            self.width_edit
+        )
 
         bottom = 0.00000000001
         top    = self.frac_area['imagHeight']
         self.height_edit = QLineEdit(self)
         self.height_edit.setText(str(self.const_frac_area['imagHeight']))
         self.height_edit.setValidator(double_validator(bottom, top, 15))
-        self.height_edit.setFixedWidth(160)
         self.height_edit.textChanged.connect(update_complex_ratio)
-        tab_layout.addWidget(self.height_edit, row, 2, 1, 2)
+        param_layout.addRow(
+            "<b>Height</b>:",
+            self.height_edit
+        )
 
-        row = row + 1
+        tab_layout.addLayout(param_layout, row, 0, 4, 4)
+
+        row = row + 4
 
         text = "Ratio (Width,Height) of complex area is 1.78:1"
         self.complex_ratio = QLabel(text, self)
@@ -1105,6 +945,161 @@ class MainWindow(QMainWindow):
         tab_layout.addWidget(create_line(), row, 0, 1, 4)
 
         self.log.exit("main_tab")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def new_cp_tab(self, tab_layout):
+        self.log.entry("new_cp_tab(tab_layout)")
+
+        spin   = [[None for _ in range(3)] for _ in range(4)]
+        vector = [[0.00 for _ in range(3)] for _ in range(4)]
+
+        self.new_cp   = {}
+        self.bg_color = QColor("black")
+
+        #
+        # Build the user interface
+        #
+
+        name_lbl   = QLabel("<b>Name of color palette: </b>")
+        name_edit  = QLineEdit(self)
+        name_edit.setText("New Color Palette")
+        layout = QHBoxLayout()
+        layout.addWidget(name_lbl)
+        layout.addWidget(name_edit)
+        tab_layout.addLayout(layout)
+
+        # Input for the 4 vectors
+
+        lbl_str ="<b>Cosine Palette-Method</b><br>"
+        lbl_str += "based on Inigo Quilez (https://iquilezles.org/)<br><br>"
+        lbl_str += "<b>Parameter input: [R,G,B]</b>"
+        vector_title = QLabel(lbl_str)
+        tab_layout.addWidget(vector_title)
+
+        vectors = ["Brightness", "Contrast", "Frequency", "Phase"]
+
+        row = 0
+        for item in vectors:
+            layout = QHBoxLayout()
+            desc = QLabel(f"<b>{item}:</b>", self)
+            layout.addWidget(desc, 1)
+            column = 0
+            for color in ["R: ", "G: ", "B: "]:
+                spin[row][column] = QDoubleSpinBox()
+                spin[row][column].setRange(0.0, 1.0)
+                spin[row][column].setSingleStep(0.01)
+                layout.addWidget(spin[row][column], 0)
+                column = column + 1
+            tab_layout.addLayout(layout)
+            row = row + 1
+            self.log.write(f"spin={spin}")
+
+        col_btn = QPushButton("Select background color", self)
+        tab_layout.addWidget(col_btn)
+
+        preview_label = QLabel()
+        preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        preview_label.setMinimumSize(300, 300)
+        preview_label.setStyleSheet("border: 1px dashed #999;")
+        preview_label.setText("Preview window")
+        tab_layout.addWidget(preview_label)
+
+        save_btn = QDialogButtonBox.Save
+        button_box = QDialogButtonBox(save_btn)
+        tab_layout.addWidget(button_box)
+
+        # ----------------------------------------------------------------------
+
+        def vector_to_cp():
+            self.new_cp['name'] = f"{name_edit.text()} (*)"
+            for row in range(4):
+                for column in range(3):
+                    vector[row][column] = spin[row][column].value()
+            self.new_cp['brightnessR'] = vector[0][0]
+            self.new_cp['brightnessG'] = vector[0][1]
+            self.new_cp['brightnessB'] = vector[0][2]
+            self.new_cp['contrastR']   = vector[1][0]
+            self.new_cp['contrastG']   = vector[1][1]
+            self.new_cp['contrastB']   = vector[1][2]
+            self.new_cp['frequencyR']  = vector[2][0]
+            self.new_cp['frequencyG']  = vector[2][1]
+            self.new_cp['frequencyB']  = vector[2][2]
+            self.new_cp['phaseR']      = vector[3][0]
+            self.new_cp['phaseG']      = vector[3][1]
+            self.new_cp['phaseB']      = vector[3][2]
+
+        def preview_cp():
+
+            vector_to_cp()
+            R, G, B, A = self.bg_color.getRgb()
+            self.new_cp['bg_R'] = R
+            self.new_cp['bg_G'] = G
+            self.new_cp['bg_B'] = B
+
+            ff    = FractalFrame()
+            image = QImage()
+
+            frac_area = {
+                'realOrigin' : -1.9,
+                'imagOrigin' : -1.2,
+                'realWidth'  : 2.43,
+                'imagHeight' : 2.43
+            }
+
+            orig_image = ff.mandelbrot_frame(
+                frac_area,
+                100,
+                250,
+                250,
+                self.new_cp
+            )
+            image = orig_image.scaledToWidth(
+                300,
+                Qt.TransformationMode.FastTransformation
+            )
+            pixmap = QPixmap.fromImage(image)
+            preview_label.setPixmap(pixmap)
+
+        def select_color():
+            new_bg_color = QColorDialog.getColor(
+                parent=self,
+                title="Select color"
+            )
+            if new_bg_color.isValid():
+                self.bg_color = new_bg_color
+                preview_label.setStyleSheet("")
+                preview_label.setText("")
+                preview_cp()
+
+        def save_cp():
+            vector_to_cp()
+            R, G, B , A = self.bg_color.getRgb()
+            self.new_cp['bg_R'] = R
+            self.new_cp['bg_G'] = G
+            self.new_cp['bg_B'] = B
+            self.cp_list.append(self.new_cp)
+            self.log.write(f"self.cp_list=\n{pp.pformat(self.cp_list)}")
+            self.save_color_palettes()
+            self.cp_combo.addItem(self.new_cp['name'])
+            self.cp_combo.setCurrentText(self.cp['name'])
+
+        # ----------------------------------------------------------------------
+
+        vectors = ["Brightness", "Contrast", "Frequency", "Phase"]
+        row = 0
+        for item in vectors:
+            column = 0
+            for color in ["R: ", "G: ", "B: "]:
+                spin[row][column].valueChanged.connect(preview_cp)
+                column = column + 1
+            row = row + 1
+        col_btn.clicked.connect(select_color)
+        button_box.clicked.connect(save_cp)
+
+        self.log.exit("new_cp_tab")
 
     #
     # -----------------------------------------------
@@ -1573,7 +1568,7 @@ class MainWindow(QMainWindow):
         ip_edit       = []
         width_edit    = []
         height_edit   = []
-        max_iter_edit = []
+        iter_lim_spin = []
         grab_btn      = []
 
         # ----------------------------------------------------------------------
@@ -1590,7 +1585,7 @@ class MainWindow(QMainWindow):
             ip_edit[item].setText(str(frac_area['imagOrigin']))
             width_edit[item].setText(str(frac_area['realWidth']))
             height_edit[item].setText(str(frac_area['imagHeight']))
-            max_iter_edit[item].setText(str(iter_lim))
+            iter_lim_spin[item].setValue(iter_lim)
 
             dd_width.setText(str(dd['width']))
             dd_height.setText(str(dd['height']))
@@ -1603,57 +1598,60 @@ class MainWindow(QMainWindow):
             for loop in range(0, 2, 1):
                 self.log.write(f"loop={loop}")
 
-                grid = QGridLayout()
-
                 title[loop].setAlignment(Qt.AlignmentFlag.AlignCenter)
                 tab_layout.addWidget(title[loop])
 
-                label = QLabel("<b>Origin of real part</b>:", self)
+                param_layout = QFormLayout()
+
                 bottom = self.frac_area['realOrigin']
                 top    = self.frac_area['realOrigin'] + self.frac_area['realWidth']
                 rp_edit.append(QLineEdit(self))
                 rp_edit[loop].setText(str(self.const_frac_area['realOrigin']))
                 rp_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
-                grid.addWidget(label, 0, 0)
-                grid.addWidget(rp_edit[loop], 0, 1)
+                param_layout.addRow(
+                    "<b>Origin of real part</b>:",
+                    rp_edit[loop]
+                )
 
-                label = QLabel("<b>Origin of imag. part</b>:", self)
                 bottom = self.frac_area['imagOrigin']
                 top    = self.frac_area['imagOrigin'] + self.frac_area['imagHeight']
                 ip_edit.append(QLineEdit(self))
                 ip_edit[loop].setText(str(self.const_frac_area['imagOrigin']))
                 ip_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
-                grid.addWidget(label, 1, 0)
-                grid.addWidget(ip_edit[loop], 1, 1)
+                param_layout.addRow(
+                    "<b>Origin of imag. part</b>:",
+                    ip_edit[loop]
+                )
 
-                label = QLabel("<b>Width</b>:", self)
                 bottom = 0.00000000001
                 top    = self.frac_area['realWidth']
                 width_edit.append(QLineEdit(self))
                 width_edit[loop].setText(str(self.const_frac_area['realWidth']))
                 width_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
-                grid.addWidget(label, 2, 0)
-                grid.addWidget(width_edit[loop], 2, 1)
+                param_layout.addRow(
+                    "<b>Width</b>:",
+                    width_edit[loop]
+                )
 
-                label = QLabel("<b>Height</b>:", self)
                 bottom = 0.00000000001
                 top    = self.frac_area['imagHeight']
                 height_edit.append(QLineEdit(self))
                 height_edit[loop].setText(str(self.const_frac_area['imagHeight']))
                 height_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
-                grid.addWidget(label, 3, 0)
-                grid.addWidget(height_edit[loop], 3, 1)
+                param_layout.addRow(
+                    "<b>Height</b>:",
+                    height_edit[loop]
+                )
 
-                label = QLabel("<b>Maximum iterations</b>:", self)
-                bottom = 100
-                top    = 5000
-                max_iter_edit.append(QLineEdit(self))
-                max_iter_edit[loop].setText(str(self.const_iter_lim))
-                max_iter_edit[loop].setValidator(QIntValidator(bottom, top))
-                grid.addWidget(label, 4, 0)
-                grid.addWidget(max_iter_edit[loop], 4, 1)
+                iter_lim_spin.append(QSpinBox())
+                iter_lim_spin[loop].setRange(100, 10000)
+                iter_lim_spin[loop].setValue(self.const_iter_lim)
+                param_layout.addRow(
+                    "<b>Iteration limit</b>:",
+                    iter_lim_spin[loop]
+                )
 
-                tab_layout.addLayout(grid)
+                tab_layout.addLayout(param_layout)
 
                 # "Grab" Button
                 grab_btn.append(QPushButton('Grab current Mandelbrot set', self))
@@ -1788,7 +1786,7 @@ class MainWindow(QMainWindow):
                 ip_edit[loop].setText(str(self.const_frac_area['imagOrigin']))
                 width_edit[loop].setText(str(self.const_frac_area['realWidth']))
                 height_edit[loop].setText(str(self.const_frac_area['imagHeight']))
-                max_iter_edit[loop].setText(str(self.const_iter_lim))
+                iter_lim_spin[loop].setValue(self.const_iter_lim)
 
             cp_combo.setCurrentText(self.cp['name'])
 
@@ -1824,8 +1822,8 @@ class MainWindow(QMainWindow):
             height.append(float(height_edit[1].text()))
 
             iter_lim = []
-            iter_lim.append(int(max_iter_edit[0].text()))
-            iter_lim.append(int(max_iter_edit[1].text()))
+            iter_lim.append(iter_lim_spin[0].value())
+            iter_lim.append(iter_lim_spin[1].value())
 
             if statistics.isChecked():
                 self.video_statistics = True
