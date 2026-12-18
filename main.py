@@ -780,7 +780,12 @@ class MainWindow(QMainWindow):
         self.x_dim_spin.setRange(500, 10000)
         self.x_dim_spin.setSingleStep(1)
         self.x_dim_spin.valueChanged.connect(update_draw_ratio)
-        tab_layout.addWidget(self.x_dim_spin, row, 1, Qt.AlignmentFlag.AlignHCenter)
+        tab_layout.addWidget(
+            self.x_dim_spin,
+            row,
+            1,
+            Qt.AlignmentFlag.AlignHCenter
+        )
 
         label = QLabel("<b>y-Dim</b>:", self)
         tab_layout.addWidget(label, row, 2, Qt.AlignmentFlag.AlignRight)
@@ -789,7 +794,12 @@ class MainWindow(QMainWindow):
         self.y_dim_spin.setRange(500, 10000)
         self.y_dim_spin.setSingleStep(1)
         self.y_dim_spin.valueChanged.connect(update_draw_ratio)
-        tab_layout.addWidget(self.y_dim_spin, row, 3, Qt.AlignmentFlag.AlignHCenter)
+        tab_layout.addWidget(
+            self.y_dim_spin,
+            row,
+            3,
+            Qt.AlignmentFlag.AlignHCenter
+        )
 
         row = row + 1
 
