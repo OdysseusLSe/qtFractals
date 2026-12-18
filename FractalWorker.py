@@ -134,10 +134,10 @@ class FractalWorker(QObject):
         pixels[:, :, 2] = self.cp['bg_B']
         pixels[:, :, 3] = 255
 
-        x_step      = self.frac_area['realWidth']  / width
-        y_step      = self.frac_area['imagHeight'] / height
-        real_origin = self.frac_area['realOrigin']
-        imag_origin = self.frac_area['imagOrigin']
+        x_step      = self.frac_area['r_width']  / width
+        y_step      = self.frac_area['i_height'] / height
+        real_origin = self.frac_area['r_origin']
+        imag_origin = self.frac_area['i_origin']
         real_parts  = real_origin + np.arange(width) * x_step
         julia_real  = self.julia_c.real
         julia_imag  = self.julia_c.imag
@@ -226,10 +226,10 @@ class FractalWorker(QObject):
         pixels[:, :, 2] = self.cp['bg_B']
         pixels[:, :, 3] = 255
 
-        x_step      = self.frac_area['realWidth']  / width
-        y_step      = self.frac_area['imagHeight'] / height
-        real_origin = self.frac_area['realOrigin']
-        imag_origin = self.frac_area['imagOrigin']
+        x_step      = self.frac_area['r_width']  / width
+        y_step      = self.frac_area['i_height'] / height
+        real_origin = self.frac_area['r_origin']
+        imag_origin = self.frac_area['i_origin']
         real_parts  = real_origin + np.arange(width) * x_step
 
         calc_time = 0.0

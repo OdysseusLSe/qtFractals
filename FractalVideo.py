@@ -16,72 +16,24 @@
 # If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
 #
 
-import argparse
 import cv2
 import copy
 import json
-import math
-import platform
 import re
-import sys
 import time
 
 import logging as pylog
 import matplotlib.pyplot as plt
-import multiprocessing as mp
 import pprint as pp
 
 
 from matplotlib.patches import Rectangle
 from pathlib import Path
-from platformdirs import user_cache_path, user_log_path
+from platformdirs import user_cache_path
 
-from PySide6 import QtWidgets
-from PySide6.QtCore import (
-    QFile,
-    QIODevice,
-    QJsonDocument,
-    QLocale,
-    QObject,
-    Qt,
-    QThread,
-    QTextStream,
-    QUrl
-)
-from PySide6.QtGui import (
-    QAction,
-    QColor,
-    QDoubleValidator,
-    QIcon,
-    QImage,
-    QIntValidator,
-    QKeySequence,
-    QPixmap
-)
-from PySide6.QtWidgets import (
-    QCheckBox,
-    QComboBox,
-    QColorDialog,
-    QDialog,
-    QDialogButtonBox,
-    QDoubleSpinBox,
-    QFileDialog,
-    QFrame,
-    QGridLayout,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QMainWindow,
-    QMenu,
-    QMessageBox,
-    QPushButton,
-    QSizePolicy,
-    QSpinBox,
-    QStatusBar,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget
-)
+from PySide6.QtCore import QObject, Qt, QThread
+from PySide6.QtGui import QImage, QPixmap
+from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox
 
 from FrameCreator import FrameCreator
 
@@ -220,10 +172,10 @@ class FractalVideo(QObject):
             current_il = iter_lim[0] + int((iter_lim[1] - iter_lim[0]) * factor)
 
             frac_area = {
-                'realOrigin': current_cr - current_width  / 2,
-                'imagOrigin': current_ci - current_height / 2,
-                'realWidth' : current_width,
-                'imagHeight': current_height
+                'r_origin': current_cr - current_width  / 2,
+                'i_origin': current_ci - current_height / 2,
+                'r_width' : current_width,
+                'i_height': current_height
             }
             parameters.append((
                 step, frac_area, current_il, dd_width, dd_height, cp, dir_path

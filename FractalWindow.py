@@ -37,10 +37,10 @@ from PySide6.QtWidgets import QMainWindow
 from FractalWorker import FractalWorker
 from Logging import Logging
 
+
 #
 # -----------------------------------------------
 #
-
 
 class FractalWindow(QMainWindow):
 
@@ -155,22 +155,22 @@ class FractalWindow(QMainWindow):
         self.log.write(f"frac_area={self.frac_area}")
 
         # Size of the pixel in the complex plane
-        xStep = self.frac_area['realWidth'] / self.draw_dim['width']
-        yStep = self.frac_area['imagHeight'] / self.draw_dim['height']
+        xStep = self.frac_area['r_width'] / self.draw_dim['width']
+        yStep = self.frac_area['i_height'] / self.draw_dim['height']
 
         x_shift = (rect.left() - self.offset_x) * self.scaling_factor
         y_shift = (rect.top()  - self.offset_y) * self.scaling_factor
-        real_orig = self.frac_area['realOrigin'] + x_shift * xStep
-        imag_orig = self.frac_area['imagOrigin'] + y_shift * yStep
+        real_orig = self.frac_area['r_origin'] + x_shift * xStep
+        imag_orig = self.frac_area['i_origin'] + y_shift * yStep
 
         real_width  = rect.width()  * xStep * self.scaling_factor
         imag_height = rect.height() * yStep * self.scaling_factor
 
         self.calc_area = {
-            'realOrigin' : real_orig,
-            'imagOrigin' : imag_orig,
-            'realWidth'  : real_width,
-            'imagHeight' : imag_height
+            'r_origin' : real_orig,
+            'i_origin' : imag_orig,
+            'r_width'  : real_width,
+            'i_height' : imag_height
         }
         self.log.write(f"self.calc_area={self.calc_area}")
 
@@ -230,8 +230,8 @@ class FractalWindow(QMainWindow):
         y = self.sel_point.y()
         self.log.write(f"x,y={x},{y}")
 
-        x = self.frac_area['realOrigin'] + x * self.frac_area['realWidth'] / self.draw_dim['width']
-        y = self.frac_area['imagOrigin'] + y * self.frac_area['imagHeight'] / self.draw_dim['height']
+        x = self.frac_area['r_origin'] + x * self.frac_area['r_width'] / self.draw_dim['width']
+        y = self.frac_area['i_origin'] + y * self.frac_area['i_height'] / self.draw_dim['height']
         self.julia_c = complex(x, y)
         self.log.write(f"self.julia_c={self.julia_c}")
 
@@ -349,10 +349,10 @@ class FractalWindow(QMainWindow):
         self.log.write("frac_area=" + str(self.frac_area))
         self.log.write("calc_area=" + str(self.calc_area))
 
-        ro = self.calc_area['realOrigin']
-        io = self.calc_area['imagOrigin']
-        rw = self.calc_area['realWidth']
-        ih = self.calc_area['imagHeight']
+        ro = self.calc_area['r_origin']
+        io = self.calc_area['i_origin']
+        rw = self.calc_area['r_width']
+        ih = self.calc_area['i_height']
         status = f"--- Rectangle: Real part: {ro:.15f}, Imag part: {io:.15f}, "
         status = status + f"Width: {rw:.15f}, Height: {ih:.15f}"
 
@@ -372,10 +372,10 @@ class FractalWindow(QMainWindow):
             self.sel_end = event.position().toPoint()
             self.update()
 
-        ro = self.calc_area['realOrigin']
-        io = self.calc_area['imagOrigin']
-        rw = self.calc_area['realWidth']
-        ih = self.calc_area['imagHeight']
+        ro = self.calc_area['r_origin']
+        io = self.calc_area['i_origin']
+        rw = self.calc_area['r_width']
+        ih = self.calc_area['i_height']
         self.log.write(f"ro,io,rw,ih={ro},{io},{rw},{ih}")
 
         window_title = "Selected coordinates: "
@@ -726,10 +726,10 @@ class FractalWindow(QMainWindow):
 
         if title == "":
 
-            ro = self.frac_area['realOrigin']
-            io = self.frac_area['imagOrigin']
-            rw = self.frac_area['realWidth']
-            ih = self.frac_area['imagHeight']
+            ro = self.frac_area['r_origin']
+            io = self.frac_area['i_origin']
+            rw = self.frac_area['r_width']
+            ih = self.frac_area['i_height']
 
             w = self.draw_dim['width']
             h = self.draw_dim['height']

@@ -56,10 +56,10 @@ def fc_mandelbrot_frame(parameters):
 
     frac_area = copy.copy(frac_area)
 
-    x_step = frac_area['realWidth'] / dd_width
-    y_step = frac_area['imagHeight'] / dd_height
-    real_origin = frac_area['realOrigin']
-    imag_origin = frac_area['imagOrigin']
+    x_step = frac_area['r_width'] / dd_width
+    y_step = frac_area['i_height'] / dd_height
+    real_origin = frac_area['r_origin']
+    imag_origin = frac_area['i_origin']
 
     pixels = np.empty((dd_height, dd_width, 4), dtype=np.uint8)
     pixels[:, :, 0] = cp['bg_R']

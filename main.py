@@ -16,8 +16,6 @@
 # If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
 #
 
-# from pickle import TRUE
-
 import argparse
 import copy
 import json
@@ -30,7 +28,6 @@ import logging as pylog
 import multiprocessing as mp
 import pprint as pp
 
-# from pathlib import Path
 from platformdirs import user_data_path, user_log_path
 
 from PySide6.QtCore import (
@@ -88,7 +85,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261218.1"
+APP_VERSION = "v2.261218.2"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -105,7 +102,7 @@ class MainWindow(QMainWindow):
         QMainWindow.__init__(self)
         self.log = Logging("MainWindow")
 
-        self.setWindowTitle(f"{APP_NAME} {APP_VERSION}")
+        self.setWindowTitle(f"{APP_NAME}")
         self.setWindowFlag(Qt.WindowMaximizeButtonHint, False)
 
         self.log.write(f"--- {APP_NAME} {APP_VERSION} ---")
@@ -712,20 +709,20 @@ class MainWindow(QMainWindow):
 
         param_layout = QFormLayout()
 
-        bottom = self.frac_area['realOrigin']
-        top    = self.frac_area['realOrigin'] + self.frac_area['realWidth']
+        bottom = self.frac_area['r_origin']
+        top    = self.frac_area['r_origin'] + self.frac_area['r_width']
         self.rp_edit = QLineEdit(self)
-        self.rp_edit.setText(str(self.const_frac_area['realOrigin']))
+        self.rp_edit.setText(str(self.const_frac_area['r_origin']))
         self.rp_edit.setValidator(double_validator(bottom, top, 15))
         param_layout.addRow(
             "<b>Origin of real part</b>:",
             self.rp_edit
         )
 
-        bottom = self.frac_area['imagOrigin']
-        top    = self.frac_area['imagOrigin'] + self.frac_area['imagHeight']
+        bottom = self.frac_area['i_origin']
+        top    = self.frac_area['i_origin'] + self.frac_area['i_height']
         self.ip_edit = QLineEdit(self)
-        self.ip_edit.setText(str(self.const_frac_area['imagOrigin']))
+        self.ip_edit.setText(str(self.const_frac_area['i_origin']))
         self.ip_edit.setValidator(double_validator(bottom, top, 15))
         param_layout.addRow(
             "<b>Origin of imag. part</b>:",
@@ -733,9 +730,9 @@ class MainWindow(QMainWindow):
         )
 
         bottom = 0.00000000001
-        top    = self.frac_area['realWidth']
+        top    = self.frac_area['r_width']
         self.width_edit = QLineEdit(self)
-        self.width_edit.setText(str(self.const_frac_area['realWidth']))
+        self.width_edit.setText(str(self.const_frac_area['r_width']))
         self.width_edit.setValidator(double_validator(bottom, top, 15))
         self.width_edit.textChanged.connect(update_complex_ratio)
         param_layout.addRow(
@@ -744,9 +741,9 @@ class MainWindow(QMainWindow):
         )
 
         bottom = 0.00000000001
-        top    = self.frac_area['imagHeight']
+        top    = self.frac_area['i_height']
         self.height_edit = QLineEdit(self)
-        self.height_edit.setText(str(self.const_frac_area['imagHeight']))
+        self.height_edit.setText(str(self.const_frac_area['i_height']))
         self.height_edit.setValidator(double_validator(bottom, top, 15))
         self.height_edit.textChanged.connect(update_complex_ratio)
         param_layout.addRow(
@@ -1043,10 +1040,10 @@ class MainWindow(QMainWindow):
             image = QImage()
 
             frac_area = {
-                'realOrigin' : -1.9,
-                'imagOrigin' : -1.2,
-                'realWidth'  : 2.43,
-                'imagHeight' : 2.43
+                'r_origin' : -1.9,
+                'i_origin' : -1.2,
+                'r_width'  : 2.43,
+                'i_height' : 2.43
             }
 
             orig_image = ff.mandelbrot_frame(
@@ -1133,10 +1130,10 @@ class MainWindow(QMainWindow):
     def reset(self):
         self.log.entry("reset")
 
-        self.rp_edit.setText(str(self.const_frac_area['realOrigin']))
-        self.ip_edit.setText(str(self.const_frac_area['imagOrigin']))
-        self.width_edit.setText(str(self.const_frac_area['realWidth']))
-        self.height_edit.setText(str(self.const_frac_area['imagHeight']))
+        self.rp_edit.setText(str(self.const_frac_area['r_origin']))
+        self.ip_edit.setText(str(self.const_frac_area['i_origin']))
+        self.width_edit.setText(str(self.const_frac_area['r_width']))
+        self.height_edit.setText(str(self.const_frac_area['i_height']))
 
         self.x_dim_spin.setValue(self.const_draw_dim['width'])
         self.y_dim_spin.setValue(self.const_draw_dim['height'])
@@ -1242,10 +1239,10 @@ class MainWindow(QMainWindow):
 
         # Default coordinates of the fractal (HD ratio)
         self.frac_area = {
-            'realOrigin' : -2.6,
-            'imagOrigin' : -1.2,
-            'realWidth'  : 4.33,
-            'imagHeight' : 2.43
+            'r_origin' : -2.6,
+            'i_origin' : -1.2,
+            'r_width'  : 4.33,
+            'i_height' : 2.43
         }
         self.const_frac_area = copy.copy(self.frac_area)
 
@@ -1363,10 +1360,10 @@ class MainWindow(QMainWindow):
             return
 
         self.frac_area = {
-            'realOrigin': ro,
-            'imagOrigin': io,
-            'realWidth' : rw,
-            'imagHeight': ih
+            'r_origin': ro,
+            'i_origin': io,
+            'r_width' : rw,
+            'i_height': ih
         }
         self.log.write(f"self.frac_area={self.frac_area}")
 
@@ -1500,10 +1497,10 @@ class MainWindow(QMainWindow):
 
             # Adapt text fields to current values
 
-            self.rp_edit.setText(str(self.frac_area['realOrigin']))
-            self.ip_edit.setText(str(self.frac_area['imagOrigin']))
-            self.width_edit.setText(str(self.frac_area['realWidth']))
-            self.height_edit.setText(str(self.frac_area['imagHeight']))
+            self.rp_edit.setText(str(self.frac_area['r_origin']))
+            self.ip_edit.setText(str(self.frac_area['i_origin']))
+            self.width_edit.setText(str(self.frac_area['r_width']))
+            self.height_edit.setText(str(self.frac_area['i_height']))
 
             self.x_dim_spin.setValue(self.draw_dim['width'])
             self.y_dim_spin.setValue(self.draw_dim['height'])
@@ -1581,10 +1578,10 @@ class MainWindow(QMainWindow):
 
         def grab(item):
             frac_area, dd, iter_lim, fd, jc = self.fw.get_parameters()
-            rp_edit[item].setText(str(frac_area['realOrigin']))
-            ip_edit[item].setText(str(frac_area['imagOrigin']))
-            width_edit[item].setText(str(frac_area['realWidth']))
-            height_edit[item].setText(str(frac_area['imagHeight']))
+            rp_edit[item].setText(str(frac_area['r_origin']))
+            ip_edit[item].setText(str(frac_area['i_origin']))
+            width_edit[item].setText(str(frac_area['r_width']))
+            height_edit[item].setText(str(frac_area['i_height']))
             iter_lim_spin[item].setValue(iter_lim)
 
             dd_width.setText(str(dd['width']))
@@ -1603,20 +1600,20 @@ class MainWindow(QMainWindow):
 
                 param_layout = QFormLayout()
 
-                bottom = self.frac_area['realOrigin']
-                top    = self.frac_area['realOrigin'] + self.frac_area['realWidth']
+                bottom = self.frac_area['r_origin']
+                top    = self.frac_area['r_origin'] + self.frac_area['r_width']
                 rp_edit.append(QLineEdit(self))
-                rp_edit[loop].setText(str(self.const_frac_area['realOrigin']))
+                rp_edit[loop].setText(str(self.const_frac_area['r_origin']))
                 rp_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
                 param_layout.addRow(
                     "<b>Origin of real part</b>:",
                     rp_edit[loop]
                 )
 
-                bottom = self.frac_area['imagOrigin']
-                top    = self.frac_area['imagOrigin'] + self.frac_area['imagHeight']
+                bottom = self.frac_area['i_origin']
+                top    = self.frac_area['i_origin'] + self.frac_area['i_height']
                 ip_edit.append(QLineEdit(self))
-                ip_edit[loop].setText(str(self.const_frac_area['imagOrigin']))
+                ip_edit[loop].setText(str(self.const_frac_area['i_origin']))
                 ip_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
                 param_layout.addRow(
                     "<b>Origin of imag. part</b>:",
@@ -1624,9 +1621,9 @@ class MainWindow(QMainWindow):
                 )
 
                 bottom = 0.00000000001
-                top    = self.frac_area['realWidth']
+                top    = self.frac_area['r_width']
                 width_edit.append(QLineEdit(self))
-                width_edit[loop].setText(str(self.const_frac_area['realWidth']))
+                width_edit[loop].setText(str(self.const_frac_area['r_width']))
                 width_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
                 param_layout.addRow(
                     "<b>Width</b>:",
@@ -1634,9 +1631,9 @@ class MainWindow(QMainWindow):
                 )
 
                 bottom = 0.00000000001
-                top    = self.frac_area['imagHeight']
+                top    = self.frac_area['i_height']
                 height_edit.append(QLineEdit(self))
-                height_edit[loop].setText(str(self.const_frac_area['imagHeight']))
+                height_edit[loop].setText(str(self.const_frac_area['i_height']))
                 height_edit[loop].setValidator(QDoubleValidator(bottom, top, 15))
                 param_layout.addRow(
                     "<b>Height</b>:",
@@ -1782,10 +1779,10 @@ class MainWindow(QMainWindow):
             self.log.entry("reset_clicked()")
 
             for loop in range(0, 2, 1):
-                rp_edit[loop].setText(str(self.const_frac_area['realOrigin']))
-                ip_edit[loop].setText(str(self.const_frac_area['imagOrigin']))
-                width_edit[loop].setText(str(self.const_frac_area['realWidth']))
-                height_edit[loop].setText(str(self.const_frac_area['imagHeight']))
+                rp_edit[loop].setText(str(self.const_frac_area['r_origin']))
+                ip_edit[loop].setText(str(self.const_frac_area['i_origin']))
+                width_edit[loop].setText(str(self.const_frac_area['r_width']))
+                height_edit[loop].setText(str(self.const_frac_area['i_height']))
                 iter_lim_spin[loop].setValue(self.const_iter_lim)
 
             cp_combo.setCurrentText(self.cp['name'])
