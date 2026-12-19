@@ -1,0 +1,11 @@
+v2.261219.1:
+- External: Introduced toolbar via QToolBar (PySide6).
+
+v2.261218.2:
+- Internal: Dictionaries refactored.
+
+v2.261218.1:
+- Internal: Optimization of layout via QFormLayout (PySide6).
+
+v2.261217.3:
+- External: Adapted README to current version and features.

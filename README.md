@@ -1,7 +1,7 @@
 # qtFractals
 
-App to calculate fractals with Python &amp; Qt (PySide6). The following text and
-images are based on qtFractals v2.261217.3.
+App to calculate fractals with Python and Qt (PySide6). The following text and
+images are based on qtFractals v2.261219.1.
 
 ## Introduction
 
@@ -28,9 +28,16 @@ published.
 
 ## "Main" tab, "Video" tab, and "New color palette" tab
 
+Above of each tab you see the toolbar (icons for quick actions):
+
+<!-- ![Toolbar](docs/toolbar.png) --> <img src="docs/toolbar.png" alt=Toolbar" style="width:90%; height:auto;">
+
+The screenshots below show the three tabs of the main window:
+
 <!-- ![Main tab / Video tab / New color palette tab](docs/mvn_trans.png) --> <img src="docs/mvn_trans.png" alt="Main tab / Video tab / New color palette tab" style="width:90%; height:auto;">
 
-The left screenshot shows the **"Main" tab**:
+The left screenshot shows the **"Main" tab**. This tab is the anchor for the
+other two tabs.
 
 - The first third part provides input fields for complex parameters: **origin
   coordinates of the complex area** separated by the real part

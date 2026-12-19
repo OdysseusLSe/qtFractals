@@ -46,8 +46,7 @@ from PySide6.QtGui import (
     QImage,
     QIntValidator,
     QKeySequence,
-    QPixmap,
-    QShortcut
+    QPixmap
 )
 from PySide6 import QtWidgets
 from PySide6.QtWidgets import (
@@ -71,6 +70,7 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QStatusBar,
     QTabWidget,
+    QToolBar,
     QVBoxLayout,
     QWidget
 )
@@ -85,7 +85,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261218.2"
+APP_VERSION = "v2.261219.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -101,9 +101,6 @@ class MainWindow(QMainWindow):
     def __init__(self, path_2_icon):
         QMainWindow.__init__(self)
         self.log = Logging("MainWindow")
-
-        self.setWindowTitle(f"{APP_NAME}")
-        self.setWindowFlag(Qt.WindowMaximizeButtonHint, False)
 
         self.log.write(f"--- {APP_NAME} {APP_VERSION} ---")
         self.log.entry(f"__init__('{path_2_icon}')")
@@ -136,7 +133,7 @@ class MainWindow(QMainWindow):
         self.status_bar.addWidget(self.status_lbl, 1)
 
         # Build the menu bar with all the menus and actions
-        self.build_menu_bar()
+        self.define_actions()
 
         # Set default values for fractal area, drawing dimensions, iteration
         # limit, and color palette
@@ -170,42 +167,33 @@ class MainWindow(QMainWindow):
         main_container = QWidget()
         main_layout    = QVBoxLayout()
 
-        tabs = QTabWidget()
-        tabs.setTabPosition(QTabWidget.TabPosition.West)
-        tabs.setMovable(True)
+        self.tabs = QTabWidget()
+        self.tabs.setTabPosition(QTabWidget.TabPosition.West)
+        self.tabs.setMovable(True)
 
         # Title of the main window
-        self.setWindowTitle(APP_NAME + " " + APP_VERSION)
+        self.setWindowTitle(APP_NAME)
+        self.setWindowFlag(Qt.WindowMaximizeButtonHint, False)
 
         parameter_layout = QGridLayout()
         self.main_tab(parameter_layout)
         parameter_container = QWidget()
         parameter_container.setLayout(parameter_layout)
-        tabs.addTab(parameter_container, "Main")
+        self.tabs.addTab(parameter_container, "Main")
 
         video_layout = QVBoxLayout()
         self.video_tab(video_layout)
         video_container = QWidget()
         video_container.setLayout(video_layout)
-        tabs.addTab(video_container, "Video")
+        self.tabs.addTab(video_container, "Video")
 
         new_cp_layout = QVBoxLayout()
         self.new_cp_tab(new_cp_layout)
         new_cp_container = QWidget()
         new_cp_container.setLayout(new_cp_layout)
-        tabs.addTab(new_cp_container, "New color palette")
+        self.tabs.addTab(new_cp_container, "New color palette")
 
-        QShortcut(QKeySequence("Ctrl+Shift+M"), self).activated.connect(
-            lambda: tabs.setCurrentIndex(0)
-        )
-        QShortcut(QKeySequence("Ctrl+Shift+V"), self).activated.connect(
-            lambda: tabs.setCurrentIndex(1)
-        )
-        QShortcut(QKeySequence("Ctrl+Shift+N"), self).activated.connect(
-            lambda: tabs.setCurrentIndex(2)
-        )
-
-        main_layout.addWidget(tabs)
+        main_layout.addWidget(self.tabs)
 
         # Progress bar
         self.progress_bar = QtWidgets.QProgressBar(self)
@@ -221,72 +209,6 @@ class MainWindow(QMainWindow):
         self.setMaximumSize(self.sizeHint())
 
         self.log.exit("build_main_window")
-
-    #
-    # -----------------------------------------------
-    #
-
-    def build_menu_bar(self):
-        self.log.entry("build_menu_bar()")
-
-        self.status_lbl.setText("Ready")
-
-        # Create the menu bar
-        menu_bar = self.menuBar()
-
-        # Create the "File" menu
-        file_menu = QMenu("&File", self)
-        menu_bar.addMenu(file_menu)
-
-        # Create the "Save" action
-        self.save_action = QAction("&Save", self)
-        self.save_action.setShortcut(QKeySequence("Ctrl+S"))
-        self.save_action.setStatusTip("Save image")
-        self.save_action.triggered.connect(self.save_image)
-        file_menu.addAction(self.save_action)
-
-        # Create the "Quit" action
-        self.quit_action = QAction("&Quit", self)
-        self.quit_action.setShortcut(QKeySequence("Ctrl+Q"))
-        self.quit_action.setStatusTip("Quit qtFractals")
-        self.quit_action.triggered.connect(self.end_app)
-        file_menu.addAction(self.quit_action)
-
-        # Create the "Misc" menu
-        misc_menu = QMenu("&Misc", self)
-        menu_bar.addMenu(misc_menu)
-
-        # Create the "Show history" action
-        self.shis_action = QAction("Show &history", self)
-        self.shis_action.setShortcut(QKeySequence("Ctrl+Shift+H"))
-        self.shis_action.setStatusTip("Show history")
-        self.shis_action.triggered.connect(self.show_history)
-        misc_menu.addAction(self.shis_action)
-
-        # Create the "Toggle theme" action
-        self.tt_action = QAction("Toggle &theme", self)
-        self.tt_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
-        self.tt_action.setStatusTip("Toggle theme")
-        self.tt_action.triggered.connect(self.toggle_theme)
-        misc_menu.addAction(self.tt_action)
-
-        # Create the "Help" menu
-        help_menu = QMenu("&Help", self)
-        menu_bar.addMenu(help_menu)
-
-        # Create the "Read me" action
-        self.read_action = QAction("&Readme", self)
-        self.read_action.setShortcut(QKeySequence("Ctrl+Shift+R"))
-        self.read_action.setStatusTip("Show Readme")
-        self.read_action.triggered.connect(self.show_readme)
-        help_menu.addAction(self.read_action)
-
-        # MAC FIX: Connect the menu's hovered signal to a custom slots pipeline
-        file_menu.hovered.connect(self.update_mac_status_bar)
-        misc_menu.hovered.connect(self.update_mac_status_bar)
-        help_menu.hovered.connect(self.update_mac_status_bar)
-
-        self.log.exit("build_menu_bar")
 
     #
     # -----------------------------------------------
@@ -393,6 +315,171 @@ class MainWindow(QMainWindow):
             self.y_dim_spin.setValue(4320)
 
         self.log.exit("dd_text_changed")
+
+    #
+    # -----------------------------------------------
+    #
+
+    def define_actions(self):
+        self.log.entry("define_actions()")
+
+        self.status_lbl.setText("Ready")
+
+        # Create menu bar
+        menu_bar = self.menuBar()
+
+        # Create the "File" menu
+        file_menu = QMenu("&File", self)
+        menu_bar.addMenu(file_menu)
+
+        # Create the "Save" action
+        self.save_action = QAction(
+            QIcon(":/ui/disk-black.png"), "&Save", self
+        )
+        self.save_action.setShortcut(QKeySequence("Ctrl+S"))
+        self.save_action.setStatusTip("Save image")
+        self.save_action.triggered.connect(self.save_image)
+        file_menu.addAction(self.save_action)
+
+        # Create the "Quit" action
+        self.quit_action = QAction(
+            QIcon(":/ui/switch.png"), "&Quit", self
+        )
+        self.quit_action.setShortcut(QKeySequence("Ctrl+Q"))
+        self.quit_action.setStatusTip("Quit qtFractals")
+        self.quit_action.triggered.connect(self.end_app)
+        file_menu.addAction(self.quit_action)
+
+        # Create the "Tab" menu
+        tabs_menu = QMenu("&Tab", self)
+        menu_bar.addMenu(tabs_menu)
+
+        # Create the "Main" action
+        self.main_action = QAction(
+            QIcon(":/ui/home.png"), "&Main tab", self
+        )
+        self.main_action.setShortcut(QKeySequence("Ctrl+Shift+M"))
+        self.main_action.setStatusTip("Main tab")
+        self.main_action.triggered.connect(
+            lambda: self.tabs.setCurrentIndex(0)
+        )
+        tabs_menu.addAction(self.main_action)
+
+        # Create the "Video" action
+        self.video_action = QAction(
+            QIcon(":/ui/film.png"), "&Video tab", self
+        )
+        self.video_action.setShortcut(QKeySequence("Ctrl+Shift+V"))
+        self.video_action.setStatusTip("Video tab")
+        self.video_action.triggered.connect(
+            lambda: self.tabs.setCurrentIndex(1)
+        )
+        tabs_menu.addAction(self.video_action)
+
+        # Create the "New color palette" action
+        self.ncp_action = QAction(
+            QIcon(":/ui/color.png"), "&New color palette tab", self
+        )
+        self.ncp_action.setShortcut(QKeySequence("Ctrl+Shift+N"))
+        self.ncp_action.setStatusTip("New color palette tab")
+        self.ncp_action.triggered.connect(
+            lambda: self.tabs.setCurrentIndex(2)
+        )
+        tabs_menu.addAction(self.ncp_action)
+
+        # Create the "Misc" menu
+        misc_menu = QMenu("&Misc", self)
+        menu_bar.addMenu(misc_menu)
+
+        # Create the "Show history" action
+        self.shis_action = QAction(
+            QIcon(":/ui/database.png"), "Show &history", self
+        )
+        self.shis_action.setShortcut(QKeySequence("Ctrl+Shift+H"))
+        self.shis_action.setStatusTip("Show history")
+        self.shis_action.triggered.connect(self.show_history)
+        misc_menu.addAction(self.shis_action)
+
+        # Create the "Toggle theme" action
+        self.tt_action = QAction(
+            QIcon(":/ui/ui-color-picker-default.png"), "Toggle &theme", self
+        )
+        self.tt_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
+        self.tt_action.setStatusTip("Toggle theme")
+        self.tt_action.triggered.connect(self.toggle_theme)
+        misc_menu.addAction(self.tt_action)
+
+        # Create the "Help" menu
+        help_menu = QMenu("&Help", self)
+        menu_bar.addMenu(help_menu)
+
+        # Create the "Read me" action
+        self.read_action = QAction(
+            QIcon(":/ui/information.png"), "&Readme", self
+        )
+        self.read_action.setShortcut(QKeySequence("Ctrl+Shift+R"))
+        self.read_action.setStatusTip("Show Readme")
+        self.read_action.triggered.connect(self.show_readme)
+        help_menu.addAction(self.read_action)
+
+        # Create tool bar
+
+        tool_bar = QToolBar("toolBar")
+        tool_bar.setToolButtonStyle(Qt.ToolButtonIconOnly)
+        tool_bar.setMovable(False)
+        self.addToolBar(tool_bar)
+
+        # Tabs action
+        tool_bar.addAction(self.main_action)
+        tool_bar.addAction(self.video_action)
+        tool_bar.addAction(self.ncp_action)
+
+        tool_bar.addSeparator()
+
+        spacer = QWidget()
+        spacer.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred)
+        tool_bar.addWidget(spacer)
+
+        # File action
+        tool_bar.addAction(self.save_action)
+
+        tool_bar.addSeparator()
+
+        # Misc action
+        tool_bar.addAction(self.shis_action)
+        tool_bar.addAction(self.tt_action)
+
+        tool_bar.addSeparator()
+
+        spacer = QWidget()
+        spacer.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred)
+        tool_bar.addWidget(spacer)
+
+        # Help action
+        tool_bar.addAction(self.read_action)
+
+        tool_bar.addSeparator()
+
+        spacer = QWidget()
+        spacer.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred)
+        tool_bar.addWidget(spacer)
+
+        # File/qtFractals action
+        tool_bar.addAction(self.quit_action)
+
+        # MAC FIX: Connect the menu's hovered signal to a custom slots pipeline
+        file_menu.hovered.connect(self.update_mac_status_bar)
+        tabs_menu.hovered.connect(self.update_mac_status_bar)
+        misc_menu.hovered.connect(self.update_mac_status_bar)
+        help_menu.hovered.connect(self.update_mac_status_bar)
+
+        self.log.exit("define_actions")
 
     #
     # -----------------------------------------------
