@@ -240,3 +240,7 @@ Windows 11:\
 - `ui/stop.jpg`:
   [delete icons](https://www.flaticon.com/free-icons/delete),
   Delete icons created by Pixel perfect - Flaticon
+- All other icons:
+  [p.yusukekamiyamane](https://p.yusukekamiyamane.com/),
+  Fugue Icons created by
+  [Yusuke Kamiyamane](https://p.yusukekamiyamane.com/about/)
