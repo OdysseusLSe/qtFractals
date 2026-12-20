@@ -46,7 +46,13 @@ from Logging import Logging
 
 class FractalVideo(QObject):
 
-    def __init__(self, parent_window, APP_NAME, video_statistics):
+    def __init__(
+        self,
+        parent_window,
+        APP_NAME,
+        video_statistics,
+        iter_lim_lg
+    ):
         super().__init__()
 
         self.log = Logging("FractalVideo")
@@ -56,6 +62,7 @@ class FractalVideo(QObject):
         self.an = APP_NAME
         self.cd = user_cache_path(APP_NAME, "OdysseusLSe")
         self.vs = video_statistics
+        self.lg = iter_lim_lg
         self.stop_frame_creation = False
 
         # Video defaults
@@ -109,8 +116,8 @@ class FractalVideo(QObject):
         dd_width      = self.video_parameters['ddw']
         dd_height     = self.video_parameters['ddh']
         color_palette = self.video_parameters['cp']
-        fps           = self.video_parameters['sec']
-        sec           = self.video_parameters['fps']
+        fps           = self.video_parameters['fps']
+        sec           = self.video_parameters['sec']
         cpu           = self.video_parameters['cpu']
 
         cp = copy.copy(color_palette)
@@ -131,6 +138,14 @@ class FractalVideo(QObject):
         for step in range(num_of_frames):
             t = step / (num_of_frames - 1)
             ease_data.append(1 - ((1 - t) ** power) if zoom_in else t ** power)
+
+        iter_lim_list = []
+        if not self.lg:
+            iter_step = int((iter_lim[1] - iter_lim[0]) / num_of_frames)
+            iter_lim_list = [iter_lim[0]]
+            for step in range(1, num_of_frames):
+                value = iter_lim_list[step-1] + iter_step
+                iter_lim_list.append(value)
 
         # Create cache directory for video
         dir_time = time.time()
@@ -169,7 +184,11 @@ class FractalVideo(QObject):
             current_cr = cr_start + (cr_end - cr_start) * factor
             current_ci = ci_start + (ci_end - ci_start) * factor
 
-            current_il = iter_lim[0] + int((iter_lim[1] - iter_lim[0]) * factor)
+            if self.lg:
+                # Use logarithm to adapt the iteration limit
+                current_il = iter_lim[0] + int((iter_lim[1] - iter_lim[0]) * factor)
+            else:
+                current_il = iter_lim_list[step]
 
             frac_area = {
                 'r_origin': current_cr - current_width  / 2,
@@ -262,7 +281,8 @@ class FractalVideo(QObject):
         frame_list.sort()
         self.log.write(f"frame_list=\n{pp.pformat(frame_list)}")
 
-        for step in range(len(frame_list)):
+        num_of_frames = len(frame_list)
+        for step in range(num_of_frames):
             frame_name = frame_list[step]
             frame = cv2.imread(str(frame_name))
             video.write(frame)
@@ -278,14 +298,12 @@ class FractalVideo(QObject):
         log_name  = pylog.getLevelName(log_value)
         self.log.write(f"log_value,log_name={log_value},'{log_name}'")
 
-        fps = self.video_parameters['fps']
-        sec = self.video_parameters['sec']
-        lbl_text = f"{fps * sec} frames rendered in {video_time} seconds."
+        lbl_text = f"{num_of_frames} frames rendered in {video_time} seconds."
         self.pw.status_lbl.setText(lbl_text)
         self.log.write(lbl_text)
 
         if self.vs:
-            for step in range(len(frame_list)):
+            for step in range(num_of_frames):
                 frame_name = frame_list[step]
                 image = QImage(str(frame_name))
                 for i in range(len(self.video_frame_list)):
@@ -482,7 +500,7 @@ class FractalVideo(QObject):
 
         fig.canvas.mpl_connect("pick_event", on_pick)
 
-        ax2.set_yscale('log')
+        #ax2.set_yscale('log')
 
         ax2.set_xlabel("Frame")
         plot.set_ylabel('Seconds')

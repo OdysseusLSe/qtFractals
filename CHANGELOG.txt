@@ -1,3 +1,8 @@
+v2.261220.1:
+- For video rendering you may choose how the iteration limit may be adapted if
+  it differs from first and last frame: use logarithm for a smooth frame change
+  or disable it for a (significant) faster rendering.
+
 v2.261219.1:
 - External: Introduced toolbar via QToolBar (PySide6).
 

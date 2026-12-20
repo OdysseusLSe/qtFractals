@@ -85,7 +85,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261219.1"
+APP_VERSION = "v2.261220.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -1836,11 +1836,10 @@ class MainWindow(QMainWindow):
         self.video_statistics = False
         check_layout.addWidget(statistics)
 
-        iter_log = QCheckBox("Adapt iteration by log")
-        iter_log.setChecked(False)
-        # self.video_statistics = False
-        check_layout.addWidget(iter_log)
-        iter_log.setEnabled(False)
+        iter_lg = QCheckBox("Adapt iteration by log")
+        iter_lg.setChecked(False)
+        self.iter_lim_lg = False
+        check_layout.addWidget(iter_lg)
 
         tab_layout.addLayout(check_layout)
 
@@ -1890,7 +1889,7 @@ class MainWindow(QMainWindow):
             sec_spin.setValue(1)
             cpu_spin.setValue(1)
             statistics.setChecked(False)
-            iter_log.setChecked(False)
+            iter_lg.setChecked(False)
 
             self.log.exit("reset_clicked")
 
@@ -1926,6 +1925,13 @@ class MainWindow(QMainWindow):
                 self.video_statistics = False
                 self.log.write("self.video_statistics=False")
 
+            if iter_lg.isChecked():
+                self.iter_lim_lg = True
+                self.log.write("self.video_statistics=True")
+            else:
+                self.iter_lim_lg = False
+                self.log.write("self.video_statistics=False")
+
             self.video_parameters = {
                 'rp'  : real_part,
                 'ip'  : imag_part,
@@ -1943,7 +1949,12 @@ class MainWindow(QMainWindow):
 
             self.cp = copy.copy(temp_cp)
 
-            self.fv = FractalVideo(self, APP_NAME, self.video_statistics)
+            self.fv = FractalVideo(
+                self,
+                APP_NAME,
+                self.video_statistics,
+                self.iter_lim_lg
+            )
             self.fv.create_video(self.video_parameters)
             self.video_creation = True
 

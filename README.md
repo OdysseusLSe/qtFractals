@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python and Qt (PySide6). The following text and
-images are based on qtFractals v2.261219.1.
+images are based on qtFractals v2.261220.1.
 
 ## Introduction
 
@@ -81,7 +81,10 @@ Due to the time and ressource consuming video rendering, you may distribute the
 calculation to more than one (virtual) processor (CPU kernel). The calculation
 will be done in parallel! You may select from one to n-1 existing processors.
 There exist the option to provide detailled statistics for each frame of the
-rendering process: calculation time, used iteration limit, ...
+rendering process: calculation time, used iteration limit, ... Additionally for
+video rendering you may choose how the iteration limit may be adapted if it
+differs from first and last frame: use logarithm for a smooth frame change or
+disable it for a (significant) faster rendering.
 
 At the end of the rendering process you select the directory the video will be
 stored. During calculation and rendering the tab shows the progress. The
