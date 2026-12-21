@@ -85,7 +85,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261220.1"
+APP_VERSION = "v2.261221.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -1470,6 +1470,11 @@ class MainWindow(QMainWindow):
         }
         self.log.write(f"self.draw_dim={self.draw_dim}")
 
+        text = self.cp_combo.currentText()
+        for element in self.cp_list:
+            if text == element['name']:
+                self.cp = copy.copy(element)
+
         self.trigger_calculation()
         self.log.exit("start")
 
@@ -1788,7 +1793,6 @@ class MainWindow(QMainWindow):
 
         tab_layout.addLayout(row)
 
-        temp_cp = copy.copy(self.cp)
         row = QHBoxLayout()
         label  = QLabel("<b>Choose color palette:</b>")
         row.addWidget(label)
@@ -1932,6 +1936,11 @@ class MainWindow(QMainWindow):
                 self.iter_lim_lg = False
                 self.log.write("self.video_statistics=False")
 
+            text = cp_combo.currentText()
+            for element in self.cp_list:
+                if text == element['name']:
+                    self.cp = copy.copy(element)
+
             self.video_parameters = {
                 'rp'  : real_part,
                 'ip'  : imag_part,
@@ -1946,8 +1955,6 @@ class MainWindow(QMainWindow):
                 'cpu' : cpu_spin.value(),
                 'time': 0.0
             }
-
-            self.cp = copy.copy(temp_cp)
 
             self.fv = FractalVideo(
                 self,

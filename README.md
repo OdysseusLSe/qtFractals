@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python and Qt (PySide6). The following text and
-images are based on qtFractals v2.261220.1.
+images are based on qtFractals v2.261221.1.
 
 ## Introduction
 
@@ -135,7 +135,8 @@ In case you checked the option for "statistics" (see "Video" tab), the
 **"Statistics" window** will be presented. In the chart with the bars you see
 the calculation time of each frame by seconds. In the chart below you see the
 used iteration limit for each frame. Pressing the LMB on a bar, the
-corresponding frame will be shown as thumbnail.
+corresponding frame will be shown as thumbnail. It shows details: fractal area,
+iteration limit, and calculation time.
 
 ## Mouse and keyboard actions
 

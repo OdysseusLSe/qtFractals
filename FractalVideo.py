@@ -32,9 +32,14 @@ from pathlib import Path
 from platformdirs import user_cache_path
 
 from PySide6.QtCore import QObject, Qt, QThread
-from PySide6.QtGui import QImage, QPixmap
-from PySide6.QtWidgets import QFileDialog, QLabel, QMessageBox
-
+from PySide6.QtGui import QFontDatabase, QImage, QPixmap
+from PySide6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QLabel,
+    QMessageBox,
+    QVBoxLayout
+)
 from FrameCreator import FrameCreator
 
 from Logging import Logging
@@ -141,10 +146,12 @@ class FractalVideo(QObject):
 
         iter_lim_list = []
         if not self.lg:
-            iter_step = int((iter_lim[1] - iter_lim[0]) / num_of_frames)
-            iter_lim_list = [iter_lim[0]]
-            for step in range(1, num_of_frames):
-                value = iter_lim_list[step-1] + iter_step
+            if iter_lim[0] == iter_lim[1]:
+                iter_step = 0
+            else:
+                iter_step = (iter_lim[1] - iter_lim[0]) / num_of_frames
+            for step in range(num_of_frames):
+                value = int(iter_lim[0] + step * iter_step)
                 iter_lim_list.append(value)
 
         # Create cache directory for video
@@ -173,7 +180,8 @@ class FractalVideo(QObject):
         # Start calculation of frames and rendering of video
         #
 
-        parameters = []
+        self.frac_area_list = []
+        frame_parameters = []
         for step in range(num_of_frames):
 
             factor = ease_data[step]
@@ -196,13 +204,14 @@ class FractalVideo(QObject):
                 'r_width' : current_width,
                 'i_height': current_height
             }
-            parameters.append((
+            self.frac_area_list.append(frac_area)
+            frame_parameters.append((
                 step, frac_area, current_il, dd_width, dd_height, cp, dir_path
             ))
 
         # Create thread and worker
         self.thread = QThread()
-        self.worker = FrameCreator(parameters, cpu)
+        self.worker = FrameCreator(frame_parameters, cpu)
         self.worker.moveToThread(self.thread)
 
         #
@@ -391,21 +400,49 @@ class FractalVideo(QObject):
 
         item = {}
 
+        self.frame_window = QDialog()
+        layout = QVBoxLayout()
+
+        ro = self.frac_area_list[frame_number]['r_origin']
+        io = self.frac_area_list[frame_number]['i_origin']
+        rw = self.frac_area_list[frame_number]['r_width']
+        ih = self.frac_area_list[frame_number]['i_height']
+
         for i in range(len(self.video_frame_list)):
             item = self.video_frame_list[i]
             if item['frame_name'] == frame_string:
                 self.log.write(f"item['frame_name']='{item['frame_name']}'")
                 break
 
-        self.frame_window = QLabel()
-        self.frame_window.setPixmap(QPixmap.fromImage(item['frame']))
-        self.frame_window.setWindowFlags(
+        frame_text  = f"Origin (real) .........: {ro}<br>"
+        frame_text += f"Origin (imag) .........: {io}<br>"
+        frame_text += f"Dimension (width) .....: {rw}<br>"
+        frame_text += f"Dimension (height) ....: {ih}<br>"
+        frame_text += f"Iteration limit .......: {item['iter_limit']}<br>"
+        frame_text += f"Calculation time (sec).: {item['calc_time']}"
+
+        fixed_font = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont)
+        fixed_font.setPointSize(10)
+
+        frame_text_label = QLabel(frame_text)
+        frame_text_label.setFont(fixed_font)
+        layout.addWidget(frame_text_label)
+
+        frame_label  = QLabel()
+        frame_label.setPixmap(QPixmap.fromImage(item['frame']))
+        frame_label.setWindowFlags(
             Qt.WindowType.Window |
             Qt.WindowType.CustomizeWindowHint |
             Qt.WindowType.WindowCloseButtonHint
         )
-        self.frame_window.adjustSize()
-        self.frame_window.setWindowTitle(frame_string)
+        frame_label.adjustSize()
+        layout.addWidget(frame_label)
+
+        self.frame_window.setLayout(layout)
+
+        title = f"Frame: {frame_number+1} / {len(self.video_frame_list)}"
+        self.frame_window.setWindowTitle(title)
+        self.frame_window.setFixedSize(self.frame_window.sizeHint())
         self.frame_window.show()
 
         self.log.exit("show_frame")
@@ -434,6 +471,14 @@ class FractalVideo(QObject):
 
         # Two rows, one column, and synchronized x
         fig, (plot, ax2) = plt.subplots(2, 1, sharex=True)
+
+        # Build statistics window title
+        fps = self.video_parameters['fps']
+        sec = self.video_parameters['sec']
+        calc_time = self.video_parameters['time']
+        title  = f"# of frames: {fps * sec} (FPS={fps} x {sec} sec) / "
+        title += f"overall time: {calc_time} sec"
+        fig.canvas.manager.set_window_title(title)
 
         toolbar = fig.canvas.manager.toolbar
         if toolbar is not None:

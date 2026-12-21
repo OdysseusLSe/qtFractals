@@ -1,10 +1,19 @@
+v2.261221.1:
+- New: Frames in video statistics show details now: fractal area, iteration
+  limit, and calculation time.
+- Fix: Adapting iteration limit per frame fixed.
+- Fix: Take into account different color palettes in main tab and video tab for
+  fractal calculation or video rendering.
+- Fix: Iteration steps during video rendering corrected by taking into account
+  smallest and biggest iteration limit.
+
 v2.261220.1:
 - For video rendering you may choose how the iteration limit may be adapted if
   it differs from first and last frame: use logarithm for a smooth frame change
   or disable it for a (significant) faster rendering.
 
 v2.261219.1:
-- External: Introduced toolbar via QToolBar (PySide6).
+- New: Introduced toolbar via QToolBar (PySide6).
 
 v2.261218.2:
 - Internal: Dictionaries refactored.
@@ -13,4 +22,4 @@ v2.261218.1:
 - Internal: Optimization of layout via QFormLayout (PySide6).
 
 v2.261217.3:
-- External: Adapted README to current version and features.
+- New: Adapted README to current version and features.
