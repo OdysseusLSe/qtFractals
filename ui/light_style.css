@@ -1,0 +1,176 @@
+/* light_style.css */
+
+QCheckBox {
+    background-color: lightgrey;
+    color: black;
+}
+QCheckBox:focus {
+    border: 2px solid red;
+}
+
+QColorDialog { background-color: lightgrey; }
+QColorDialog QLabel { color: black; }
+QColorDialog QPushButton {
+    background-color: dimgrey;
+    color: white;
+}
+
+QComboBox {
+    background-color: dimgrey;
+    color: white;
+    padding-left: 10px;
+}
+QComboBox:focus {
+    border: 2px solid red;
+}
+QComboBox QAbstractItemView {
+    background-color: dimgrey;
+    color: white;
+    border: 2px solid black;
+    outline: 0;
+}
+QComboBox QAbstractItemView::item {
+    border: 2px solid transparent;
+    padding: 4px;
+}
+QComboBox QAbstractItemView::item:selected,
+QComboBox QAbstractItemView::item:hover {
+    background-color: lightgrey;
+    color: black;
+    border: 1px solid red;
+}
+
+QDialog {
+    background-color: lightgrey;
+    color: black;
+}
+
+QDoubleSpinBox {
+    background-color: dimgrey;
+    color: white;
+}
+QDoubleSpinBox:focus {
+    border: 2px solid red;
+}
+
+QLabel {
+    color: black;
+}
+
+QLineEdit {
+    background-color: dimgrey;
+    color: white;
+}
+QLineEdit:focus {
+    border: 2px solid red;
+}
+
+QListWidget {
+    background-color: lightgrey;
+    color: black;
+}
+QMainWindow {
+    background-color: lightgrey;
+}
+
+QPushButton {
+    background-color: dimgrey;
+    color: white;
+}
+QPushButton:focus {
+    border: 2px solid red;
+}
+
+QProgressBar {
+    border: 1px solid black;
+    background-color: whitesmoke;
+    color: black;
+    text-align: center;
+}
+QProgressBar::chunk {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 0,
+        stop: 0 whitesmoke, stop: 1 dimgrey
+    );
+    color: black;
+    text-align: center;
+}
+
+QScrollBar:vertical {
+    background-color: whitesmoke;
+    width: 10px;
+    margin: 0px;
+    border: none;
+    border-radius: 5px;
+}
+QScrollBar::handle:vertical {
+    background-color: dimgrey;
+    min-height: 28px;
+    border-radius: 5px;
+}
+QScrollBar::handle:vertical:hover {
+    background-color: dimgrey;
+}
+QScrollBar::handle:vertical:pressed {
+    background-color: dimgrey;
+}
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+    width: 0px;
+    border: none;
+    background: none;
+}
+QScrollBar::up-arrow:vertical,
+QScrollBar::down-arrow:vertical,
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: none;
+    border: none;
+}
+
+QSpinBox {
+    background-color: dimgrey;
+    color: white;
+}
+QSpinBox:focus {
+    border: 2px solid red;
+}
+
+QStatusBar {
+    background-color: lightgrey;
+    color: black;
+}
+
+QTabBar::tab {
+    background-color: dimgrey;
+    color: white;
+    border: 1px solid black;
+    padding: 10px 5px 10px 5px;
+}
+QTabBar::tab:selected {
+    background-color: lightgrey;
+    color: black;
+    border: 1px solid black;
+    padding: 10px 5px 10px 5px;
+}
+QTabWidget {
+    background-color: lightgrey;
+}
+QTabWidget::pane {
+    background-color: lightgrey;
+    border: 1px solid black;
+}
+
+QToolBar {
+    background-color: lightgrey;
+    color: black;
+}
+QToolBar::separator {
+    background-color: lightgrey;
+}
+
+ReadmeDialog {
+    background-color: lightgrey;
+    color: black;
+}

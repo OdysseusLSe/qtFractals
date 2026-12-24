@@ -1,3 +1,10 @@
+v2.261224.1:
+- New: Added toolbar/menu action to show/hide Fractal Window.
+- New: Added toolbar/menu action to toggle theme / color scheme.
+- Change: Back/Forward buttons for history have a separate line and title.
+- Change: App specific dark and light theme / color scheme created.
+- Change: "Ratio index" now shows all four possible colors.
+
 v2.261221.1:
 - New: Frames in video statistics show details now: fractal area, iteration
   limit, and calculation time.

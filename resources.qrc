@@ -1,20 +1,22 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource prefix="/">
     <!-- Styles -->
-    <file>ui/style.css</file>
+    <file>ui/dark_style.css</file>
+    <file>ui/light_style.css</file>
     <!-- Icons -->
     <file>ui/color.png</file>
     <file>ui/database.png</file>
     <file>ui/disk-black.png</file>
     <file>ui/film.png</file>
+    <file>ui/fractal.png</file>
     <file>ui/home.png</file>
     <file>ui/icon.icns</file>
     <file>ui/information.png</file>
+    <file>ui/light_dark.png</file>
     <file>ui/reset.png</file>
     <file>ui/start.png</file>
     <file>ui/stop.png</file>
     <file>ui/switch.png</file>
-    <file>ui/ui-color-picker-default.png</file>
     <!-- Color palettes -->
     <file>ui/color_palettes.json</file>
     <!-- Documentation -->

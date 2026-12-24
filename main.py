@@ -31,6 +31,7 @@ import pprint as pp
 from platformdirs import user_data_path, user_log_path
 
 from PySide6.QtCore import (
+    QEvent,
     QFile,
     QIODevice,
     QJsonDocument,
@@ -50,14 +51,15 @@ from PySide6.QtGui import (
 )
 from PySide6 import QtWidgets
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QColorDialog,
-    QDialogButtonBox,
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QFrame,
+    QGraphicsOpacityEffect,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -69,6 +71,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSpinBox,
     QStatusBar,
+    QStyledItemDelegate,
     QTabWidget,
     QToolBar,
     QVBoxLayout,
@@ -85,7 +88,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261221.1"
+APP_VERSION = "v2.261224.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -111,17 +114,15 @@ class MainWindow(QMainWindow):
             self.status_lbl.setText("Cannot load window icon!")
             self.log.warning("Cannot load window icon!")
 
+        # Defaults for color scheme / theme / ...
+        self.theme_userdefined = False
+        hints = app.styleHints()
+        hints.colorSchemeChanged.connect(self.theme_changed_by_os)
+        self.toggle_theme(True)
+
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
-        # Load the stylesheet from a file
-        style_file = QFile(":/ui/style.css")
-        if style_file.open(QFile.ReadOnly | QFile.Text):
-            stream = QTextStream(style_file)
-            self.setStyleSheet(stream.readAll())
-        else:
-            self.log.error('Stylesheet ":/ui/style.css" not found!')
-
-        # Flags for ending apppliication and if fractal window is visible
+        # Flags for ending application and if fractal window is visible
         self.end_application = False
         self.is_fw_visible   = False
 
@@ -131,6 +132,7 @@ class MainWindow(QMainWindow):
         self.status_lbl = QLabel("Ready")
         self.status_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status_bar.addWidget(self.status_lbl, 1)
+        QApplication.instance().installEventFilter(self)
 
         # Build the menu bar with all the menus and actions
         self.define_actions()
@@ -150,7 +152,7 @@ class MainWindow(QMainWindow):
         self.fh = FractalHistory(APP_NAME, "history.json")
         self.history_list = self.fh.load_history()
         if len(self.history_list) == 0:
-            self.history_index = None
+            self.history_index = -1
         else:
             self.history_index = len(self.history_list) - 1
         self.log.write(f"self.history_list=\n{pp.pformat(self.history_list)}")
@@ -178,20 +180,27 @@ class MainWindow(QMainWindow):
         parameter_layout = QGridLayout()
         self.main_tab(parameter_layout)
         parameter_container = QWidget()
+        parameter_container.setObjectName("tabMain")
         parameter_container.setLayout(parameter_layout)
         self.tabs.addTab(parameter_container, "Main")
 
         video_layout = QVBoxLayout()
         self.video_tab(video_layout)
         video_container = QWidget()
+        video_container.setObjectName("tabVideo")
         video_container.setLayout(video_layout)
         self.tabs.addTab(video_container, "Video")
 
         new_cp_layout = QVBoxLayout()
         self.new_cp_tab(new_cp_layout)
         new_cp_container = QWidget()
+        new_cp_container.setObjectName("tabNCP")
         new_cp_container.setLayout(new_cp_layout)
         self.tabs.addTab(new_cp_container, "New color palette")
+
+        parameter_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        video_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        new_cp_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
         main_layout.addWidget(self.tabs)
 
@@ -231,16 +240,14 @@ class MainWindow(QMainWindow):
             self.history_list.append(new_history_element)
             log_string = pp.pformat(self.history_list)
             self.log.write(f"self.history_list=\n{log_string}")
-            self.history_index = len(self.history_list) - 1
             self.fh.save_history(self.history_list, thumbnail, thumbnail_name)
 
             if len(self.history_list) == 0:
-                self.history_index = None
+                self.history_index = -1
             else:
                 self.history_index = len(self.history_list) - 1
 
-        else:
-            self.repetition = False
+        self.repetition = False
 
         self.fractal_calculation = False
         self.enable_widgets()
@@ -392,17 +399,26 @@ class MainWindow(QMainWindow):
         menu_bar.addMenu(misc_menu)
 
         # Create the "Show history" action
-        self.shis_action = QAction(
+        self.sh_action = QAction(
             QIcon(":/ui/database.png"), "Show &history", self
         )
-        self.shis_action.setShortcut(QKeySequence("Ctrl+Shift+H"))
-        self.shis_action.setStatusTip("Show history")
-        self.shis_action.triggered.connect(self.show_history)
-        misc_menu.addAction(self.shis_action)
+        self.sh_action.setShortcut(QKeySequence("Ctrl+Shift+H"))
+        self.sh_action.setStatusTip("Show history")
+        self.sh_action.triggered.connect(self.show_history)
+        misc_menu.addAction(self.sh_action)
+
+        # Create the "Show/Hide fractal window" action
+        self.shfw_action = QAction(
+            QIcon(":/ui/fractal.png"), "Show/Hide &Fractal Window", self
+        )
+        self.shfw_action.setShortcut(QKeySequence("Ctrl+Shift+F"))
+        self.shfw_action.setStatusTip("Show/Hide Fractal Window")
+        self.shfw_action.triggered.connect(self.toggle_fractal_window)
+        misc_menu.addAction(self.shfw_action)
 
         # Create the "Toggle theme" action
         self.tt_action = QAction(
-            QIcon(":/ui/ui-color-picker-default.png"), "Toggle &theme", self
+            QIcon(":/ui/light_dark.png"), "Toggle &theme", self
         )
         self.tt_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
         self.tt_action.setStatusTip("Toggle theme")
@@ -435,29 +451,21 @@ class MainWindow(QMainWindow):
         tool_bar.addAction(self.ncp_action)
 
         tool_bar.addSeparator()
-
-        spacer = QWidget()
-        spacer.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Preferred)
-        tool_bar.addWidget(spacer)
+        tool_bar.addSeparator()
 
         # File action
         tool_bar.addAction(self.save_action)
 
         tool_bar.addSeparator()
+        tool_bar.addSeparator()
 
         # Misc action
-        tool_bar.addAction(self.shis_action)
+        tool_bar.addAction(self.sh_action)
+        tool_bar.addAction(self.shfw_action)
         tool_bar.addAction(self.tt_action)
 
         tool_bar.addSeparator()
-
-        spacer = QWidget()
-        spacer.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Preferred)
-        tool_bar.addWidget(spacer)
+        tool_bar.addSeparator()
 
         # Help action
         tool_bar.addAction(self.read_action)
@@ -472,12 +480,6 @@ class MainWindow(QMainWindow):
 
         # File/qtFractals action
         tool_bar.addAction(self.quit_action)
-
-        # MAC FIX: Connect the menu's hovered signal to a custom slots pipeline
-        file_menu.hovered.connect(self.update_mac_status_bar)
-        tabs_menu.hovered.connect(self.update_mac_status_bar)
-        misc_menu.hovered.connect(self.update_mac_status_bar)
-        help_menu.hovered.connect(self.update_mac_status_bar)
 
         self.log.exit("define_actions")
 
@@ -511,7 +513,7 @@ class MainWindow(QMainWindow):
         self.reset_vbtn.setEnabled(flag)
         self.start_vbtn.setEnabled(flag)
 
-        self.toggle_btn.setEnabled(flag)
+        # self.toggle_btn.setEnabled(flag)
 
         self.log.exit("enable_widgets")
 
@@ -540,6 +542,21 @@ class MainWindow(QMainWindow):
 
         self.log.exit("end_app")
         app.quit()
+
+    #
+    # -----------------------------------------------
+    #
+
+    def eventFilter(self, watched, event):
+        self.log.entry("eventFilter(watched, event)")
+
+        if event.type() == QEvent.Type.StatusTip:
+            self.status_lbl.setText(event.tip())
+            self.log.exit("eventFilter")
+            return True
+
+        self.log.exit("eventFilter")
+        return super().eventFilter(watched, event)
 
     #
     # -----------------------------------------------
@@ -638,8 +655,6 @@ class MainWindow(QMainWindow):
     def main_tab(self, tab_layout):
         self.log.entry("main_tab(tab_layout)")
 
-        tab_layout.setVerticalSpacing(5)
-
         # Space within the grid layout
         tab_layout.setHorizontalSpacing(10)
         tab_layout.setVerticalSpacing(10)
@@ -651,28 +666,21 @@ class MainWindow(QMainWindow):
         def back():
             self.log.entry("back()")
 
-            if len(self.history_list) == 0:
-                self.history_index = None
+            if self.history_index == -1:
                 self.log.exit("back")
                 return
-            elif self.history_index == 0:
-                self.log.exit("back")
-                return
-            elif self.history_index >= len(self.history_list):
-                self.history_index = len(self.history_list) - 1
-                self.log.exit("back")
-                return
-            elif self.history_index > 0:
+
+            self.repetition = True
+            self.repeat_item(self.history_index)
+            if self.history_index > 0:
                 self.history_index -= 1
-                self.repetition = True
-                self.repeat_item(self.history_index)
 
             self.log.exit("back")
 
         def create_line():
             line = QFrame()
             line.setFrameShape(QFrame.Shape.HLine)
-            line.setStyleSheet(" QFrame { height: 1px; } ")
+            line.setStyleSheet("QFrame {height: 1px;}")
             return line
 
         def double_validator(bottom, top, decimals=15, parent=None):
@@ -686,40 +694,81 @@ class MainWindow(QMainWindow):
         def forward():
             self.log.entry("forward()")
 
-            if len(self.history_list) == 0:
-                self.history_index = None
+            if self.history_index == -1 or self.history_index == len(self.history_list) - 1:
                 self.log.exit("forward")
                 return
-            elif self.history_index < len(self.history_list) - 1:
-                self.history_index += 1
-                self.repetition = True
-                self.repeat_item(self.history_index)
+
+            self.history_index += 1
+            self.repetition = True
+            self.repeat_item(self.history_index)
 
             self.log.exit("forward")
 
         def show_index_color():
             self.log.entry("show_index_color()")
 
+            on  = 1.0
+            off = 0.2
+
             ratio_diff = abs(self.c_ratio - self.d_ratio)
             self.log.write(f"ratio_diff={ratio_diff}")
 
             if ratio_diff > 0.5:
-                index_color = QColor("red")
+                effect = QGraphicsOpacityEffect(self.index_lbl[0])
+                effect.setOpacity(off)
+                self.index_lbl[0].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[1])
+                effect.setOpacity(off)
+                self.index_lbl[1].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[2])
+                effect.setOpacity(off)
+                self.index_lbl[2].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[3])
+                effect.setOpacity(on)
+                self.index_lbl[3].setGraphicsEffect(effect)
                 self.log.write("Ratio differences are red!")
             elif ratio_diff > 0.25:
-                index_color = QColor("orange")
+                effect = QGraphicsOpacityEffect(self.index_lbl[0])
+                effect.setOpacity(off)
+                self.index_lbl[0].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[1])
+                effect.setOpacity(off)
+                self.index_lbl[1].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[2])
+                effect.setOpacity(on)
+                self.index_lbl[2].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[3])
+                effect.setOpacity(off)
+                self.index_lbl[3].setGraphicsEffect(effect)
                 self.log.write("Ratio differences are orange!")
             elif ratio_diff > 0.1:
-                index_color = QColor("yellow")
+                effect = QGraphicsOpacityEffect(self.index_lbl[0])
+                effect.setOpacity(off)
+                self.index_lbl[0].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[1])
+                effect.setOpacity(on)
+                self.index_lbl[1].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[2])
+                effect.setOpacity(off)
+                self.index_lbl[2].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[3])
+                effect.setOpacity(off)
+                self.index_lbl[3].setGraphicsEffect(effect)
                 self.log.write("Ratio differences are yellow!")
             else:
-                index_color = QColor("green")
+                effect = QGraphicsOpacityEffect(self.index_lbl[0])
+                effect.setOpacity(on)
+                self.index_lbl[0].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[1])
+                effect.setOpacity(off)
+                self.index_lbl[1].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[2])
+                effect.setOpacity(off)
+                self.index_lbl[2].setGraphicsEffect(effect)
+                effect = QGraphicsOpacityEffect(self.index_lbl[3])
+                effect.setOpacity(off)
+                self.index_lbl[3].setGraphicsEffect(effect)
                 self.log.write("Ratio differences are green!")
-
-            self.index_lbl.setStyleSheet(
-                f"background-color: {index_color.name()};"
-                "border: 0px;"
-            )
 
             self.log.exit("show_index_color")
 
@@ -770,27 +819,41 @@ class MainWindow(QMainWindow):
 
         # ----------------------------------------------------------------------
 
-        self.btn_back  = QPushButton("<")
+        # Go back in the fractal history.
+        self.btn_back = QPushButton("<<")
         self.btn_back.pressed.connect(back)
+        self.btn_back.setStyleSheet("padding: 2px 5px;")
         tab_layout.addWidget(
             self.btn_back, row, 0, 1, 1,
             Qt.AlignmentFlag.AlignLeft
         )
-        self.btn_back.setStyleSheet("padding: 2px 5px;")
+
+        label = QLabel("<b>History</b>", self)
+        tab_layout.addWidget(
+            label, row, 1, 1, 2,
+            Qt.AlignmentFlag.AlignHCenter
+        )
+
+        # Go forward in the fractal history.
+        self.btn_forward = QPushButton(">>")
+        self.btn_forward.pressed.connect(forward)
+        self.btn_forward.setStyleSheet("padding: 2px 5px;")
+        tab_layout.addWidget(
+            self.btn_forward, row, 3, 1, 1,
+            Qt.AlignmentFlag.AlignRight
+        )
+
+        row = row + 1
+
+        tab_layout.addWidget(create_line(), row, 0, 1, 4)
+
+        row = row + 1
 
         label = QLabel("<b>Complex parameters</b>:", self)
         tab_layout.addWidget(
             label, row, 1, 1, 2,
             Qt.AlignmentFlag.AlignHCenter
         )
-
-        self.btn_forward  = QPushButton(">")
-        self.btn_forward.pressed.connect(forward)
-        tab_layout.addWidget(
-            self.btn_forward, row, 3, 1, 1,
-            Qt.AlignmentFlag.AlignRight
-        )
-        self.btn_forward.setStyleSheet("padding: 2px 5px;")
 
         row = row + 1
 
@@ -898,6 +961,8 @@ class MainWindow(QMainWindow):
         self.dd_combo.setCurrentIndex(0)
         tab_layout.addWidget(self.dd_combo, row, 0, 1, 4)
         self.dd_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.dd_combo.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.dd_combo.setItemDelegate(QStyledItemDelegate(self.dd_combo))
 
         row = row + 1
 
@@ -910,9 +975,19 @@ class MainWindow(QMainWindow):
         label = QLabel("<b>Ratio index</b>:", self)
         tab_layout.addWidget(label, row, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
 
-        self.index_lbl = QLabel("")
-        self.index_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
-        tab_layout.addWidget(self.index_lbl, row, 2, 1, 2)
+        index_line = QHBoxLayout()
+        i = 0
+        self.index_lbl = []
+        for color in ["green", "yellow", "orange", "red"]:
+            self.index_lbl.append(QLabel("  "))
+            self.index_lbl[i].setAttribute(Qt.WA_TransparentForMouseEvents)
+            self.index_lbl[i].setStyleSheet(
+                f"background-color: {color};" "border: 0px;"
+            )
+            index_line.addWidget(self.index_lbl[i])
+            i += 1
+
+        tab_layout.addLayout(index_line, row, 2, 1, 2)
 
         update_complex_ratio("")
         update_draw_ratio(0)
@@ -944,8 +1019,10 @@ class MainWindow(QMainWindow):
             if element['name'] == self.cp['name']:
                 self.cp_combo.setCurrentText(element['name'])
         self.cp_combo.currentTextChanged.connect(self.cp_text_changed)
-        tab_layout.addWidget(
-            self.cp_combo, row, 2, 1, 2)
+        tab_layout.addWidget(self.cp_combo, row, 2, 1, 2)
+        self.cp_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.cp_combo.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.cp_combo.setItemDelegate(QStyledItemDelegate(self.cp_combo))
 
         row = row + 1
 
@@ -961,7 +1038,7 @@ class MainWindow(QMainWindow):
         self.mandel_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.mandel_lbl.setStyleSheet(
             "font-weight: bold;"
-            "border: 0px;"
+            "outline: none; border: none;"
             "padding: 5px;"
             "background-color: green;"
             "color: white"
@@ -973,7 +1050,7 @@ class MainWindow(QMainWindow):
         self.julia_lbl.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.julia_lbl.setStyleSheet(
             "font-weight: bold;"
-            "border: 0px;"
+            "outline: none; border: none;"
             "padding: 5px;"
             "background-color: red;"
             "color: white"
@@ -1014,30 +1091,6 @@ class MainWindow(QMainWindow):
 
         tab_layout.addLayout(btn_layout, row, 0, 1, tab_layout.columnCount())
 
-        row = row + 1
-
-        tab_layout.addWidget(create_line(), row, 0, 1, 4)
-
-        row = row + 1
-
-        toggle_layout = QHBoxLayout()
-
-        # "Show/Hide fractal window" button
-        self.toggle_btn = QPushButton("Show/Hide fractal window")
-        self.toggle_btn.clicked.connect(self.toggle_fractal_window)
-        toggle_layout.addWidget(self.toggle_btn)
-
-        # "Quit" button
-        self.quit_btn = QPushButton("Quit application")
-        self.quit_btn.clicked.connect(self.end_app)
-        toggle_layout.addWidget(self.quit_btn)
-
-        tab_layout.addLayout(toggle_layout, row, 0, 1, tab_layout.columnCount())
-
-        row = row + 1
-
-        tab_layout.addWidget(create_line(), row, 0, 1, 4)
-
         self.log.exit("main_tab")
 
     #
@@ -1059,6 +1112,7 @@ class MainWindow(QMainWindow):
 
         name_lbl   = QLabel("<b>Name of color palette: </b>")
         name_edit  = QLineEdit(self)
+        name_edit.setMaxLength(17)
         name_edit.setText("New Color Palette")
         layout = QHBoxLayout()
         layout.addWidget(name_lbl)
@@ -1067,9 +1121,7 @@ class MainWindow(QMainWindow):
 
         # Input for the 4 vectors
 
-        lbl_str ="<b>Cosine Palette-Method</b><br>"
-        lbl_str += "based on Inigo Quilez (https://iquilezles.org/)<br><br>"
-        lbl_str += "<b>Parameter input: [R,G,B]</b>"
+        lbl_str  = "<b>Cosine Palette-Method</b> based on Inigo Quilez"
         vector_title = QLabel(lbl_str)
         tab_layout.addWidget(vector_title)
 
@@ -1085,10 +1137,11 @@ class MainWindow(QMainWindow):
                 spin[row][column] = QDoubleSpinBox()
                 spin[row][column].setRange(0.0, 1.0)
                 spin[row][column].setSingleStep(0.01)
+                spin[row][column].setPrefix(color)
                 layout.addWidget(spin[row][column], 0)
                 column = column + 1
             tab_layout.addLayout(layout)
-            row = row + 1
+            row += 1
             self.log.write(f"spin={spin}")
 
         col_btn = QPushButton("Select background color", self)
@@ -1096,19 +1149,23 @@ class MainWindow(QMainWindow):
 
         preview_label = QLabel()
         preview_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        preview_label.setMinimumSize(300, 300)
+        preview_label.setMinimumSize(320, 320)
         preview_label.setStyleSheet("border: 1px dashed #999;")
         preview_label.setText("Preview window")
         tab_layout.addWidget(preview_label)
 
-        save_btn = QDialogButtonBox.Save
-        button_box = QDialogButtonBox(save_btn)
-        tab_layout.addWidget(button_box)
+        button_line = QHBoxLayout()
+
+        reset_btn = QPushButton("Reset")
+        save_btn  = QPushButton("Save")
+        button_line.addWidget(reset_btn)
+        button_line.addWidget(save_btn)
+        tab_layout.addLayout(button_line)
 
         # ----------------------------------------------------------------------
 
         def vector_to_cp():
-            self.new_cp['name'] = f"{name_edit.text()} (*)"
+            self.new_cp['name'] = f"{name_edit.text()} (♟️)"
             for row in range(4):
                 for column in range(3):
                     vector[row][column] = spin[row][column].value()
@@ -1151,11 +1208,17 @@ class MainWindow(QMainWindow):
                 self.new_cp
             )
             image = orig_image.scaledToWidth(
-                300,
+                310,
                 Qt.TransformationMode.FastTransformation
             )
             pixmap = QPixmap.fromImage(image)
             preview_label.setPixmap(pixmap)
+
+        def reset_cp():
+            for i in range(4):
+                for j in range(3):
+                    spin[i][j].setValue(0.0)
+            preview_label.setText("Preview window")
 
         def select_color():
             new_bg_color = QColorDialog.getColor(
@@ -1191,7 +1254,8 @@ class MainWindow(QMainWindow):
                 column = column + 1
             row = row + 1
         col_btn.clicked.connect(select_color)
-        button_box.clicked.connect(save_cp)
+        reset_btn.clicked.connect(reset_cp)
+        save_btn.clicked.connect(save_cp)
 
         self.log.exit("new_cp_tab")
 
@@ -1251,14 +1315,14 @@ class MainWindow(QMainWindow):
 
         self.mandel_lbl.setStyleSheet(
             "font-weight: bold;"
-            "border: 0px;"
+            "outline: none; border: none;"
             "padding: 5px;"
             "background-color: green;"
             "color: white"
         )
         self.julia_lbl.setStyleSheet(
             "font-weight: bold;"
-            "border: 0px;"
+            "outline: none; border: none;"
             "padding: 5px;"
             "background-color: red;"
             "color: white"
@@ -1381,7 +1445,7 @@ class MainWindow(QMainWindow):
         # Default color palette
 
         app_data_dir = user_data_path(APP_NAME, "OdysseusLSe")
-        self.cps_file_name = app_data_dir.joinpath("cps.json")
+        self.cps_file_name = app_data_dir.joinpath("color_palettes.json")
 
         cp = self.load_color_palettes()
         if cp is not None:
@@ -1401,6 +1465,22 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
+    def showEvent(self, event):
+        super().showEvent(event)
+
+        chain = [
+            self.btn_back, self.btn_forward, self.rp_edit, self.ip_edit,
+            self.width_edit, self.height_edit, self.x_dim_spin, self.y_dim_spin,
+            self.dd_combo, self.iter_lim_spin, self.cp_combo, self.reset_pbtn,
+            self.stop_pbtn, self.start_pbtn
+        ]
+        for a, b in zip(chain, chain[1:]):
+            QWidget.setTabOrder(a, b)
+
+    #
+    # -----------------------------------------------
+    #
+
     def show_history(self):
         self.log.entry("show_history")
 
@@ -1410,8 +1490,12 @@ class MainWindow(QMainWindow):
             item = self.fh.item_of_history()
             self.log.write(f"item={item}")
             self.repeat_item(item)
+            self.history_index = item
         elif self.fh.history_clear():
             self.history_list.clear()
+            self.history_index = -1
+        else:
+            self.history_index = len(self.history_list) - 1
 
         self.log.write("show_history")
 
@@ -1498,6 +1582,17 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
+    def theme_changed_by_os(self, scheme):
+        self.log.entry("theme_changed_by_os(scheme)")
+
+        self.toggle_theme(True)
+
+        self.log.exit("theme_changed_by_os")
+
+    #
+    # -----------------------------------------------
+    #
+
     def toggle_fractal_window(self):
         self.log.entry("toggle_fractal_window()")
 
@@ -1521,15 +1616,47 @@ class MainWindow(QMainWindow):
     # -----------------------------------------------
     #
 
-    def toggle_theme(self):
-        self.log.entry("toggle_theme()")
+    def toggle_theme(self, use_sytem_theme=False):
+        self.log.entry(f"toggle_theme({use_sytem_theme})")
 
-        current_theme = app.styleHints().colorScheme()
+        if not use_sytem_theme:
+            self.theme_userdefined = True
 
-        if current_theme == Qt.ColorScheme.Light:
-            app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
+        if self.theme_userdefined and use_sytem_theme:
+            self.log.exit("toggle_theme")
+            return
+
+        if use_sytem_theme:
+            self.current_theme = app.styleHints().colorScheme()
         else:
-            app.styleHints().setColorScheme(Qt.ColorScheme.Light)
+            if self.current_theme == Qt.ColorScheme.Light:
+                self.current_theme = Qt.ColorScheme.Dark
+            else:
+                self.current_theme = Qt.ColorScheme.Light
+
+        if self.current_theme == Qt.ColorScheme.Light:
+
+            # Load stylesheet from a file
+            style_file = QFile(":/ui/light_style.css")
+            if style_file.open(QFile.ReadOnly | QFile.Text):
+                stream = QTextStream(style_file)
+                app.setStyleSheet(stream.readAll())
+            else:
+                self.log.warning(
+                    'WARNING: Stylesheet ":/ui/light_style.css" not found!'
+                )
+
+        else:
+
+            # Load stylesheet from a file
+            style_file = QFile(":/ui/dark_style.css")
+            if style_file.open(QFile.ReadOnly | QFile.Text):
+                stream = QTextStream(style_file)
+                app.setStyleSheet(stream.readAll())
+            else:
+                self.log.warning(
+                    'WARNING: Stylesheet ":/ui/dark_style.css" not found!'
+                )
 
         self.log.exit("toggle_theme")
 
@@ -1559,21 +1686,6 @@ class MainWindow(QMainWindow):
         self.fw.start_calculation()
 
         self.log.exit("trigger_calculation")
-
-    #
-    # -----------------------------------------------
-    #
-
-    def update_mac_status_bar(self, action):
-        self.log.entry("update_mac_status_bar")
-
-        if action and action.statusTip():
-            self.log.write(f"action.statusTip()={action.statusTip()}")
-            self.status_lbl.setText(action.statusTip())
-        else:
-            self.status_bar.clearMessage()
-
-        self.log.write("update_mac_status_bar")
 
     #
     # -----------------------------------------------
@@ -1615,14 +1727,14 @@ class MainWindow(QMainWindow):
             if self.current_frac_set == "Mandelbrot":
                 self.mandel_lbl.setStyleSheet(
                     "font-weight: bold;"
-                    "border: 0px;"
+                    "outline: none; border: none;"
                     "padding: 5px;"
                     "background-color: green;"
                     "color: white"
                 )
                 self.julia_lbl.setStyleSheet(
                     "font-weight: bold;"
-                    "border: 0px;"
+                    "outline: none; border: none;"
                     "padding: 5px;"
                     "background-color: red;"
                     "color: white"
@@ -1630,14 +1742,14 @@ class MainWindow(QMainWindow):
             else:
                 self.mandel_lbl.setStyleSheet(
                     "font-weight: bold;"
-                    "border: 0px;"
+                    "outline: none; border: none;"
                     "padding: 5px;"
                     "background-color: red;"
                     "color: white"
                 )
                 self.julia_lbl.setStyleSheet(
                     "font-weight: bold;"
-                    "border: 0px;"
+                    "outline: none; border: none;"
                     "padding: 5px;"
                     "background-color: green;"
                     "color: white"
@@ -1675,7 +1787,7 @@ class MainWindow(QMainWindow):
         def create_line():
             line = QFrame()
             line.setFrameShape(QFrame.Shape.HLine)
-            line.setStyleSheet(" QFrame { height: 1px; } ")
+            line.setStyleSheet("QFrame {height: 1px;}")
             return line
 
         def grab(item):
@@ -1803,6 +1915,9 @@ class MainWindow(QMainWindow):
                 cp_combo.setCurrentText(element['name'])
         cp_combo.currentTextChanged.connect(cp_changed)
         row.addWidget(cp_combo)
+        cp_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        cp_combo.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        cp_combo.setItemDelegate(QStyledItemDelegate(cp_combo))
 
         tab_layout.addLayout(row)
 
@@ -2021,8 +2136,9 @@ if __name__ == "__main__":
 
     app = QtWidgets.QApplication([])
 
-    app.setStyle('Fusion')
     app.setApplicationName(APP_NAME)
+
+    app.setStyle('Fusion')
 
     if OS_NAME == "Darwin":
         path_2_icon = APP_M_ICON
@@ -2034,7 +2150,7 @@ if __name__ == "__main__":
     try:
         app.setWindowIcon(QIcon(path_2_icon))
     except Exception:
-        print("Cannot load application icon!")
+        print("WARNING: Cannot load application icon!")
 
     win = MainWindow(path_2_icon)
     win.show()
