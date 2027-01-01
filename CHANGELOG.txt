@@ -1,3 +1,9 @@
+v20270101.1:
+- New: Splash screen for Windows (only)
+- New: Added application icon for Windows version.
+- New: Build GitHub-Action for Windows build.
+- Change: Ensure OS specific system fonts are useed.
+
 v2.261224.1:
 - New: Added toolbar/menu action to show/hide Fractal Window.
 - New: Added toolbar/menu action to toggle theme / color scheme.

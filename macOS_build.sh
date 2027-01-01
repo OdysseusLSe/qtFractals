@@ -7,7 +7,7 @@ APP_NAME="qtFractals"
 echo "Compiling Designer files (*.ui) to Python files..."
 for f in *.ui(.N); do [[ $f -nt ${f:r}_ui.py ]] && pyside6-uic "$f" -o "${f:r}_ui.py"; done
 
-# Build app icons mor macOS
+# Build app icons mor macOS and Windows
 
 if [[ "$1" ]]; then
 
@@ -44,6 +44,12 @@ if [[ "$1" ]]; then
     rm icon.icns
     iconutil -c icns icon.iconset
     rm -r icon.iconset
+
+    # Build app icons for Windows
+
+    echo "Building app icons for Windows..."
+
+    magick $PNG_FILE -define icon:auto-resize=256,48,32,16 icon.ico
 
     cd ..
 

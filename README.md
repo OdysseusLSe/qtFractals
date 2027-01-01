@@ -1,7 +1,7 @@
 # qtFractals
 
 App to calculate fractals with Python and Qt (PySide6). The following text and
-images are based on qtFractals v2.261224.1.
+images are based on qtFractals v20270101.1.
 
 ## Introduction
 
@@ -21,10 +21,9 @@ This app calculates fractal sets. It provides features like
 - provide detailled statistics of each video frame
 - ...
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the
-[Apache 2.0 license](http://www.apache.org/licenses/LICENSE-2.0) as
-published.
+This program is free software: you can redistribute it and/or modify it under
+the terms of the
+[Apache 2.0 license](http://www.apache.org/licenses/LICENSE-2.0) as published.
 
 ## "Main" tab, "Video" tab, and "New color palette" tab
 

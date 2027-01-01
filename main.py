@@ -16,12 +16,28 @@
 # If not, see <http://www.apache.org/licenses/LICENSE-2.0>.
 #
 
+import importlib.util
+import os
+import sys
+
+
+def get_pyi_splash():
+    if "_PYI_SPLASH_IPC" in os.environ and importlib.util.find_spec("pyi_splash"):
+        import pyi_splash
+        if pyi_splash.is_alive():
+            return pyi_splash
+    return None
+
+
+splash = get_pyi_splash()
+if splash:
+    splash.update_text("Loading application ...")
+
 import argparse
 import copy
 import json
 import math
 import platform
-import sys
 import time
 
 import logging as pylog
@@ -43,6 +59,7 @@ from PySide6.QtGui import (
     QAction,
     QColor,
     QDoubleValidator,
+    QFontDatabase,
     QIcon,
     QImage,
     QIntValidator,
@@ -88,7 +105,7 @@ from ReadmeDialog import ReadmeDialog
 import resources_rc
 
 APP_NAME    = "qtFractals"
-APP_VERSION = "v2.261224.1"
+APP_VERSION = "v20270101.1"
 APP_L_ICON  = ""
 APP_M_ICON  = ":/ui/icon.icns"
 APP_W_ICON  = ":/ui/icon.ico"
@@ -2135,25 +2152,53 @@ if __name__ == "__main__":
         )
 
     app = QtWidgets.QApplication([])
-
+    app.setStyle('Fusion')
     app.setApplicationName(APP_NAME)
 
-    app.setStyle('Fusion')
+    if splash:
+        splash.update_text("Starting application ...")
 
-    if OS_NAME == "Darwin":
+    # -----------------------------------------------
+    # Set application font depending on OS
+    # -----------------------------------------------
+
+    font = QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont)
+    if OS_NAME.lower() == "darwin":
+        font.setPointSize(13)
         path_2_icon = APP_M_ICON
-    elif OS_NAME == "Windows":
+    elif OS_NAME.lower() == "windows":
+        families = set(QFontDatabase.families())
+        if "Segoe UI Variable Text" in families:
+            font.setFamilies(["Segoe UI Variable Text", "Segoe UI"])
+        else:
+            font.setFamilies(["Segoe UI"])
+        font.setPointSize(10)
         path_2_icon = APP_W_ICON
-    elif OS_NAME == "Linux":
+    else:
+        # OS_NAME.lower() == "linux"
+        font.setPointSize(10)
         path_2_icon = APP_L_ICON
+
+    app.setFont(font)
+
+    # -----------------------------------------------
+    # Set application icon
+    # -----------------------------------------------
 
     try:
         app.setWindowIcon(QIcon(path_2_icon))
     except Exception:
-        print("WARNING: Cannot load application icon!")
+        print("Cannot load application icon!")
 
-    win = MainWindow(path_2_icon)
-    win.show()
-    win.setFocus()
+    window = MainWindow(path_2_icon)
+    window.show()
 
-    sys.exit(app.exec())
+    app.processEvents()
+
+    if splash and splash.is_alive():
+        splash.close()
+
+    window.raise_()
+    window.activateWindow()
+
+sys.exit(app.exec())
