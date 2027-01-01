@@ -1,0 +1,53 @@
+name: Build Windows PySide6 App
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build EXE
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --splash "ui/splash_screen.png" --icon=ui/icon.ico --name qtFractals main.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qtFractals-windows
+          path: dist/qtFractals.exe
+          archive: true
+          if-no-files-found: error
+
+  release:
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: qtFractals-windows
+          path: dist/
+      - name: Rename executable
+        run: mv dist/qtFractals.exe "qtFractals-${GITHUB_REF_NAME}-windows.exe"
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: "qtFractals-${{ github.ref_name }}-windows.exe"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
