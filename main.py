@@ -2116,6 +2116,8 @@ class MainWindow(QMainWindow):
 
 if __name__ == "__main__":
 
+    mp.freeze_support()
+
     welcome_string = f"Welcome to '{APP_NAME}-{APP_VERSION}'"
     parser = argparse.ArgumentParser(description=welcome_string)
     parser.add_argument(
