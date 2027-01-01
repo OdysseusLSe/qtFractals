@@ -2201,4 +2201,4 @@ if __name__ == "__main__":
     window.raise_()
     window.activateWindow()
 
-sys.exit(app.exec())
+    sys.exit(app.exec())
